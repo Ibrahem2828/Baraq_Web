@@ -6,9 +6,10 @@ RUN npm ci
 FROM node:22-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+# Keep dependencies available for Next's output tracing without copying the
+# entire dependency tree into another image layer during the build.
+RUN --mount=type=bind,from=dependencies,source=/app/node_modules,target=/app/node_modules npm run build
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
