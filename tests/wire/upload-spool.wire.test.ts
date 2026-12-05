@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { readdir } from "node:fs/promises";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startCaptureServer, type CaptureServer } from "./capture-server";
 
@@ -15,6 +16,11 @@ let capture: CaptureServer;
 const LIMIT = 1024 * 1024;
 
 const cookieJar = vi.hoisted(() => new Map<string, { value: string }>());
+const spoolRoot = vi.hoisted(() => ({ directory: "" }));
+vi.mock("node:os", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:os")>();
+  return { ...actual, tmpdir: () => spoolRoot.directory || actual.tmpdir() };
+});
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) => cookieJar.get(name),
@@ -24,6 +30,8 @@ vi.mock("next/headers", () => ({
 }));
 
 beforeAll(async () => {
+  const actualOs = await vi.importActual<typeof import("node:os")>("node:os");
+  spoolRoot.directory = await mkdtemp(path.join(actualOs.tmpdir(), "baraq-spool-test-"));
   capture = await startCaptureServer();
   process.env.BACKEND_API_URL = capture.backendApiUrl.replace(/\/api\/v1$/, "");
   process.env.APP_ENV = "production";
@@ -32,6 +40,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await capture.close();
+  if (spoolRoot.directory) await rm(spoolRoot.directory, { recursive: true, force: true });
 });
 
 beforeEach(() => {
