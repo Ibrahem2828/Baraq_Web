@@ -124,7 +124,7 @@ function LoginForm() {
         <div className="flex justify-end">
           <Link
             href="/forgot-password"
-            className="text-sm font-medium text-[color:var(--color-accent)]"
+            className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-[color:var(--color-accent)]"
           >
             {t("auth.login.forgotPassword")}
           </Link>
@@ -136,7 +136,10 @@ function LoginForm() {
 
       <p className="mt-6 text-center text-sm text-[color:var(--color-ink-soft)]">
         {t("auth.login.noAccount")}{" "}
-        <Link href="/register" className="font-semibold text-[color:var(--color-accent)]">
+        <Link
+          href="/register"
+          className="inline-flex min-h-11 items-center px-1 font-semibold text-[color:var(--color-accent)]"
+        >
           {t("auth.login.createAccount")}
         </Link>
       </p>

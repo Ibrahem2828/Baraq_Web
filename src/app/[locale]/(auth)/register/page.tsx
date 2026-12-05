@@ -111,7 +111,10 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-[color:var(--color-ink-soft)]">
         {t("auth.register.haveAccount")}{" "}
-        <Link href="/login" className="font-semibold text-[color:var(--color-accent)]">
+        <Link
+          href="/login"
+          className="inline-flex min-h-11 items-center px-1 font-semibold text-[color:var(--color-accent)]"
+        >
           {t("auth.register.login")}
         </Link>
       </p>
