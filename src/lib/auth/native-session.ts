@@ -35,9 +35,18 @@ interface TokenPair {
   refresh: string;
 }
 
-/** The refresh failed for a reason other than the token being rejected (offline, 5xx). */
+/**
+ * The refresh failed for a reason other than the token being rejected
+ * (offline, timeout, throttled, 5xx). The session is kept; retry later.
+ */
 export class SessionUnavailableError extends Error {
-  constructor(message = "Session could not be refreshed") {
+  constructor(
+    message = "Session could not be refreshed",
+    /** The upstream status, when there was a response. */
+    public readonly status?: number,
+    /** From the upstream `Retry-After` header (seconds form), when present. */
+    public readonly retryAfterSeconds?: number,
+  ) {
     super(message);
     this.name = "SessionUnavailableError";
   }
@@ -146,11 +155,20 @@ async function rotate(refresh: string): Promise<string | null> {
   } catch {
     throw new SessionUnavailableError();
   }
-  if (response.status >= 500) throw new SessionUnavailableError();
-  if (!response.ok) {
+  if (response.status === 400 || response.status === 401) {
     // Rejected, expired or blacklisted: this session is over.
     await clearTokens();
     return null;
+  }
+  if (!response.ok) {
+    // Throttled (429), 5xx or anything else unexpected: not proof the token
+    // is bad, so keep it and let the caller retry.
+    const retryAfter = Number(response.headers.get("retry-after") ?? Number.NaN);
+    throw new SessionUnavailableError(
+      undefined,
+      response.status,
+      Number.isFinite(retryAfter) ? retryAfter : undefined,
+    );
   }
   const envelope = (await response.json()) as SuccessEnvelope<TokenPair>;
   await saveTokens({ access: envelope.data.access, refresh: envelope.data.refresh });

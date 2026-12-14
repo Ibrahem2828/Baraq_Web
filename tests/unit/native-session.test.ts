@@ -127,6 +127,44 @@ describe("native session (the app's Bearer-token transport)", () => {
     expect(stored.get("refresh")).toBe("r1");
   });
 
+  it("keeps the session through a throttled (429) refresh and reports Retry-After", async () => {
+    stored.set("refresh", "r1");
+    const ended = vi.fn();
+    onSessionEnded(ended);
+    fetchMock.mockResolvedValueOnce(
+      new Response("{}", { status: 429, headers: { "Retry-After": "12" } }),
+    );
+
+    const failure = await refreshAccessToken().catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(SessionUnavailableError);
+    expect(failure).toMatchObject({ status: 429, retryAfterSeconds: 12 });
+    expect(stored.get("refresh")).toBe("r1");
+    expect(ended).not.toHaveBeenCalled();
+    const { fromNetworkError } = await import("@/lib/api/errors");
+    expect(fromNetworkError(failure)).toMatchObject({
+      code: "RATE_LIMIT",
+      status: 429,
+      retryAfterSeconds: 12,
+    });
+  });
+
+  it("keeps the session when the refresh request fails at the network", async () => {
+    stored.set("refresh", "r1");
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+
+    await expect(refreshAccessToken()).rejects.toBeInstanceOf(SessionUnavailableError);
+    expect(stored.get("refresh")).toBe("r1");
+  });
+
+  it("ends the session on a 400 from refresh (malformed or invalid token)", async () => {
+    stored.set("refresh", "bad");
+    fetchMock.mockResolvedValue(new Response("{}", { status: 400 }));
+
+    expect(await refreshAccessToken()).toBeNull();
+    expect(stored.has("refresh")).toBe(false);
+  });
+
   it("has no session and makes no request without a stored refresh token", async () => {
     expect(await hasSession()).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();

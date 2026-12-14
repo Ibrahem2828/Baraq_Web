@@ -79,6 +79,34 @@ describe("Web refresh transport", () => {
     await expect(refreshAccessToken()).rejects.toMatchObject({ upstreamStatus: 503 });
     expect(mocks.deleteCookie).not.toHaveBeenCalled();
   });
+
+  it("keeps the session on a throttled (429) refresh and surfaces it as retriable", async () => {
+    mocks.backendFetch.mockResolvedValue(
+      Response.json({ success: false }, { status: 429, headers: { "Retry-After": "30" } }),
+    );
+
+    await expect(refreshAccessToken()).rejects.toMatchObject({
+      upstreamStatus: 429,
+      retryAfter: "30",
+    });
+    expect(mocks.setCookie).not.toHaveBeenCalled();
+    expect(mocks.deleteCookie).not.toHaveBeenCalled();
+  });
+
+  it("keeps the session when the refresh never reaches the backend", async () => {
+    mocks.backendFetch.mockRejectedValue(new TypeError("fetch failed"));
+
+    await expect(refreshAccessToken()).rejects.toBeInstanceOf(TypeError);
+    expect(mocks.setCookie).not.toHaveBeenCalled();
+  });
+
+  it.each([400, 401])("signs out when the backend rejects the refresh token (%i)", async (status) => {
+    mocks.backendFetch.mockResolvedValue(Response.json({ success: false }, { status }));
+
+    await expect(refreshAccessToken()).resolves.toBeNull();
+    expect(mocks.setCookie).toHaveBeenCalledWith("baraq_refresh", "", expect.anything());
+    expect(mocks.setCookie).toHaveBeenCalledWith("baraq_access", "", expect.anything());
+  });
 });
 
 describe("clearAuthCookies", () => {
