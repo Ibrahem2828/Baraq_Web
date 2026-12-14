@@ -127,6 +127,21 @@ export function fromNetworkError(error: unknown): ApiError {
   if (error instanceof DOMException && (error.name === "AbortError" || error.name === "TimeoutError")) {
     return new ApiError({ code: "TIMEOUT", message: "Request timed out" });
   }
+  // The app build's refresh was answered but not accepted for a transient
+  // reason (lib/auth/native-session's SessionUnavailableError, matched by
+  // name so this module does not pull the app's token code into the web
+  // bundle). Keep its status and Retry-After so a 429 reads as RATE_LIMIT.
+  if (error instanceof Error && error.name === "SessionUnavailableError") {
+    const { status, retryAfterSeconds } = error as { status?: number; retryAfterSeconds?: number };
+    if (typeof status === "number") {
+      return new ApiError({
+        code: codeFromStatus(status, undefined),
+        message: error.message,
+        status,
+        retryAfterSeconds,
+      });
+    }
+  }
   return new ApiError({
     code: "NETWORK",
     message: error instanceof Error ? error.message : "Network request failed",

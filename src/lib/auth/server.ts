@@ -144,16 +144,14 @@ async function rotate(refresh: string): Promise<TokenPair | null> {
       body: JSON.stringify({ refresh }),
     });
     if (!response.ok) {
-      // Transport, redirect, and upstream 5xx failures are operational
-      // outages, not evidence that the refresh token is invalid. Let the BFF
-      // classify them and preserve the cookies for a later retry.
-      if (response.status >= 300 && response.status < 400) {
-        throw new BackendResponseError(response.status);
-      }
-      if (response.status >= 500) {
-        throw new BackendResponseError(response.status);
-      }
-      return null;
+      // Only 400/401 mean the refresh token itself was rejected (invalid,
+      // expired, blacklisted): the caller then signs out. Anything else --
+      // a throttle (429), a redirect, an upstream 5xx -- is not evidence that
+      // the token is bad. Let the BFF classify it (relaying Retry-After) and
+      // keep the cookies for a later retry. Transport errors and timeouts
+      // already reject from backendFetch.
+      if (response.status === 400 || response.status === 401) return null;
+      throw new BackendResponseError(response.status, response.headers.get("retry-after"));
     }
     const envelope = (await response.json()) as SuccessEnvelope<RefreshResponseData>;
     const pair = { access: envelope.data.access, refresh: envelope.data.refresh };
@@ -179,6 +177,7 @@ export async function refreshAccessToken(): Promise<string | null> {
   }
   // Cookies are written here, in the caller's own request, never inside the
   // shared flight: every caller's response must carry its session's tokens.
+  // A transient failure has already rejected above, leaving them untouched.
   if (!pair) {
     await clearAuthCookies();
     return null;
