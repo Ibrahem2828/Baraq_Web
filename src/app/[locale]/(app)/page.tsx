@@ -5,6 +5,7 @@ import { useCurrentUser } from "@/lib/auth/client";
 import { useTodayPlan } from "@/features/study-plans/hooks/useStudyPlans";
 import { TaskRow } from "@/features/study-plans/TaskRow";
 import { useIsClient } from "@/lib/utils/use-is-client";
+import { Reveal } from "@/components/motion/Reveal";
 import { CharacterGrid } from "@/components/brand/CharacterGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -69,10 +70,12 @@ export default function HomePage() {
         )}
       </section>
 
-      <section>
-        <SectionHeader title={t("characters.hub.title")} />
-        <CharacterGrid />
-      </section>
+      <Reveal>
+        <section>
+          <SectionHeader title={t("characters.hub.title")} />
+          <CharacterGrid />
+        </section>
+      </Reveal>
     </div>
   );
 }
