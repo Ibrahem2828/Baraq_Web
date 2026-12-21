@@ -26,8 +26,13 @@
       "remove": "Remove",
       "mainNav": "Main",
       "mobileNav": "Main, compact",
-      "sidebarNav": "Sections"
-    }
+      "sidebarNav": "Sections",
+      "skipToContent": "Skip to content"
+    },
+    "deleteConfirmTitle": "Delete permanently?",
+    "deleteConfirmDescription": "This action cannot be undone.",
+    "titleField": "Title",
+    "descriptionField": "Description"
   },
   "nav": {
     "home": "Home",
@@ -451,7 +456,14 @@
       }
     },
     "openResult": "Open the result",
-    "yourRequest": "Your request"
+    "yourRequest": "Your request",
+    "feedback": {
+      "question": "Was this result useful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanks": "Thanks for your feedback.",
+      "error": "Couldn't send your feedback."
+    }
   },
   "studyPlans": {
     "title": "Study Plans",
@@ -499,7 +511,11 @@
       "medium": "Medium priority",
       "high": "High priority"
     },
-    "planPeriod": "{start} → {end}"
+    "planPeriod": "{start} → {end}",
+    "taskDate": "Task day",
+    "taskMinutes": "Length in minutes",
+    "taskMinutesInvalid": "Enter a whole number from 1 to {max}",
+    "taskPriority": "Priority"
   },
   "khota": {
     "hubSubtitle": "Your study-planning companion",
@@ -665,7 +681,8 @@
       "title": "Profile",
       "fullName": "Full name",
       "phoneNumber": "Phone number",
-      "email": "Email (not editable)"
+      "email": "Email (not editable)",
+      "studyTitle": "Study profile"
     },
     "subjects": {
       "title": "Subjects",
@@ -711,6 +728,24 @@
       "title": "Choose your subjects",
       "subtitle": "Pick at least one subject to continue",
       "submit": "Finish setup"
+    },
+    "welcome": {
+      "next": "Next",
+      "start": "Get started",
+      "skip": "Skip for now",
+      "stepOf": "Step {current} of {total}",
+      "slides": {
+        "plan": {
+          "badge": "Khota | Planning companion",
+          "title": "Organise your study",
+          "description": "Start with a clear task and a plan that fits your time and daily goals, with Khota."
+        },
+        "sources": {
+          "badge": "Kholasa | Summary companion",
+          "title": "Summarise and revise from your sources",
+          "description": "Upload your files and ask Kholasa for a summary that fits your time."
+        }
+      }
     }
   },
   "footer": {
@@ -740,5 +775,87 @@
     "statusActive": "Active",
     "statusPending": "Pending",
     "again": "Use a different code"
+  },
+  "conversation": {
+    "tabHub": "Hub",
+    "tabChat": "Conversation",
+    "switchLabel": "View",
+    "threadLabel": "Your conversation with {name}",
+    "emptyTitle": "Start a conversation with {name}",
+    "emptyDescription": {
+      "khota": "Ask for a study plan from your sources and I will follow it with you.",
+      "fahes": "Ask for a quiz from your sources and I will prepare it.",
+      "kholasa": "Ask for a summary of your sources; it shows up here the moment it is ready.",
+      "rasheed": "Recommendations tailored to your progress appear here.",
+      "sada": "Turn your recordings into text that appears here."
+    },
+    "waiting": "{name} is working on your request…",
+    "openHub": "Open the hub to start a new request",
+    "request": {
+      "fahes_generate_quiz": "Create a quiz for me",
+      "khota_generate_plan": "Create a study plan for me",
+      "rasheed_recommendations": "Give me recommendations",
+      "kholasa_generate_summary": "Summarise my sources",
+      "sada_transcribe_audio": "Transcribe the recording"
+    },
+    "done": {
+      "fahes_generate_quiz": "Your quiz is ready.",
+      "khota_generate_plan": "Your study plan is ready.",
+      "rasheed_recommendations": "Your recommendations are ready.",
+      "kholasa_generate_summary": "Your summary is ready.",
+      "sada_transcribe_audio": "The transcript is ready."
+    },
+    "compose": {
+      "fahes": "Request a new quiz",
+      "khota": "Request a study plan",
+      "kholasa": "Request a new summary",
+      "rasheed": "Request recommendations",
+      "sada": "Request a transcript"
+    }
+  },
+  "wallet": {
+    "title": "Token wallet",
+    "subtitle": "Your balance and Sham Cash top-ups",
+    "balanceLabel": "Wallet balance",
+    "availableTokens": "Available tokens",
+    "token": "tokens",
+    "balance": "Balance",
+    "reserved": "Reserved",
+    "claimWelcome": "Claim welcome credit · {count}",
+    "topUpTitle": "Top up with Sham Cash",
+    "topUpUnavailable": "Top-up is not available right now.",
+    "step1": "Choose a package",
+    "step2": "Transfer the amount, then enter the reference",
+    "step3": "Attach the receipt image",
+    "reference": "Transfer reference",
+    "referenceInvalid": "Enter 4 to 64 letters or digits.",
+    "receipt": {
+      "hint": "Attach the receipt image only, with no passwords or verification codes. Credit is added after review.",
+      "choose": "Choose receipt image",
+      "change": "Change image",
+      "type": "Choose a JPEG or PNG image.",
+      "size": "The image must be 3 MB or smaller.",
+      "previewAlt": "Receipt preview"
+    },
+    "send": "Send for review",
+    "sent": "We received your request and it is under review. Credit is added once approved.",
+    "checkHistory": "Check the history before resending with the same reference.",
+    "payments": "Top-up requests",
+    "noPayments": "No top-up requests yet.",
+    "ledger": "Balance activity",
+    "noEntries": "No activity yet.",
+    "status": {
+      "pending": "Under review",
+      "credited": "Approved",
+      "rejected": "Rejected"
+    },
+    "kind": {
+      "welcome": "Welcome credit",
+      "cash": "Sham Cash top-up",
+      "usage": "Usage"
+    },
+    "unavailable": "The wallet is not available right now.",
+    "older": "Older activity",
+    "newest": "Newest"
   }
 }

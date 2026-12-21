@@ -2,16 +2,21 @@
 
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { Archive } from "lucide-react";
+import { Archive, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import {
   useQuiz,
   usePublishQuiz,
   useArchiveQuiz,
+  useUpdateQuiz,
+  useDeleteQuiz,
   useStartQuizAttempt,
 } from "@/features/quizzes/hooks/useQuizzes";
 import { useAIJob } from "@/features/ai-jobs/hooks/useAIJob";
-import { OpenSourceLink, OpenProjectLink } from "@/features/results/components/RelatedArtifactLinks";
+import {
+  OpenSourceLink,
+  OpenProjectLink,
+} from "@/features/results/components/RelatedArtifactLinks";
 import { isApiError } from "@/lib/api/errors";
 import type { QuizStatus } from "@/types/domain";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -19,6 +24,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
+import { EditDetailsDialog } from "@/components/ui/EditDetailsDialog";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FadeIn } from "@/components/motion/FadeIn";
@@ -49,6 +55,10 @@ export function QuizDetailPage({ id }: { id: string }) {
   const publishQuiz = usePublishQuiz();
   const archiveQuiz = useArchiveQuiz();
   const startAttempt = useStartQuizAttempt();
+  const updateQuiz = useUpdateQuiz(id);
+  const deleteQuiz = useDeleteQuiz();
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
@@ -87,6 +97,19 @@ export function QuizDetailPage({ id }: { id: string }) {
           <>
             {data.ai_request_id ? <QuizAiJobSourceLink aiRequestId={data.ai_request_id} /> : null}
             <OpenProjectLink projectId={data.project} />
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+              <Pencil className="size-4" aria-hidden="true" />
+              {t("common.edit")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-[color:var(--color-destructive)]"
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t("common.delete")}
+            </Button>
             {data.status !== "archived" ? (
               // No dedicated "Archive" action label in `quizzes.*` yet (see final report).
               <Button variant="outline" size="sm" onClick={() => setArchiveConfirmOpen(true)}>
@@ -141,6 +164,31 @@ export function QuizDetailPage({ id }: { id: string }) {
         </Card>
       </FadeIn>
 
+      <EditDetailsDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        heading={t("common.edit")}
+        initialTitle={data.title}
+        initialDescription={data.description}
+        loading={updateQuiz.isPending}
+        onSubmit={(values) => updateQuiz.mutate(values, { onSuccess: () => setEditOpen(false) })}
+      />
+      <ConfirmationDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={t("common.deleteConfirmTitle")}
+        description={t("common.deleteConfirmDescription")}
+        confirmLabel={t("common.delete")}
+        cancelLabel={t("common.cancel")}
+        destructive
+        loading={deleteQuiz.isPending}
+        onConfirm={() =>
+          deleteQuiz.mutate(id, {
+            onSuccess: () => router.replace("/quizzes"),
+            onSettled: () => setDeleteOpen(false),
+          })
+        }
+      />
       <ConfirmationDialog
         open={archiveConfirmOpen}
         onOpenChange={setArchiveConfirmOpen}

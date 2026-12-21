@@ -15,6 +15,7 @@ import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useToast } from "@/components/feedback/Toast";
 import { FadeIn } from "@/components/motion/FadeIn";
+import { StudyProfileCard } from "@/features/students/StudyProfileCard";
 import { syncNativeTextValues } from "@/lib/forms/sync-native-values";
 
 const profileSchema = z.object({
@@ -89,6 +90,9 @@ export default function ProfileSettingsPage() {
           </form>
         </Card>
       )}
+      <div className="mt-6">
+        <StudyProfileCard />
+      </div>
     </FadeIn>
   );
 }

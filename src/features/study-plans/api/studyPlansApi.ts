@@ -1,6 +1,6 @@
 import { apiClient, requestPaginated } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
-import type { StudyPlan, StudyTask, TodayTask } from "@/types/domain";
+import type { StudyPlan, StudyTask, TaskPriority, TodayTask } from "@/types/domain";
 
 export interface DaySummary {
   total_tasks: number;
@@ -59,6 +59,29 @@ export function getStudyPlan(id: number | string) {
 /** Manual plans only — AI-generated plans go through `POST /ai/jobs/` with `task_type: "khota_generate_plan"` instead. */
 export function createStudyPlan(input: CreateStudyPlanInput) {
   return apiClient.post<StudyPlan>(endpoints.studyPlans.list, input);
+}
+
+export type UpdateStudyPlanInput = Partial<Pick<CreateStudyPlanInput, "title" | "description">>;
+
+export function updateStudyPlan(id: number | string, patch: UpdateStudyPlanInput) {
+  return apiClient.patch<StudyPlan>(endpoints.studyPlans.detail(id), patch);
+}
+
+export function deleteStudyPlan(id: number | string) {
+  return apiClient.delete<void>(endpoints.studyPlans.detail(id));
+}
+
+export interface UpdateStudyTaskInput {
+  title?: string;
+  description?: string;
+  task_date?: string;
+  estimated_minutes?: number;
+  priority?: TaskPriority;
+  order?: number;
+}
+
+export function updateStudyTask(id: number, patch: UpdateStudyTaskInput) {
+  return apiClient.patch<StudyTask>(endpoints.studyPlans.task(id), patch);
 }
 
 export function getTodayPlan() {

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query/keys";
@@ -10,6 +12,7 @@ import {
   useRestoreProject,
   useProjectActivity,
   useUpdateProject,
+  useDeleteProject,
 } from "@/features/projects/hooks/useProjects";
 import {
   ProjectSubjectSelect,
@@ -36,6 +39,9 @@ export function ProjectDetailPage({ id }: { id: string }) {
   const restoreProject = useRestoreProject();
   const activity = useProjectActivity(id);
   const updateProject = useUpdateProject(id);
+  const deleteProject = useDeleteProject();
+  const router = useRouter();
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false);
@@ -55,46 +61,45 @@ export function ProjectDetailPage({ id }: { id: string }) {
   const data = project.data;
   const isActive = data.status === "active";
 
-  const timelineContent =
-    activity.isPending ? (
-      <LoadingState label={t("common.loading")} />
-    ) : activity.isError ? (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => activity.refetch()}
-      />
-    ) : activity.data.items.length === 0 ? (
-      <EmptyState
-        title={t("emptyStates.generic.title")}
-        description={t("emptyStates.generic.description")}
-      />
-    ) : (
-      <ol className="flex flex-col gap-4 border-s-2 border-[color:var(--color-border)] ps-4">
-        {activity.data.items.map((entry) => (
-          <li key={entry.id} className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-[color:var(--color-ink)]">
-              {(() => {
-                // Message keys can't contain literal dots (next-intl
-                // treats "a.b" in a key as nested path segments, not a
-                // flat key) — the backend's real `event_type` values are
-                // dotted (e.g. "project.created"), so translate through
-                // an underscore form instead.
-                const key = `projects.activityEvents.${entry.event_type.replaceAll(".", "_")}`;
-                return t.has(key) ? t(key) : entry.event_type;
-              })()}
-              {entry.actor_name ? ` · ${entry.actor_name}` : ""}
-            </span>
-            <span className="text-xs text-[color:var(--color-ink-faint)]">
-              {new Intl.DateTimeFormat(locale, {
-                dateStyle: "medium",
-                timeStyle: "short",
-              }).format(new Date(entry.created_at))}
-            </span>
-          </li>
-        ))}
-      </ol>
-    );
+  const timelineContent = activity.isPending ? (
+    <LoadingState label={t("common.loading")} />
+  ) : activity.isError ? (
+    <ErrorState
+      title={t("errors.UNKNOWN")}
+      retryLabel={t("common.retry")}
+      onRetry={() => activity.refetch()}
+    />
+  ) : activity.data.items.length === 0 ? (
+    <EmptyState
+      title={t("emptyStates.generic.title")}
+      description={t("emptyStates.generic.description")}
+    />
+  ) : (
+    <ol className="flex flex-col gap-4 border-s-2 border-[color:var(--color-border)] ps-4">
+      {activity.data.items.map((entry) => (
+        <li key={entry.id} className="flex flex-col gap-1">
+          <span className="text-sm font-medium text-[color:var(--color-ink)]">
+            {(() => {
+              // Message keys can't contain literal dots (next-intl
+              // treats "a.b" in a key as nested path segments, not a
+              // flat key) — the backend's real `event_type` values are
+              // dotted (e.g. "project.created"), so translate through
+              // an underscore form instead.
+              const key = `projects.activityEvents.${entry.event_type.replaceAll(".", "_")}`;
+              return t.has(key) ? t(key) : entry.event_type;
+            })()}
+            {entry.actor_name ? ` · ${entry.actor_name}` : ""}
+          </span>
+          <span className="text-xs text-[color:var(--color-ink-faint)]">
+            {new Intl.DateTimeFormat(locale, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }).format(new Date(entry.created_at))}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
 
   return (
     <div>
@@ -106,6 +111,14 @@ export function ProjectDetailPage({ id }: { id: string }) {
             <Badge variant={isActive ? "success" : "neutral"}>
               {t(`projects.status.${data.status}`)}
             </Badge>
+            <Button
+              variant="outline"
+              className="text-[color:var(--color-destructive)]"
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t("common.delete")}
+            </Button>
             {isActive ? (
               <Button variant="outline" onClick={() => setArchiveConfirmOpen(true)}>
                 {t("projects.archive")}
@@ -127,7 +140,9 @@ export function ProjectDetailPage({ id }: { id: string }) {
             updateProject.mutate(
               { subject: subjectIdFromValue(event.target.value) },
               // Source capabilities depend on the project's subject.
-              { onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sources.all }) },
+              {
+                onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.sources.all }),
+              },
             )
           }
         />
@@ -169,6 +184,22 @@ export function ProjectDetailPage({ id }: { id: string }) {
         loading={archiveProject.isPending}
         onConfirm={() =>
           archiveProject.mutate(data.public_id, { onSettled: () => setArchiveConfirmOpen(false) })
+        }
+      />
+      <ConfirmationDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={t("common.deleteConfirmTitle")}
+        description={t("common.deleteConfirmDescription")}
+        confirmLabel={t("common.delete")}
+        cancelLabel={t("common.cancel")}
+        destructive
+        loading={deleteProject.isPending}
+        onConfirm={() =>
+          deleteProject.mutate(data.public_id, {
+            onSuccess: () => router.replace("/projects"),
+            onSettled: () => setDeleteOpen(false),
+          })
         }
       />
       <ConfirmationDialog

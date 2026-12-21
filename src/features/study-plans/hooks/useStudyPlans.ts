@@ -11,6 +11,11 @@ import {
   completeTask,
   skipTask,
   reopenTask,
+  updateStudyPlan,
+  deleteStudyPlan,
+  updateStudyTask,
+  type UpdateStudyPlanInput,
+  type UpdateStudyTaskInput,
   type StudyPlanFilters,
 } from "../api/studyPlansApi";
 
@@ -73,4 +78,32 @@ export function useSkipTask() {
 }
 export function useReopenTask() {
   return useTaskMutation(reopenTask);
+}
+
+export function useUpdateStudyPlan(id: number | string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: UpdateStudyPlanInput) => updateStudyPlan(id, patch),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.studyPlans.all }),
+  });
+}
+
+export function useDeleteStudyPlan() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number | string) => deleteStudyPlan(id),
+    onSuccess: (_, id) => {
+      queryClient.removeQueries({ queryKey: queryKeys.studyPlans.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.studyPlans.all });
+    },
+  });
+}
+
+export function useUpdateStudyTask() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: number; patch: UpdateStudyTaskInput }) =>
+      updateStudyTask(id, patch),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.studyPlans.all }),
+  });
 }
