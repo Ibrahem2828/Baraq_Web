@@ -62,6 +62,10 @@ export const queryKeys = {
       ["sourceCollections", "list", filters] as const,
     collection: (id: string | number) => ["sourceCollections", "detail", idKey(id)] as const,
   },
+  wallet: {
+    all: ["wallet"] as const,
+    page: (page: number) => ["wallet", "page", page] as const,
+  },
   aiJobs: {
     all: ["aiJobs"] as const,
     capabilities: () => ["aiJobs", "capabilities"] as const,

@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
+import { WalletPanel } from "@/features/wallet/components/WalletPanel";
 
 function humanizeKey(key: string): string {
   return key.replace(/_/g, " ").replace(/^\w/, (char) => char.toUpperCase());
@@ -40,6 +41,11 @@ export default function SubscriptionPage() {
       <PageHeader title={t("subscription.title")} description={t("subscription.subtitle")} />
 
       <div className="flex flex-col gap-8">
+        <section aria-labelledby="wallet-title">
+          <SectionHeader title={t("wallet.title")} />
+          <WalletPanel />
+        </section>
+
         <section>
           <SectionHeader title={t("subscription.currentPlan")} />
           <Card className="flex flex-wrap items-center justify-between gap-4">
@@ -54,10 +60,7 @@ export default function SubscriptionPage() {
                 {data.plan.price} {data.plan.currency}
               </p>
               {data.subscription ? (
-                <Badge
-                  variant={data.has_entitlement ? "success" : "warning"}
-                  className="mt-1"
-                >
+                <Badge variant={data.has_entitlement ? "success" : "warning"} className="mt-1">
                   {!data.has_entitlement &&
                   (data.subscription.status === "active" || data.subscription.status === "trialing")
                     ? "expired"
