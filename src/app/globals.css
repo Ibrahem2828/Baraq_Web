@@ -477,3 +477,63 @@
     opacity: 0;
   }
 }
+
+/*
+ * Lists: a card with a coloured "spine" on its inline-start edge. `--spine` is
+ * set per card; `--i` staggers the spine growing in. transform only.
+ */
+@keyframes spine-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@layer components {
+  .spine-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+    padding-block: 1.25rem;
+    padding-inline: 1.65rem 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    color: inherit;
+  }
+
+  .spine-card-bar,
+  .list-hero-bar {
+    background: var(--spine, var(--color-accent-solid));
+    transform-origin: top;
+    animation: spine-grow 560ms var(--ease-brand) backwards;
+  }
+
+  .spine-card-bar {
+    position: absolute;
+    inset-block: 14px;
+    inset-inline-start: 0;
+    width: 6px;
+    border-start-end-radius: var(--radius-full);
+    border-end-end-radius: var(--radius-full);
+    animation-delay: calc(var(--i, 0) * 50ms + 140ms);
+  }
+
+  .list-hero-bar {
+    align-self: stretch;
+    width: 6px;
+    min-height: 2.5rem;
+    border-radius: var(--radius-full);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spine-card-bar,
+  .list-hero-bar {
+    animation: none;
+  }
+}

@@ -912,5 +912,42 @@
       "pickValid": "Pick a day inside the plan, not excluded, with room for the task.",
       "saved": "New date saved: {date}"
     }
+  },
+  "lists": {
+    "filterLabel": "Filter by status",
+    "all": "All",
+    "updated": "Updated {when}",
+    "projects": {
+      "summary": "You have {total, plural, one {# project} other {# projects}}, {active} of them active.",
+      "sources": "{count, plural, one {# source} other {# sources}}",
+      "tasks": "{count, plural, one {# AI task} other {# AI tasks}}",
+      "noMatch": "No projects have this status."
+    },
+    "quizzes": {
+      "summary": "{total, plural, one {# quiz} other {# quizzes}} across your projects, {published} ready to take.",
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "noMatch": "No quizzes have this status."
+    },
+    "plans": {
+      "summary": "You have {total, plural, one {# plan} other {# plans}}, {active} in progress.",
+      "tasksDone": "{completed} of {total, plural, one {# task} other {# tasks}} done",
+      "range": "{start} to {end}",
+      "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+      "endsToday": "Ends today",
+      "ended": "Ended",
+      "noMatch": "No plans have this status."
+    },
+    "library": {
+      "summary": "You have {sources, plural, one {# source} other {# sources}} and {folders, plural, one {# folder} other {# folders}}, {ready} ready to use.",
+      "noMatch": "No sources have this status.",
+      "type": {
+        "pdf": "PDF",
+        "text": "Text",
+        "image": "Image",
+        "document": "Document",
+        "presentation": "Presentation",
+        "audio": "Audio"
+      }
+    }
   }
 }
