@@ -857,5 +857,60 @@
     "unavailable": "The wallet is not available right now.",
     "older": "Older activity",
     "newest": "Newest"
+  },
+  "study": {
+    "deck": {
+      "title": "Review before you flip",
+      "rescue": "Exam rescue · difficult only",
+      "allCards": "All cards",
+      "knownOf": "{known} of {total} known",
+      "difficultCount": "{count, plural, =0 {No difficult cards} one {1 difficult card} other {# difficult cards}}",
+      "noDifficult": "No difficult cards yet. Mark cards as difficult and they appear here.",
+      "noCards": "This summary has no cards.",
+      "showAnswer": "Tap to show the answer",
+      "known": "I know it",
+      "difficult": "Difficult",
+      "previous": "Previous",
+      "next": "Next",
+      "savedOnDevice": "Marks are kept on this device only.",
+      "reset": "Clear marks"
+    },
+    "quick": {
+      "label": "Only 15 minutes",
+      "count": "{count, plural, one {1 short task} other {# short tasks}}",
+      "empty": "No short tasks today."
+    },
+    "focus": {
+      "title": "Focus session",
+      "length": "Session length",
+      "minutes": "{count} min",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset",
+      "done": "Session finished. Take a short break."
+    },
+    "pressure": {
+      "title": "Time machine · exam pressure",
+      "intro": "Try a schedule from {from} to {to}. It is calculated in your browser, and nothing changes until you save it.",
+      "exam": "Exam date (optional)",
+      "rest": "Rest days (optional)",
+      "daily": "Minutes per day",
+      "dailyInvalid": "Enter 15 to 720 minutes.",
+      "recheck": "Check the task durations and dates before calculating pressure.",
+      "nothingPending": "No pending tasks.",
+      "demandCapacity": "Needed {demand} min · available {capacity} min",
+      "pressure": "Study pressure {percent}%",
+      "noTime": "No time available",
+      "deficit": "You are short by {minutes} minutes.",
+      "fits": "The plan fits your time.",
+      "doesNotFit": "Does not fit",
+      "currentDate": "{title} · currently on {date}",
+      "newDate": "New date",
+      "postpone": "Postpone to next free day",
+      "save": "Save date",
+      "pickValid": "Pick a day inside the plan, not excluded, with room for the task.",
+      "saved": "New date saved: {date}"
+    }
   }
 }
