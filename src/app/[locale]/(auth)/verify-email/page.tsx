@@ -87,7 +87,7 @@ function VerifyEmailForm() {
     verifyEmail.mutate(
       { email, code: data.code },
       {
-        onSuccess: () => router.replace("/"),
+        onSuccess: () => router.replace("/onboarding/welcome"),
         onError: (error) => {
           const backendCode =
             error instanceof ApiError

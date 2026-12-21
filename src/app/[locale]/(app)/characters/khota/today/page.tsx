@@ -1,8 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useTodayPlan } from "@/features/study-plans/hooks/useStudyPlans";
 import { TaskRow } from "@/features/study-plans/TaskRow";
+import { QuickFilter } from "@/features/study/QuickFilter";
+import { FocusTimer } from "@/features/study/FocusTimer";
+import { shortTask } from "@/features/study/schedule";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Progress } from "@/components/ui/Progress";
@@ -13,6 +17,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 export default function KhotaTodayPage() {
   const t = useTranslations();
   const today = useTodayPlan();
+  const [quick, setQuick] = useState(false);
 
   if (today.isPending) return <LoadingState label={t("common.loading")} />;
   if (today.isError || !today.data) {
@@ -25,15 +30,24 @@ export default function KhotaTodayPage() {
     );
   }
 
-  const { summary, tasks } = today.data;
+  const { summary } = today.data;
+  const tasks = quick ? today.data.tasks.filter(shortTask) : today.data.tasks;
 
   return (
     <div>
       <PageHeader title={t("studyPlans.today.title")} description={today.data.date} />
 
+      {today.data.tasks.length > 0 ? (
+        <QuickFilter
+          active={quick}
+          count={tasks.length}
+          onToggle={() => setQuick((value) => !value)}
+        />
+      ) : null}
+
       {tasks.length === 0 ? (
         <EmptyState
-          title={t("studyPlans.today.empty")}
+          title={quick ? t("study.quick.empty") : t("studyPlans.today.empty")}
           description={t("emptyStates.generic.description")}
         />
       ) : (
@@ -55,6 +69,10 @@ export default function KhotaTodayPage() {
           </ul>
         </Card>
       )}
+
+      <div className="mt-6 max-w-md">
+        <FocusTimer />
+      </div>
     </div>
   );
 }

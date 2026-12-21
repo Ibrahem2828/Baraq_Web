@@ -103,6 +103,16 @@ export function createQuiz(input: CreateQuizInput) {
   return apiClient.post<Quiz>(endpoints.quizzes.list, input);
 }
 
+export type UpdateQuizInput = Partial<Pick<CreateQuizInput, "title" | "description">>;
+
+export function updateQuiz(id: number | string, patch: UpdateQuizInput) {
+  return apiClient.patch<Quiz>(endpoints.quizzes.detail(id), patch);
+}
+
+export function deleteQuiz(id: number | string) {
+  return apiClient.delete<void>(endpoints.quizzes.detail(id));
+}
+
 export function publishQuiz(id: number | string) {
   return apiClient.post<Quiz>(endpoints.quizzes.publish(id));
 }

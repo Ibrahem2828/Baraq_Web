@@ -64,7 +64,3 @@ jobs:
           done
           docker logs "$container_id"
           exit 1
-      # The mobile app's static bundle (docs/MOBILE_APP.md). Last: it reuses
-      # .next for its intermediates. The script fails on any web-only API
-      # path left in the bundle.
-      - run: npm run build:native

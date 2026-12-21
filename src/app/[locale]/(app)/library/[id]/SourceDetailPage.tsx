@@ -1,11 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Pencil, Trash2 } from "lucide-react";
+import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
+import { EditDetailsDialog } from "@/components/ui/EditDetailsDialog";
 import { useRouter } from "@/i18n/navigation";
 import {
   useSource,
   useProcessSource,
   useSourceCapabilities,
+  useUpdateSource,
+  useDeleteSource,
 } from "@/features/sources/hooks/useSources";
 import { CHARACTER_LIST } from "@/config/characters";
 import type { SourceStatus } from "@/types/domain";
@@ -30,6 +36,10 @@ export function SourceDetailPage({ id }: { id: string }) {
   const source = useSource(id);
   const capabilities = useSourceCapabilities(id);
   const processSource = useProcessSource();
+  const updateSource = useUpdateSource(id);
+  const deleteSource = useDeleteSource();
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   if (source.isPending) return <LoadingState label={t("common.loading")} />;
   if (source.isError || !source.data) {
@@ -62,7 +72,24 @@ export function SourceDetailPage({ id }: { id: string }) {
         title={data.title}
         description={data.source_type}
         actions={
-          <Badge variant={STATUS_VARIANT[data.status]}>{t(`library.status.${data.status}`)}</Badge>
+          <>
+            <Badge variant={STATUS_VARIANT[data.status]}>
+              {t(`library.status.${data.status}`)}
+            </Badge>
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+              <Pencil className="size-4" aria-hidden="true" />
+              {t("common.edit")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-[color:var(--color-destructive)]"
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t("common.delete")}
+            </Button>
+          </>
         }
       />
 
@@ -166,6 +193,37 @@ export function SourceDetailPage({ id }: { id: string }) {
           </div>
         )}
       </Card>
+
+      <EditDetailsDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        heading={t("common.edit")}
+        initialTitle={data.title}
+        initialDescription={data.description}
+        loading={updateSource.isPending}
+        onSubmit={(values) =>
+          updateSource.mutate(
+            { title: values.title, description: values.description || null },
+            { onSuccess: () => setEditOpen(false) },
+          )
+        }
+      />
+      <ConfirmationDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={t("common.deleteConfirmTitle")}
+        description={t("common.deleteConfirmDescription")}
+        confirmLabel={t("common.delete")}
+        cancelLabel={t("common.cancel")}
+        destructive
+        loading={deleteSource.isPending}
+        onConfirm={() =>
+          deleteSource.mutate(id, {
+            onSuccess: () => router.replace("/library"),
+            onSettled: () => setDeleteOpen(false),
+          })
+        }
+      />
     </div>
   );
 }

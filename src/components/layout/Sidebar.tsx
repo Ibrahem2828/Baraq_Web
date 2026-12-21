@@ -26,7 +26,7 @@ export function Sidebar() {
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-sm font-medium transition-colors duration-[var(--duration-fast)]",
+                "press flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-sm font-medium transition-[background-color,color,transform] duration-[var(--duration-fast)]",
                 isActive
                   ? "bg-[color:var(--color-accent-solid)]/12 text-[color:var(--color-accent)]"
                   : "text-[color:var(--color-ink-soft)] hover:bg-[color:var(--color-bg-soft)] hover:text-[color:var(--color-ink)]",

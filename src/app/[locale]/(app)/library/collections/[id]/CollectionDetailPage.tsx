@@ -1,8 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Pencil, Trash2 } from "lucide-react";
+import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
+import { EditDetailsDialog } from "@/components/ui/EditDetailsDialog";
 import { useQuery } from "@tanstack/react-query";
-import { useCollection } from "@/features/sources/hooks/useSources";
+import { Button } from "@/components/ui/Button";
+import { useRouter } from "@/i18n/navigation";
+import {
+  useCollection,
+  useUpdateCollection,
+  useDeleteCollection,
+} from "@/features/sources/hooks/useSources";
 import { listCollectionSources } from "@/features/sources/api/sourcesApi";
 import { Link } from "@/i18n/navigation";
 import type { SourceStatus } from "@/types/domain";
@@ -23,7 +33,12 @@ const STATUS_VARIANT: Record<SourceStatus, "neutral" | "info" | "success" | "des
 
 export function CollectionDetailPage({ id }: { id: string }) {
   const t = useTranslations();
+  const router = useRouter();
   const collection = useCollection(id);
+  const updateCollection = useUpdateCollection(id);
+  const deleteCollection = useDeleteCollection();
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const sources = useQuery({
     queryKey: ["sourceCollections", "sources", id] as const,
     queryFn: () => listCollectionSources(id),
@@ -50,9 +65,26 @@ export function CollectionDetailPage({ id }: { id: string }) {
         title={data.name}
         description={data.description ?? undefined}
         actions={
-          <Badge variant={data.status === "active" ? "success" : "neutral"}>
-            {data.status === "active" ? t("projects.status.active") : t("projects.status.archived")}
-          </Badge>
+          <>
+            <Badge variant={data.status === "active" ? "success" : "neutral"}>
+              {data.status === "active"
+                ? t("projects.status.active")
+                : t("projects.status.archived")}
+            </Badge>
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+              <Pencil className="size-4" aria-hidden="true" />
+              {t("common.edit")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-[color:var(--color-destructive)]"
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t("common.delete")}
+            </Button>
+          </>
         }
       />
 
@@ -101,6 +133,37 @@ export function CollectionDetailPage({ id }: { id: string }) {
           </ul>
         )}
       </Card>
+
+      <EditDetailsDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        heading={t("common.edit")}
+        initialTitle={data.name}
+        initialDescription={data.description}
+        loading={updateCollection.isPending}
+        onSubmit={(values) =>
+          updateCollection.mutate(
+            { name: values.title, description: values.description || null },
+            { onSuccess: () => setEditOpen(false) },
+          )
+        }
+      />
+      <ConfirmationDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={t("common.deleteConfirmTitle")}
+        description={t("common.deleteConfirmDescription")}
+        confirmLabel={t("common.delete")}
+        cancelLabel={t("common.cancel")}
+        destructive
+        loading={deleteCollection.isPending}
+        onConfirm={() =>
+          deleteCollection.mutate(id, {
+            onSuccess: () => router.replace("/library"),
+            onSettled: () => setDeleteOpen(false),
+          })
+        }
+      />
     </div>
   );
 }

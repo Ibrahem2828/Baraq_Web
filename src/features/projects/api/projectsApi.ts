@@ -54,6 +54,10 @@ export function updateProject(publicId: string, patch: UpdateProjectInput) {
   return apiClient.patch<Project>(endpoints.projects.detail(publicId), patch);
 }
 
+export function deleteProject(publicId: string) {
+  return apiClient.delete<void>(endpoints.projects.detail(publicId));
+}
+
 export function archiveProject(publicId: string) {
   return apiClient.post<Project>(endpoints.projects.archive(publicId));
 }

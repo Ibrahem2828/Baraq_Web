@@ -27,6 +27,8 @@ vi.mock("@/features/sources/hooks/useSources", () => ({
   useSource,
   useSourceCapabilities,
   useProcessSource: () => ({ mutate: processMutate, isPending: false }),
+  useUpdateSource: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeleteSource: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 function sourceWith(status: SourceStatus, sourceType = "pdf"): StudentSource {

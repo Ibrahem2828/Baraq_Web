@@ -269,3 +269,211 @@
     display: none;
   }
 }
+
+/*
+ * Motion system (compositor-only: transform + opacity).
+ * - .route-enter    : page/route entrance, re-played by template.tsx on navigation.
+ * - .reveal         : scroll/entrance reveal, toggled by <Reveal> (data-visible).
+ * - .press          : press feedback for any clickable surface.
+ * - .card-interactive: hover lift; the shadow lives on a pseudo-element whose
+ *   opacity (not box-shadow) animates, so no paint work per frame.
+ * Everything is neutralised by the prefers-reduced-motion block above and by
+ * the media query below (no transform at all, so no layout shift either).
+ */
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer utilities {
+  .route-enter {
+    animation: route-enter var(--duration-slow) var(--ease-brand) backwards;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition:
+      opacity var(--duration-slow) var(--ease-brand) var(--reveal-delay, 0ms),
+      transform var(--duration-slow) var(--ease-brand) var(--reveal-delay, 0ms);
+  }
+  .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* .press needs a transform transition from the element (Tailwind transition-transform). */
+  .press:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
+
+  .card-interactive {
+    position: relative;
+    transition: transform var(--duration-normal) var(--ease-brand);
+  }
+  .card-interactive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-normal) var(--ease-brand);
+  }
+  @media (hover: hover) {
+    .card-interactive:hover {
+      transform: translate3d(0, -3px, 0);
+    }
+    .card-interactive:hover::after {
+      opacity: 1;
+    }
+  }
+  .card-interactive:active {
+    transform: scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-enter {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .press:active:not(:disabled),
+  .card-interactive:hover,
+  .card-interactive:active {
+    transform: none;
+  }
+}
+
+/* Interaction polish: no double-tap-zoom delay, intentional tap highlight,
+   balanced headings, aligned digits, and a keyboard skip link. */
+@layer base {
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--color-accent-solid) 18%, transparent);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    scroll-margin-top: 5rem;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  [role="progressbar"],
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-solid);
+  color: var(--color-accent-contrast);
+  font-weight: 600;
+  transform: translate3d(0, -200%, 0);
+}
+.skip-link:focus-visible {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Conversation: message entrance and typing indicator (opacity/transform only). */
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes typing-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translate3d(0, 0, 0);
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+.message-in {
+  animation: message-in var(--duration-normal) var(--ease-brand) backwards;
+}
+.typing-dot {
+  animation: typing-dot 1.1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .message-in {
+    animation: none;
+  }
+  .typing-dot {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+/* Token card: deep navy with a gold sheen that sweeps once (transform only). */
+.token-card {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(232, 160, 37, 0.22), transparent 55%),
+    linear-gradient(145deg, #0b1742 0%, #14172b 100%);
+  box-shadow: var(--shadow-md);
+}
+.token-card-sheen {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -60%;
+  width: 45%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  transform: translate3d(0, 0, 0) skewX(-18deg);
+  animation: token-sheen 1.6s var(--ease-brand) 350ms 1 both;
+}
+@keyframes token-sheen {
+  to {
+    transform: translate3d(420%, 0, 0) skewX(-18deg);
+  }
+}
+:dir(rtl) .token-card-sheen {
+  animation-name: token-sheen-rtl;
+}
+@keyframes token-sheen-rtl {
+  to {
+    transform: translate3d(-420%, 0, 0) skewX(18deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .token-card-sheen {
+    animation: none;
+    opacity: 0;
+  }
+}
