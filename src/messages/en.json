@@ -146,7 +146,12 @@
     "greeting": "Welcome",
     "todayTasks": "Today's tasks",
     "quickActions": "Quick actions",
-    "subtitle": "Today's tasks and your AI characters in one place"
+    "subtitle": "Today's tasks and your AI characters in one place",
+    "tasksDone": "tasks done today",
+    "dayComplete": "Day complete",
+    "noPlanTitle": "No plan for today yet",
+    "noPlanBody": "Give Khota your subject and exam date, and it spreads the work across the days you have left.",
+    "noPlanAction": "Start a plan with Khota"
   },
   "emptyStates": {
     "generic": {

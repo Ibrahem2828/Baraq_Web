@@ -3,16 +3,13 @@
 import { useTranslations } from "next-intl";
 import { useCurrentUser } from "@/lib/auth/client";
 import { useTodayPlan } from "@/features/study-plans/hooks/useStudyPlans";
-import { TaskRow } from "@/features/study-plans/TaskRow";
+import { TodayPanel, TodayEmpty } from "@/features/study-plans/TodayPanel";
 import { useIsClient } from "@/lib/utils/use-is-client";
 import { Reveal } from "@/components/motion/Reveal";
 import { CharacterGrid } from "@/components/brand/CharacterGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { Card } from "@/components/ui/Card";
-import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 
 export default function HomePage() {
@@ -34,7 +31,6 @@ export default function HomePage() {
     <div>
       <PageHeader
         title={`${t("home.greeting")}${mounted && user?.full_name ? `، ${user.full_name}` : ""}`}
-        description={t("home.subtitle")}
       />
 
       <section className="mb-10">
@@ -48,25 +44,13 @@ export default function HomePage() {
             onRetry={() => today.refetch()}
           />
         ) : today.data.tasks.length === 0 ? (
-          <EmptyState
-            title={t("emptyStates.generic.title")}
-            description={t("emptyStates.generic.description")}
-          />
+          <TodayEmpty />
         ) : (
-          <Card className="p-0">
-            <div className="border-b border-[color:var(--color-border)] p-5">
-              <Progress
-                value={today.data.summary.completed_tasks}
-                max={today.data.summary.total_tasks}
-                label={`${today.data.summary.completed_tasks}/${today.data.summary.total_tasks}`}
-              />
-            </div>
-            <ul>
-              {today.data.tasks.map((task) => (
-                <TaskRow key={task.id} task={task} showPlan />
-              ))}
-            </ul>
-          </Card>
+          <TodayPanel
+            completed={today.data.summary.completed_tasks}
+            total={today.data.summary.total_tasks}
+            tasks={today.data.tasks}
+          />
         )}
       </section>
 
