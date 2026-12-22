@@ -13,6 +13,8 @@
   --color-ink-inverse: var(--color-ink-inverse);
   --color-border: var(--color-border);
   --color-border-strong: var(--color-border-strong);
+  --color-field-border: var(--color-field-border);
+  --color-field-border-hover: var(--color-field-border-hover);
   --color-accent: var(--color-accent);
   --color-accent-solid: var(--color-accent-solid);
   --color-accent-contrast: var(--color-accent-contrast);
@@ -257,7 +259,90 @@
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-sm), inset 0 1px 0 var(--card-highlight);
+  }
+
+  /* The page behind the content: the five character hues as soft light
+     pooled in the corners, the way a gem throws colour on the table it sits
+     on. Painted once, never animated, so it costs nothing per frame; it sits
+     below every surface (z-index -1 on the root stacking context) and carries
+     no text, so no contrast pair depends on it. */
+  .page-aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 34rem at 8% -6%, color-mix(in srgb, var(--color-character-sada) var(--aurora-strength), transparent), transparent 70%),
+      radial-gradient(52rem 30rem at 100% 4%, color-mix(in srgb, var(--color-character-fahes) var(--aurora-strength), transparent), transparent 70%),
+      radial-gradient(50rem 30rem at 92% 100%, color-mix(in srgb, var(--color-character-kholasa) var(--aurora-strength), transparent), transparent 72%),
+      radial-gradient(46rem 28rem at 0% 96%, color-mix(in srgb, var(--color-accent-solid) var(--aurora-strength), transparent), transparent 72%);
+  }
+
+  /* The greeting panel on Home: the same light, brought forward. */
+  .hero-panel {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(34rem 16rem at 100% 0%, color-mix(in srgb, var(--color-character-sada) 20%, transparent), transparent 70%),
+      radial-gradient(30rem 16rem at 0% 100%, color-mix(in srgb, var(--color-accent-solid) 18%, transparent), transparent 70%),
+      var(--color-surface);
+    box-shadow: var(--shadow-sm), inset 0 1px 0 var(--card-highlight);
+  }
+
+  /* Primary action: a cut stone, not a flat sticker. A lit top edge, a body
+     that darkens toward the base, and a glint that crosses once on hover. The
+     fill is still --color-accent-solid with --color-accent-contrast text, so
+     the AA pair the tokens guarantee is unchanged where the label sits. */
+  .btn-gem {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-accent-solid) 80%, white) 0%,
+      var(--color-accent-solid) 55%,
+      color-mix(in srgb, var(--color-accent-solid) 90%, black) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 10px 22px -12px color-mix(in srgb, var(--color-accent-solid) 90%, transparent);
+  }
+  .btn-gem::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.4) 50%, transparent 62%);
+    transform: translate3d(-130%, 0, 0);
+    transition: transform 650ms var(--ease-brand);
+  }
+  [dir="rtl"] .btn-gem::after {
+    transform: translate3d(130%, 0, 0);
+  }
+  @media (hover: hover) {
+    .btn-gem:not(:disabled):not([aria-disabled="true"]):hover::after {
+      transform: translate3d(130%, 0, 0);
+    }
+    [dir="rtl"] .btn-gem:not(:disabled):not([aria-disabled="true"]):hover::after {
+      transform: translate3d(-130%, 0, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-gem::after {
+      display: none;
+    }
+  }
+
+  /* A character card, lit in its own colour when you reach for it. */
+  .character-card:not(:disabled):hover {
+    box-shadow:
+      var(--shadow-md),
+      0 22px 44px -26px var(--hue),
+      inset 0 1px 0 var(--card-highlight);
   }
 
   /* A row that scrolls sideways by swipe on a phone, without a scrollbar

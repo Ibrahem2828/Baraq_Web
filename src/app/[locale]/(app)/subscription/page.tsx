@@ -12,15 +12,57 @@ import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { WalletPanel } from "@/features/wallet/components/WalletPanel";
+import { useLocale } from "next-intl";
 
+/**
+ * Plan limits arrive from the backend as its own `max_*` dictionary keys, and
+ * the page used to title-case them straight onto the screen -- an Arabic
+ * student read "Max ai requests per month" and "Max storage mb". Every key the
+ * backend defines (apps/subscriptions/constants.py) has a translation under
+ * `subscription.limitLabels`; `humanizeKey` stays as the fallback so a key
+ * added on the server later degrades to readable English instead of throwing.
+ */
 function humanizeKey(key: string): string {
   return key.replace(/_/g, " ").replace(/^\w/, (char) => char.toUpperCase());
 }
 
 export default function SubscriptionPage() {
   const t = useTranslations();
+  const locale = useLocale();
   const subscription = useMySubscription();
   const plans = usePlans();
+
+  const limitLabel = (key: string) =>
+    t.has(`subscription.limitLabels.${key}`) ? t(`subscription.limitLabels.${key}`) : humanizeKey(key);
+
+  const statusLabel = (status: string) =>
+    t.has(`subscription.status.${status}`) ? t(`subscription.status.${status}`) : status;
+
+  /**
+   * `price` is a decimal string on the wire. Intl places the currency symbol
+   * and the separators the way the reader's locale expects, which the old
+   * `{price} {currency}` concatenation ("0.00 USD", in that order, inside an
+   * RTL paragraph) did not. A zero-priced plan reads as free rather than as a
+   * price of nothing.
+   *
+   * `-u-nu-latn` pins the digits to Latin. Plain "ar" resolves to the `arab`
+   * numbering system, which would print "٩٫٩٩" here while every other number
+   * this app renders -- usage counts, percentages, dates -- is a plain JS
+   * number in Latin digits. Latin is also what Syria writes.
+   */
+  const priceLabel = (price: string | number, currency: string) => {
+    const amount = Number(price);
+    if (!Number.isFinite(amount)) return `${price} ${currency}`;
+    if (amount === 0) return t("subscription.free");
+    try {
+      return new Intl.NumberFormat(`${locale}-u-nu-latn`, {
+        style: "currency",
+        currency,
+      }).format(amount);
+    } catch {
+      return `${amount} ${currency}`;
+    }
+  };
 
   if (subscription.isPending) return <LoadingState label={t("common.loading")} />;
   if (subscription.isError || !subscription.data) {
@@ -56,15 +98,18 @@ export default function SubscriptionPage() {
               </p>
             </div>
             <div className="text-end">
-              <p className="text-2xl font-bold text-[color:var(--color-ink)]">
-                {data.plan.price} {data.plan.currency}
+              <p className="text-2xl font-bold text-[color:var(--color-ink)] [font-variant-numeric:tabular-nums]">
+                {priceLabel(data.plan.price, data.plan.currency)}
               </p>
               {data.subscription ? (
                 <Badge variant={data.has_entitlement ? "success" : "warning"} className="mt-1">
-                  {!data.has_entitlement &&
-                  (data.subscription.status === "active" || data.subscription.status === "trialing")
-                    ? "expired"
-                    : data.subscription.status}
+                  {statusLabel(
+                    !data.has_entitlement &&
+                      (data.subscription.status === "active" ||
+                        data.subscription.status === "trialing")
+                      ? "expired"
+                      : data.subscription.status,
+                  )}
                 </Badge>
               ) : null}
             </div>
@@ -91,7 +136,7 @@ export default function SubscriptionPage() {
                     <Progress
                       value={used}
                       max={Math.max(limit, 1)}
-                      label={`${humanizeKey(key)} · ${t("subscription.remaining", { count: remaining })}`}
+                      label={`${limitLabel(key)} · ${t("subscription.remaining", { count: remaining })}`}
                     />
                   </div>
                 );
@@ -134,13 +179,16 @@ export default function SubscriptionPage() {
                         {plan.description}
                       </p>
                     </div>
-                    <p className="text-xl font-bold text-[color:var(--color-ink)]">
-                      {plan.price} {plan.currency}
+                    <p className="text-xl font-bold text-[color:var(--color-ink)] [font-variant-numeric:tabular-nums]">
+                      {priceLabel(plan.price, plan.currency)}
                     </p>
                     <ul className="flex flex-col gap-1.5 text-sm text-[color:var(--color-ink-soft)]">
                       {Object.entries(plan.limits).map(([key, value]) => (
-                        <li key={key}>
-                          {humanizeKey(key)}: {value}
+                        <li key={key} className="flex items-baseline justify-between gap-3">
+                          <span className="min-w-0 break-words">{limitLabel(key)}</span>
+                          <span className="shrink-0 font-semibold text-[color:var(--color-ink)] [font-variant-numeric:tabular-nums]">
+                            {value}
+                          </span>
                         </li>
                       ))}
                     </ul>

@@ -15,6 +15,7 @@ import { OfflineBanner } from "@/components/feedback/OfflineBanner";
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh">
+      <div className="page-aurora" aria-hidden="true" />
       <SkipLink />
       <OfflineBanner />
       <Sidebar />

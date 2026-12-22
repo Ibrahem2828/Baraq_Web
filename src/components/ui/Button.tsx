@@ -10,13 +10,13 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-[color:var(--color-accent-solid)] text-[color:var(--color-accent-contrast)] hover:brightness-95 active:brightness-90",
+          "btn-gem bg-[color:var(--color-accent-solid)] text-[color:var(--color-accent-contrast)] hover:brightness-[0.97] active:brightness-90",
         secondary:
           "bg-[color:var(--color-bg-soft)] text-[color:var(--color-ink)] hover:bg-[color:var(--color-border)]",
         outline:
           "border border-[color:var(--color-border-strong)] bg-transparent text-[color:var(--color-ink)] hover:bg-[color:var(--color-bg-soft)]",
         ghost: "bg-transparent text-[color:var(--color-ink)] hover:bg-[color:var(--color-bg-soft)]",
-        destructive: "bg-[color:var(--color-destructive)] text-white hover:brightness-95",
+        destructive: "bg-[color:var(--color-destructive-solid)] text-white hover:brightness-95",
       },
       size: {
         sm: "h-9 px-4 text-xs pointer-coarse:h-11",
