@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useNow, useTranslations } from "next-intl";
 import { FileText, Plus, Sparkles } from "lucide-react";
 import { useProjects } from "@/features/projects/hooks/useProjects";
 import { CreateProjectDialog } from "@/features/projects/components/CreateProjectDialog";
@@ -30,6 +30,13 @@ function spineColor(project: Project): string {
 export default function ProjectsPage() {
   const t = useTranslations();
   const format = useFormatter();
+  // `relativeTime` needs a "now" to count from. Without one next-intl falls back
+  // to `new Date()` and reports ENVIRONMENT_FALLBACK, because the server and the
+  // browser would each pick a different instant. `useNow` holds one instant in
+  // state, and the minute-long interval moves "just now" on to "1 minute ago"
+  // while the page stays open. The list only renders after its query resolves in
+  // the browser, so there is no server markup for this value to disagree with.
+  const now = useNow({ updateInterval: 60_000 });
   const projects = useProjects();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
@@ -139,7 +146,7 @@ export default function ProjectsPage() {
                         className="text-xs text-[color:var(--color-ink-faint)]"
                       >
                         {t("lists.updated", {
-                          when: format.relativeTime(new Date(project.updated_at)),
+                          when: format.relativeTime(new Date(project.updated_at), now),
                         })}
                       </time>
                     </div>
