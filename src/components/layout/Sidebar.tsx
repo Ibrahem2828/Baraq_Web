@@ -24,6 +24,13 @@ export function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
+              // The five primary routes are the ones the mobile tab bar also
+              // carries, and the ones a student actually moves between; those
+              // keep Next's viewport prefetch. The other eight are reached
+              // rarely, and prefetching all thirteen costs a burst of RSC
+              // round trips on every page load -- measured at 27 requests on
+              // the home screen, competing with the three calls that render it.
+              prefetch={item.primary ? undefined : false}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "press flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-sm font-medium transition-[background-color,color,transform] duration-[var(--duration-fast)]",
