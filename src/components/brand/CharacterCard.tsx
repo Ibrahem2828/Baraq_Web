@@ -50,11 +50,13 @@ export function CharacterCard({
       whileHover={reduced || !character.isLive ? undefined : { y: -4 }}
       whileTap={reduced || !character.isLive ? undefined : { scale: 0.985 }}
       className={cn(
-        "surface-card group flex h-full w-full flex-col overflow-hidden p-0 text-center transition-shadow duration-[var(--duration-normal)] disabled:cursor-not-allowed disabled:opacity-70",
-        character.isLive && "hover:shadow-[var(--shadow-md)]",
+        "surface-card character-card group flex h-full w-full flex-col overflow-hidden p-0 text-center transition-shadow duration-[var(--duration-normal)] disabled:cursor-not-allowed disabled:opacity-70",
         className,
       )}
-      style={{ borderColor: `color-mix(in srgb, ${hue} 30%, var(--color-border))` }}
+      style={{
+        borderColor: `color-mix(in srgb, ${hue} 30%, var(--color-border))`,
+        ["--hue" as string]: hue,
+      }}
     >
       <span
         aria-hidden

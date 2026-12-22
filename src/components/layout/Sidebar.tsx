@@ -33,9 +33,9 @@ export function Sidebar() {
               prefetch={item.primary ? undefined : false}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "press flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-sm font-medium transition-[background-color,color,transform] duration-[var(--duration-fast)]",
+                "press relative flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-sm font-medium transition-[background-color,color,transform] duration-[var(--duration-fast)]",
                 isActive
-                  ? "bg-[color:var(--color-accent-solid)]/12 text-[color:var(--color-accent)]"
+                  ? "bg-[color:var(--color-accent-solid)]/12 text-[color:var(--color-accent)] before:absolute before:inset-y-2 before:start-0 before:w-1 before:rounded-full before:bg-[color:var(--color-accent-solid)] before:content-['']"
                   : "text-[color:var(--color-ink-soft)] hover:bg-[color:var(--color-bg-soft)] hover:text-[color:var(--color-ink)]",
               )}
             >
