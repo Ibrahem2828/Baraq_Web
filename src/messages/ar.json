@@ -641,7 +641,30 @@
     "limits": "الحدود",
     "upgrade": "ترقية الخطة",
     "upgradeUnavailable": "ترقية الخطط ستتوفر قريبًا",
-    "remaining": "{count} متبقٍ"
+    "remaining": "{count} متبقٍ",
+    "limitLabels": {
+      "max_sources": "المصادر",
+      "max_storage_mb": "مساحة التخزين (ميغابايت)",
+      "max_collections": "المجلدات",
+      "max_file_size_mb": "حجم الملف الواحد (ميغابايت)",
+      "max_ai_requests_per_month": "طلبات الذكاء الاصطناعي شهريًا",
+      "max_fahes_requests_per_month": "طلبات فاحص شهريًا",
+      "max_kholasa_requests_per_month": "طلبات خُلاصة شهريًا",
+      "max_khota_requests_per_month": "طلبات خُطى شهريًا",
+      "max_rasheed_requests_per_month": "طلبات رشيد شهريًا",
+      "max_sada_requests_per_month": "طلبات صدى شهريًا"
+    },
+    "status": {
+      "active": "نشط",
+      "trialing": "تجريبي",
+      "expired": "منتهٍ",
+      "canceled": "ملغى",
+      "past_due": "متأخر السداد",
+      "paused": "موقوف مؤقتًا"
+    },
+    "free": "مجانًا",
+    "perMonth": "/ شهريًا",
+    "ofLimit": "{used} من {limit}"
   },
   "support": {
     "title": "الدعم",

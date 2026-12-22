@@ -26,26 +26,44 @@
   /* Text */
   --color-ink: #14172b;
   --color-ink-soft: #565a72;
-  --color-ink-faint: #8b8fa8;
+  /* Raised from #8b8fa8, which carried every 12px caption in the app at
+     3.19:1 on white and 2.90:1 on the page background -- both under the
+     4.5:1 WCAG AA needs for text this size. #626678 clears it on every
+     light surface the app paints on (4.69:1 on the darkest, --color-bg-soft)
+     and still reads a clear step below --color-ink-soft at 6.16:1. */
+  --color-ink-faint: #626678;
   --color-ink-inverse: #f4f2fb;
 
   /* Borders */
   --color-border: #e1dcef;
   --color-border-strong: #cfc7e6;
 
-  /* Brand accent (gold) */
-  --color-accent: #c9871b;
+  /* Brand accent (gold).
+     `--color-accent` is the TEXT/stroke tone and `--color-accent-solid` the
+     fill -- every call site pairs `text-[--color-accent]` with a 10-20%
+     `--color-accent-solid` tint behind it (sidebar active item, Badge,
+     Avatar, Chip, the settings theme picker). The light theme set both to
+     the same bright gold, so the active nav label, the avatar initial and
+     every accent badge sat at 2.6-3.0:1 -- under AA at the 12-14px they are
+     drawn at. Darkening the text tone alone fixes all of them and leaves the
+     fill, and so the brand gold a reader actually sees as a colour, where it
+     was. */
+  --color-accent: #835812;
   --color-accent-solid: #e8a025;
   --color-accent-contrast: #14172b;
 
-  /* Semantic */
-  --color-success: #2f8f4e;
+  /* Semantic. Same split as the accent: the `*-bg` tints below keep the
+     original, brighter hue; the text tones are the AA-passing versions of
+     it. Each clears 4.5:1 on white, on --color-bg, on --color-surface-2 and
+     on its own 14% tint over any of them -- the worst case being a badge on
+     the page background. */
+  --color-success: #23693a;
   --color-success-bg: color-mix(in srgb, #2f8f4e 14%, transparent);
-  --color-warning: #c9871b;
+  --color-warning: #835812;
   --color-warning-bg: color-mix(in srgb, #c9871b 14%, transparent);
-  --color-destructive: #c0392b;
+  --color-destructive: #a53125;
   --color-destructive-bg: color-mix(in srgb, #c0392b 14%, transparent);
-  --color-info: #2e7fbe;
+  --color-info: #236190;
   --color-info-bg: color-mix(in srgb, #2e7fbe 14%, transparent);
 
   /* Character identity colors */
@@ -86,6 +104,13 @@
 /* Dark — system preference, unless explicitly overridden */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="fire"]) {
+    /* Without this the default (untoggled) visitor gets the dark palette
+       while the browser still paints the scrollbar, native <select>, date
+       pickers and autofill backgrounds light. The explicit
+       `[data-theme="dark"]` block below always had it; this branch did not,
+       so the bug only ever showed for the people who never opened settings
+       -- which is most of them. */
+    color-scheme: dark;
     --color-bg: #0b0e1a;
     --color-bg-soft: #10152a;
     --color-surface: #141a2c;
@@ -94,7 +119,10 @@
 
     --color-ink: #f4f2fb;
     --color-ink-soft: #abb0c8;
-    --color-ink-faint: #6c7290;
+    /* Was #6c7290: 3.66:1 on --color-surface and 4.24:1 on
+       --color-surface-elevated -- under AA for the 12px captions that use it.
+       #858cae clears 4.5:1 on all three dark surfaces. */
+    --color-ink-faint: #858cae;
     --color-ink-inverse: #14172b;
 
     --color-border: #262c46;
@@ -126,7 +154,8 @@
 
   --color-ink: #f4f2fb;
   --color-ink-soft: #abb0c8;
-  --color-ink-faint: #6c7290;
+  /* Same correction as the system-dark block above. */
+  --color-ink-faint: #858cae;
   --color-ink-inverse: #14172b;
 
   --color-border: #262c46;
@@ -189,18 +218,14 @@
 
 /* Typography — Arabic-first, English override per html[lang] */
 :root {
-  /* The candidate image must build without downloading fonts. These
-     Arabic-first system stacks preserve a readable fallback until licensed
-     local brand font files are deliberately bundled. */
-  --font-almarai: Tahoma, Arial, sans-serif;
-  --font-ibm-plex-arabic: Tahoma, Arial, sans-serif;
-  --font-poppins: "Segoe UI", Arial, sans-serif;
-  --font-ibm-plex-sans: "Segoe UI", Arial, sans-serif;
-  --font-display: var(--font-almarai);
-  --font-body: var(--font-ibm-plex-arabic);
-}
-
-html[lang="en"] {
-  --font-display: var(--font-poppins);
-  --font-body: var(--font-ibm-plex-sans);
+  /* IBM Plex Sans Arabic, bundled locally and self-hosted -- the same face
+     the production mobile app ships (see design-system/fonts.ts). It covers
+     Arabic and Latin from one family, so the two scripts share a baseline,
+     an x-height and a weight axis instead of switching typeface mid-sentence
+     the way the old per-language stacks did. `--font-brand` is the variable
+     next/font/local defines on <html>; the system names stay as the fallback
+     chain inside it. */
+  --font-brand-stack: var(--font-brand), Tahoma, Arial, sans-serif;
+  --font-display: var(--font-brand-stack);
+  --font-body: var(--font-brand-stack);
 }
