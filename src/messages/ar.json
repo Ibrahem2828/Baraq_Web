@@ -940,5 +940,42 @@
       "pickValid": "اختر يومًا داخل الخطة، غير مستثنى، يتّسع للمهمة.",
       "saved": "حُفظ الموعد الجديد: {date}"
     }
+  },
+  "lists": {
+    "filterLabel": "تصفية حسب الحالة",
+    "all": "الكل",
+    "updated": "آخر تحديث {when}",
+    "projects": {
+      "summary": "لديك {total, plural, zero {لا مشاريع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}، النشط منها {active}.",
+      "sources": "{count, plural, zero {لا مصادر} one {مصدر واحد} two {مصدران} few {# مصادر} many {# مصدرًا} other {# مصدر}}",
+      "tasks": "{count, plural, zero {لا مهام ذكاء اصطناعي} one {مهمة ذكاء اصطناعي واحدة} two {مهمتا ذكاء اصطناعي} few {# مهام ذكاء اصطناعي} many {# مهمة ذكاء اصطناعي} other {# مهمة ذكاء اصطناعي}}",
+      "noMatch": "لا توجد مشاريع بهذه الحالة."
+    },
+    "quizzes": {
+      "summary": "{total, plural, zero {لا اختبارات} one {اختبار واحد} two {اختباران} few {# اختبارات} many {# اختبارًا} other {# اختبار}} في مشاريعك، الجاهز منها {published}.",
+      "attempts": "{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}",
+      "noMatch": "لا توجد اختبارات بهذه الحالة."
+    },
+    "plans": {
+      "summary": "لديك {total, plural, zero {لا خطط} one {خطة واحدة} two {خطتان} few {# خطط} many {# خطة} other {# خطة}}، قيد التنفيذ منها {active}.",
+      "tasksDone": "أُنجز {completed} من {total, plural, zero {لا مهام} one {مهمة واحدة} two {مهمتين} few {# مهام} many {# مهمة} other {# مهمة}}",
+      "range": "من {start} إلى {end}",
+      "daysLeft": "{days, plural, one {بقي يوم واحد} two {بقي يومان} few {بقيت # أيام} many {بقي # يومًا} other {بقي # يوم}}",
+      "endsToday": "تنتهي اليوم",
+      "ended": "انتهت",
+      "noMatch": "لا توجد خطط بهذه الحالة."
+    },
+    "library": {
+      "summary": "لديك {sources, plural, zero {لا مصادر} one {مصدر واحد} two {مصدران} few {# مصادر} many {# مصدرًا} other {# مصدر}} و{folders, plural, zero {لا مجلدات} one {مجلد واحد} two {مجلدان} few {# مجلدات} many {# مجلدًا} other {# مجلد}}، الجاهز منها {ready}.",
+      "noMatch": "لا توجد مصادر بهذه الحالة.",
+      "type": {
+        "pdf": "ملف PDF",
+        "text": "نص",
+        "image": "صورة",
+        "document": "مستند",
+        "presentation": "عرض تقديمي",
+        "audio": "صوت"
+      }
+    }
   }
 }
