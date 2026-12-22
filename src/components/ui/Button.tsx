@@ -16,7 +16,7 @@ export const buttonVariants = cva(
         outline:
           "border border-[color:var(--color-border-strong)] bg-transparent text-[color:var(--color-ink)] hover:bg-[color:var(--color-bg-soft)]",
         ghost: "bg-transparent text-[color:var(--color-ink)] hover:bg-[color:var(--color-bg-soft)]",
-        destructive: "bg-[color:var(--color-destructive)] text-white hover:brightness-95",
+        destructive: "bg-[color:var(--color-destructive-solid)] text-white hover:brightness-95",
       },
       size: {
         sm: "h-9 px-4 text-xs pointer-coarse:h-11",

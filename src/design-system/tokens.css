@@ -76,6 +76,21 @@
   --color-destructive: #a53125;
   --color-destructive-bg: color-mix(in srgb, #c0392b 14%, transparent);
   --color-info: #236190;
+
+  /* Solid fills. The four tones above are TEXT colours, drawn on a 14% tint
+     of themselves, so each theme needs its own: dark on a light page, bright
+     on a dark one. Three places use a semantic colour the other way round --
+     as a filled block with fixed text on it (Button variant="destructive"
+     and TopUp carry white, OfflineBanner carries --color-accent-contrast).
+     That use pulls the opposite way: it wants a tone dark enough for white
+     whatever the theme. Sharing one token between the two roles is what made
+     the fire theme's sign-out button 3.11:1 -- a text tone bright enough to
+     read on a dark surface cannot also sit under white text. Split, as
+     --color-accent / --color-accent-solid already are. No per-theme override
+     below: the text on these is fixed, so the fill is too. */
+  --color-destructive-solid: #a53125;  /* white on it: 6.85:1 */
+  --color-success-solid: #23693a;      /* white on it: 6.66:1 */
+  --color-warning-solid: #c9871b;      /* #14172b 5.87:1, fire #1a0f0a 6.24:1 */
   --color-info-bg: color-mix(in srgb, #2e7fbe 14%, transparent);
 
   /* Character identity colors */
@@ -153,6 +168,19 @@
     --color-field-border-hover: #7483b9;
 
     --color-accent: #f2b84e;
+    /* Semantic text tones. This block used to set --color-accent only; the
+       other four fell through to the light :root values, which worked only
+       while those were bright. Darkening them for AA on white therefore took
+       the dark badges down with them -- the subscription page's "expired"
+       pill measured 2.30:1. The fire theme already set its own four, which
+       is why it was never affected. Each value below clears 4.5:1 on every
+       surface of this theme and on its own 14% tint over them. The matching
+       *-bg tints still come from :root on purpose: a 14% mix of the bright
+       hue reads the same whichever dark surface it lands on. */
+    --color-success: #3ead62;
+    --color-warning: #d28e1e;
+    --color-destructive: #ff5846;
+    --color-info: #41a2ec;
     --color-accent-solid: #f2b84e;
     --color-accent-contrast: #14172b;
 
@@ -198,6 +226,19 @@
   --color-field-border-hover: #7483b9;
 
   --color-accent: #f2b84e;
+  /* Semantic text tones. This block used to set --color-accent only; the
+     other four fell through to the light :root values, which worked only
+     while those were bright. Darkening them for AA on white therefore took
+     the dark badges down with them -- the subscription page's "expired"
+     pill measured 2.30:1. The fire theme already set its own four, which
+     is why it was never affected. Each value below clears 4.5:1 on every
+     surface of this theme and on its own 14% tint over them. The matching
+     *-bg tints still come from :root on purpose: a 14% mix of the bright
+     hue reads the same whichever dark surface it lands on. */
+  --color-success: #3ead62;
+  --color-warning: #d28e1e;
+  --color-destructive: #ff5846;
+  --color-info: #41a2ec;
   --color-accent-solid: #f2b84e;
   --color-accent-contrast: #14172b;
 

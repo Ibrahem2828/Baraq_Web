@@ -20,7 +20,7 @@ function Step({ n, title, done }: { n: number; title: string; done: boolean }) {
         className={cn(
           "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors duration-[var(--duration-normal)]",
           done
-            ? "bg-[color:var(--color-success)] text-white"
+            ? "bg-[color:var(--color-success-solid)] text-white"
             : "bg-[color:var(--color-bg-soft)] text-[color:var(--color-ink-soft)]",
         )}
       >
