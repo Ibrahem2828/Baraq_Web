@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, ImagePlus, Landmark } from "lucide-react";
+import { Check, Copy, ExternalLink, ImagePlus, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -10,7 +10,8 @@ import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 import { cn } from "@/lib/utils/cn";
 import { useSubmitReceipt } from "../hooks/useWallet";
 import type { Wallet } from "../types";
-import { isValidReference, receiptProblem } from "../validate";
+import { currencyLabel, isValidReference, receiptProblem } from "../validate";
+import { PricingCard } from "./PricingCard";
 
 function Step({ n, title, done }: { n: number; title: string; done: boolean }) {
   return (
@@ -44,6 +45,7 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(
@@ -53,7 +55,6 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
     [preview],
   );
 
-  const money = new Intl.NumberFormat(locale);
   const refValid = isValidReference(reference);
   const canSend = Boolean(quote && file && refValid) && !submit.isPending;
 
@@ -81,7 +82,21 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
     );
   }
 
-  if (wallet.packages.length !== 3) {
+  const chosen = wallet.packages.find((offer) => offer.quote === quote);
+  const link = wallet.payment?.link ?? "";
+  const words = (wallet.payment?.instructions ?? wallet.instructions).trim();
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  if (wallet.packages.length === 0) {
     return (
       <Card>
         <p className="text-sm text-[color:var(--color-ink-soft)]">{t("topUpUnavailable")}</p>
@@ -101,49 +116,58 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
         <div
           role="radiogroup"
           aria-labelledby={groupId}
-          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+          className="grid grid-cols-1 gap-5 pt-3 md:grid-cols-3"
         >
           <span id={groupId} className="sr-only">
             {t("step1")}
           </span>
-          {wallet.packages.map((offer) => {
-            const selected = offer.quote === quote;
-            return (
-              <button
-                key={offer.quote}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => {
-                  setQuote(offer.quote);
-                  setSent(false);
-                }}
-                className={cn(
-                  "press flex flex-col items-start gap-1 rounded-[var(--radius-md)] border-2 p-4 text-start transition-[border-color,background-color,transform] duration-[var(--duration-fast)]",
-                  selected
-                    ? "border-[color:var(--color-accent-solid)] bg-[color:var(--color-accent-solid)]/10"
-                    : "border-[color:var(--color-border)] hover:border-[color:var(--color-border-strong)]",
-                )}
-              >
-                <span className="text-2xl font-extrabold text-[color:var(--color-ink)] tabular-nums">
-                  {money.format(offer.tokens)}
-                </span>
-                <span className="text-xs text-[color:var(--color-ink-soft)]">{t("token")}</span>
-                <span className="mt-1 text-sm font-semibold text-[color:var(--color-accent)] tabular-nums">
-                  {offer.amount} {offer.currency}
-                </span>
-              </button>
-            );
-          })}
+          {wallet.packages.map((offer) => (
+            <PricingCard
+              key={offer.quote}
+              offer={offer}
+              selected={offer.quote === quote}
+              onSelect={() => {
+                setQuote(offer.quote);
+                setSent(false);
+              }}
+            />
+          ))}
         </div>
       </div>
 
       {quote ? (
         <div className="message-in flex flex-col gap-4">
           <Step n={2} title={t("step2")} done={refValid} />
-          <p className="rounded-[var(--radius-md)] bg-[color:var(--color-bg-soft)] p-4 text-sm leading-7 whitespace-pre-wrap text-[color:var(--color-ink)]">
-            {wallet.instructions}
-          </p>
+          {chosen ? (
+            <p className="text-sm font-semibold text-[color:var(--color-ink)]">
+              {t("amountDue", {
+                amount: new Intl.NumberFormat(locale).format(Number(chosen.amount)),
+                currency: currencyLabel(chosen.currency, locale),
+              })}
+            </p>
+          ) : null}
+          {link ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-accent-solid)] px-4 py-2.5 text-sm font-bold text-white"
+              >
+                <ExternalLink className="size-4" aria-hidden="true" />
+                {t("payOpen")}
+              </a>
+              <Button type="button" variant="outline" onClick={() => void copyLink()}>
+                <Copy className="size-4" aria-hidden="true" />
+                {copied ? t("payCopied") : t("payCopy")}
+              </Button>
+            </div>
+          ) : null}
+          {words ? (
+            <p className="rounded-[var(--radius-md)] bg-[color:var(--color-bg-soft)] p-4 text-sm leading-7 whitespace-pre-wrap text-[color:var(--color-ink)]">
+              {words}
+            </p>
+          ) : null}
           <Input
             label={t("reference")}
             dir="ltr"

@@ -8,6 +8,23 @@ export function isValidReference(reference: string): boolean {
   );
 }
 
+/** Empty, or an http(s) address: the link becomes a tappable link, so no other scheme may through. */
+export function isPaymentLink(link: string): boolean {
+  if (link === "") return true;
+  try {
+    const url = new URL(link);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+/** The label shown beside a price. New Syrian pounds are the product's currency. */
+export function currencyLabel(code: string, locale: string): string {
+  if (code === "SYP") return locale === "ar" ? "ل.س جديدة" : "new SYP";
+  return code;
+}
+
 export const RECEIPT_MAX_BYTES = 3 * 1024 * 1024;
 export const RECEIPT_TYPES = ["image/jpeg", "image/png"] as const;
 
@@ -26,10 +43,13 @@ const isCount = (n: unknown): n is number => Number.isSafeInteger(n) && (n as nu
  * trustworthy response looks like.
  */
 export function checkedWallet(w: Wallet): Wallet {
+  // An older backend sends only `instructions`; read the new block when it is there.
+  const link = w.payment?.link ?? "";
+  const words = w.payment?.instructions ?? w.instructions ?? "";
   const countsOk = [w.balance, w.available, w.reserved, w.welcome].every(isCount);
   const packagesOk =
     Array.isArray(w.packages) &&
-    [0, 3].includes(w.packages.length) &&
+    w.packages.length <= 3 &&
     new Set(w.packages.map((o) => o.quote)).size === w.packages.length &&
     w.packages.every(
       (o) =>
@@ -38,9 +58,16 @@ export function checkedWallet(w: Wallet): Wallet {
         /^[A-Z]{3}$/.test(o.currency) &&
         Number.isSafeInteger(o.tokens) &&
         o.tokens > 0 &&
+        typeof o.name_ar === "string" &&
+        typeof o.name_en === "string" &&
+        Array.isArray(o.features_ar) &&
+        Array.isArray(o.features_en) &&
+        typeof o.featured === "boolean" &&
         /^[a-f0-9]{64}$/.test(o.quote),
     ) &&
-    (w.packages.length === 0 || w.instructions.trim().length > 0);
+    w.packages.filter((o) => o.featured).length <= 1 &&
+    // Something to pay with: a link, or words that say how.
+    (w.packages.length === 0 || (isPaymentLink(link) && Boolean(link || words.trim())));
   const paymentsOk =
     Array.isArray(w.payments) &&
     w.payments.every(

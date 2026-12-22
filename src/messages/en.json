@@ -853,7 +853,7 @@
     "topUpTitle": "Top up with Sham Cash",
     "topUpUnavailable": "Top-up is not available right now.",
     "step1": "Choose a package",
-    "step2": "Transfer the amount, then enter the reference",
+    "step2": "Pay with Sham Cash, then enter the transfer reference",
     "step3": "Attach the receipt image",
     "reference": "Transfer reference",
     "referenceInvalid": "Enter 4 to 64 letters or digits.",
@@ -884,7 +884,12 @@
     },
     "unavailable": "The wallet is not available right now.",
     "older": "Older activity",
-    "newest": "Newest"
+    "newest": "Newest",
+    "featured": "Most chosen",
+    "payOpen": "Open Sham Cash to pay",
+    "payCopy": "Copy link",
+    "payCopied": "Copied",
+    "amountDue": "Amount due: {amount} {currency}"
   },
   "study": {
     "deck": {
