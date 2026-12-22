@@ -17,10 +17,22 @@
  * paint falls back to the local Arabic stack rather than blocking on the
  * download.
  *
- * Four weights because the UI uses all four (400/500/600/700 — Tailwind
- * `font-medium`, `-semibold`, `-bold`). The six `font-extrabold` call sites
- * resolve to 700; a 800 file would add ~70 KB for a weight six nodes use.
- * Each file is ~70 KB woff2; browsers fetch only the weights a page paints.
+ * Three weights, not four. The UI writes all of 400/500/600/700, but a
+ * measurement of the home screen on a production build found the four files
+ * costing 289 KB against 400 KB of JavaScript — 42% of the script weight for
+ * typography, on a product whose students are mostly on slow connections.
+ * Dropping the 600 file saves 74 KB on every first load.
+ *
+ * The `font-semibold` call sites are deliberately left alone. CSS weight
+ * matching resolves a 600 request to the next heavier face it has, so they
+ * render in Bold, and the classes still say what the design intended. That
+ * keeps this a two-line revert: restore the entry below and the file, and
+ * every one of them is semibold again with no edit anywhere else.
+ *
+ * What it costs: wherever semibold sat one step under a bold heading, the two
+ * now render the same. The six `font-extrabold` call sites resolve to 700 as
+ * before. Each file is ~70 KB woff2; browsers fetch only the weights a page
+ * paints.
  *
  * The files are NOT subsetted. An Arabic face needs its Presentation Forms
  * and the GSUB lookups behind them to shape joined text, and a subsetter that
@@ -32,8 +44,7 @@ const ibmPlexSansArabic = localFont({
   src: [
     { path: "../assets/fonts/IBMPlexSansArabic-Regular.woff2", weight: "400", style: "normal" },
     { path: "../assets/fonts/IBMPlexSansArabic-Medium.woff2", weight: "500", style: "normal" },
-    { path: "../assets/fonts/IBMPlexSansArabic-SemiBold.woff2", weight: "600", style: "normal" },
-    { path: "../assets/fonts/IBMPlexSansArabic-Bold.woff2", weight: "700", style: "normal" },
+      { path: "../assets/fonts/IBMPlexSansArabic-Bold.woff2", weight: "700", style: "normal" },
   ],
   display: "swap",
   variable: "--font-brand",
