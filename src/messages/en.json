@@ -26,8 +26,13 @@
       "remove": "Remove",
       "mainNav": "Main",
       "mobileNav": "Main, compact",
-      "sidebarNav": "Sections"
-    }
+      "sidebarNav": "Sections",
+      "skipToContent": "Skip to content"
+    },
+    "deleteConfirmTitle": "Delete permanently?",
+    "deleteConfirmDescription": "This action cannot be undone.",
+    "titleField": "Title",
+    "descriptionField": "Description"
   },
   "nav": {
     "home": "Home",
@@ -141,7 +146,12 @@
     "greeting": "Welcome",
     "todayTasks": "Today's tasks",
     "quickActions": "Quick actions",
-    "subtitle": "Today's tasks and your AI characters in one place"
+    "subtitle": "Today's tasks and your AI characters in one place",
+    "tasksDone": "tasks done today",
+    "dayComplete": "Day complete",
+    "noPlanTitle": "No plan for today yet",
+    "noPlanBody": "Give Khota your subject and exam date, and it spreads the work across the days you have left.",
+    "noPlanAction": "Start a plan with Khota"
   },
   "emptyStates": {
     "generic": {
@@ -451,7 +461,14 @@
       }
     },
     "openResult": "Open the result",
-    "yourRequest": "Your request"
+    "yourRequest": "Your request",
+    "feedback": {
+      "question": "Was this result useful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanks": "Thanks for your feedback.",
+      "error": "Couldn't send your feedback."
+    }
   },
   "studyPlans": {
     "title": "Study Plans",
@@ -499,7 +516,11 @@
       "medium": "Medium priority",
       "high": "High priority"
     },
-    "planPeriod": "{start} → {end}"
+    "planPeriod": "{start} → {end}",
+    "taskDate": "Task day",
+    "taskMinutes": "Length in minutes",
+    "taskMinutesInvalid": "Enter a whole number from 1 to {max}",
+    "taskPriority": "Priority"
   },
   "khota": {
     "hubSubtitle": "Your study-planning companion",
@@ -625,7 +646,30 @@
     "limits": "Limits",
     "upgrade": "Upgrade plan",
     "upgradeUnavailable": "Plan upgrades are coming soon",
-    "remaining": "{count} remaining"
+    "remaining": "{count} remaining",
+    "limitLabels": {
+      "max_sources": "Sources",
+      "max_storage_mb": "Storage (MB)",
+      "max_collections": "Collections",
+      "max_file_size_mb": "Max File Size (MB)",
+      "max_ai_requests_per_month": "AI Requests per Month",
+      "max_fahes_requests_per_month": "Fahes Requests per Month",
+      "max_kholasa_requests_per_month": "Kholasa Requests per Month",
+      "max_khota_requests_per_month": "Khota Requests per Month",
+      "max_rasheed_requests_per_month": "Rasheed Requests per Month",
+      "max_sada_requests_per_month": "Sada Requests per Month"
+    },
+    "status": {
+      "active": "Active",
+      "trialing": "Trial",
+      "expired": "Expired",
+      "canceled": "Canceled",
+      "past_due": "Past Due",
+      "paused": "Paused"
+    },
+    "free": "Free",
+    "perMonth": "/ month",
+    "ofLimit": "{used} of {limit}"
   },
   "support": {
     "title": "Support",
@@ -665,7 +709,8 @@
       "title": "Profile",
       "fullName": "Full name",
       "phoneNumber": "Phone number",
-      "email": "Email (not editable)"
+      "email": "Email (not editable)",
+      "studyTitle": "Study profile"
     },
     "subjects": {
       "title": "Subjects",
@@ -711,6 +756,24 @@
       "title": "Choose your subjects",
       "subtitle": "Pick at least one subject to continue",
       "submit": "Finish setup"
+    },
+    "welcome": {
+      "next": "Next",
+      "start": "Get started",
+      "skip": "Skip for now",
+      "stepOf": "Step {current} of {total}",
+      "slides": {
+        "plan": {
+          "badge": "Khota | Planning companion",
+          "title": "Organise your study",
+          "description": "Start with a clear task and a plan that fits your time and daily goals, with Khota."
+        },
+        "sources": {
+          "badge": "Kholasa | Summary companion",
+          "title": "Summarise and revise from your sources",
+          "description": "Upload your files and ask Kholasa for a summary that fits your time."
+        }
+      }
     }
   },
   "footer": {
@@ -740,5 +803,179 @@
     "statusActive": "Active",
     "statusPending": "Pending",
     "again": "Use a different code"
+  },
+  "conversation": {
+    "tabHub": "Hub",
+    "tabChat": "Conversation",
+    "switchLabel": "View",
+    "threadLabel": "Your conversation with {name}",
+    "emptyTitle": "Start a conversation with {name}",
+    "emptyDescription": {
+      "khota": "Ask for a study plan from your sources and I will follow it with you.",
+      "fahes": "Ask for a quiz from your sources and I will prepare it.",
+      "kholasa": "Ask for a summary of your sources; it shows up here the moment it is ready.",
+      "rasheed": "Recommendations tailored to your progress appear here.",
+      "sada": "Turn your recordings into text that appears here."
+    },
+    "waiting": "{name} is working on your request…",
+    "openHub": "Open the hub to start a new request",
+    "request": {
+      "fahes_generate_quiz": "Create a quiz for me",
+      "khota_generate_plan": "Create a study plan for me",
+      "rasheed_recommendations": "Give me recommendations",
+      "kholasa_generate_summary": "Summarise my sources",
+      "sada_transcribe_audio": "Transcribe the recording"
+    },
+    "done": {
+      "fahes_generate_quiz": "Your quiz is ready.",
+      "khota_generate_plan": "Your study plan is ready.",
+      "rasheed_recommendations": "Your recommendations are ready.",
+      "kholasa_generate_summary": "Your summary is ready.",
+      "sada_transcribe_audio": "The transcript is ready."
+    },
+    "compose": {
+      "fahes": "Request a new quiz",
+      "khota": "Request a study plan",
+      "kholasa": "Request a new summary",
+      "rasheed": "Request recommendations",
+      "sada": "Request a transcript"
+    }
+  },
+  "wallet": {
+    "title": "Token wallet",
+    "subtitle": "Your balance and Sham Cash top-ups",
+    "balanceLabel": "Wallet balance",
+    "availableTokens": "Available tokens",
+    "token": "tokens",
+    "balance": "Balance",
+    "reserved": "Reserved",
+    "claimWelcome": "Claim welcome credit · {count}",
+    "topUpTitle": "Top up with Sham Cash",
+    "topUpUnavailable": "Top-up is not available right now.",
+    "step1": "Choose a package",
+    "step2": "Transfer the amount, then enter the reference",
+    "step3": "Attach the receipt image",
+    "reference": "Transfer reference",
+    "referenceInvalid": "Enter 4 to 64 letters or digits.",
+    "receipt": {
+      "hint": "Attach the receipt image only, with no passwords or verification codes. Credit is added after review.",
+      "choose": "Choose receipt image",
+      "change": "Change image",
+      "type": "Choose a JPEG or PNG image.",
+      "size": "The image must be 3 MB or smaller.",
+      "previewAlt": "Receipt preview"
+    },
+    "send": "Send for review",
+    "sent": "We received your request and it is under review. Credit is added once approved.",
+    "checkHistory": "Check the history before resending with the same reference.",
+    "payments": "Top-up requests",
+    "noPayments": "No top-up requests yet.",
+    "ledger": "Balance activity",
+    "noEntries": "No activity yet.",
+    "status": {
+      "pending": "Under review",
+      "credited": "Approved",
+      "rejected": "Rejected"
+    },
+    "kind": {
+      "welcome": "Welcome credit",
+      "cash": "Sham Cash top-up",
+      "usage": "Usage"
+    },
+    "unavailable": "The wallet is not available right now.",
+    "older": "Older activity",
+    "newest": "Newest"
+  },
+  "study": {
+    "deck": {
+      "title": "Review before you flip",
+      "rescue": "Exam rescue · difficult only",
+      "allCards": "All cards",
+      "knownOf": "{known} of {total} known",
+      "difficultCount": "{count, plural, =0 {No difficult cards} one {1 difficult card} other {# difficult cards}}",
+      "noDifficult": "No difficult cards yet. Mark cards as difficult and they appear here.",
+      "noCards": "This summary has no cards.",
+      "showAnswer": "Tap to show the answer",
+      "known": "I know it",
+      "difficult": "Difficult",
+      "previous": "Previous",
+      "next": "Next",
+      "savedOnDevice": "Marks are kept on this device only.",
+      "reset": "Clear marks"
+    },
+    "quick": {
+      "label": "Only 15 minutes",
+      "count": "{count, plural, one {1 short task} other {# short tasks}}",
+      "empty": "No short tasks today."
+    },
+    "focus": {
+      "title": "Focus session",
+      "length": "Session length",
+      "minutes": "{count} min",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset",
+      "done": "Session finished. Take a short break."
+    },
+    "pressure": {
+      "title": "Time machine · exam pressure",
+      "intro": "Try a schedule from {from} to {to}. It is calculated in your browser, and nothing changes until you save it.",
+      "exam": "Exam date (optional)",
+      "rest": "Rest days (optional)",
+      "daily": "Minutes per day",
+      "dailyInvalid": "Enter 15 to 720 minutes.",
+      "recheck": "Check the task durations and dates before calculating pressure.",
+      "nothingPending": "No pending tasks.",
+      "demandCapacity": "Needed {demand} min · available {capacity} min",
+      "pressure": "Study pressure {percent}%",
+      "noTime": "No time available",
+      "deficit": "You are short by {minutes} minutes.",
+      "fits": "The plan fits your time.",
+      "doesNotFit": "Does not fit",
+      "currentDate": "{title} · currently on {date}",
+      "newDate": "New date",
+      "postpone": "Postpone to next free day",
+      "save": "Save date",
+      "pickValid": "Pick a day inside the plan, not excluded, with room for the task.",
+      "saved": "New date saved: {date}"
+    }
+  },
+  "lists": {
+    "filterLabel": "Filter by status",
+    "all": "All",
+    "updated": "Updated {when}",
+    "projects": {
+      "summary": "You have {total, plural, one {# project} other {# projects}}, {active} of them active.",
+      "sources": "{count, plural, one {# source} other {# sources}}",
+      "tasks": "{count, plural, one {# AI task} other {# AI tasks}}",
+      "noMatch": "No projects have this status."
+    },
+    "quizzes": {
+      "summary": "{total, plural, one {# quiz} other {# quizzes}} across your projects, {published} ready to take.",
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "noMatch": "No quizzes have this status."
+    },
+    "plans": {
+      "summary": "You have {total, plural, one {# plan} other {# plans}}, {active} in progress.",
+      "tasksDone": "{completed} of {total, plural, one {# task} other {# tasks}} done",
+      "range": "{start} to {end}",
+      "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+      "endsToday": "Ends today",
+      "ended": "Ended",
+      "noMatch": "No plans have this status."
+    },
+    "library": {
+      "summary": "You have {sources, plural, one {# source} other {# sources}} and {folders, plural, one {# folder} other {# folders}}, {ready} ready to use.",
+      "noMatch": "No sources have this status.",
+      "type": {
+        "pdf": "PDF",
+        "text": "Text",
+        "image": "Image",
+        "document": "Document",
+        "presentation": "Presentation",
+        "audio": "Audio"
+      }
+    }
   }
 }

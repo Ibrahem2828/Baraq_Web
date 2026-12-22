@@ -29,10 +29,19 @@ const RADIUS = {
 export function CharacterAvatar({
   character,
   size = "md",
+  frame = "tinted",
   className,
 }: {
   character: CharacterDefinition;
   size?: "sm" | "md" | "lg" | "xl";
+  /**
+   * "tinted" draws the character's own plate behind the artwork, which is
+   * what the avatar needs when it sits on a neutral surface. "plain" drops
+   * it for the one place that already paints the hue behind the avatar --
+   * the character card -- where a second tint of the same colour only
+   * muddies the first and leaves the frame hovering in it.
+   */
+  frame?: "tinted" | "plain";
   className?: string;
 }) {
   const px = SIZE_PX[size];
@@ -47,10 +56,16 @@ export function CharacterAvatar({
         className,
       )}
       style={{
-        backgroundColor: `color-mix(in srgb, var(${character.colorToken}) 16%, var(--color-bg-soft))`,
+        backgroundColor:
+          frame === "plain"
+            ? "transparent"
+            : `color-mix(in srgb, var(${character.colorToken}) 16%, var(--color-bg-soft))`,
         // A hairline of the character's own colour, so the frame belongs to
         // them rather than to the card it happens to sit on.
-        boxShadow: `inset 0 0 0 1px color-mix(in srgb, var(${character.colorToken}) 28%, transparent)`,
+        boxShadow:
+          frame === "plain"
+            ? "none"
+            : `inset 0 0 0 1px color-mix(in srgb, var(${character.colorToken}) 28%, transparent)`,
       }}
     >
       <Image

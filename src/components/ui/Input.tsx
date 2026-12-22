@@ -33,6 +33,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               {startSlot}
             </span>
           ) : null}
+          {/* The boundary uses --color-field-border, not --color-border: a
+              field's outline is the only thing marking it as a place to
+              type, so SC 1.4.11 asks 3:1 of it. On the login form the
+              decorative border put a white box inside a white card at
+              1.34:1. The fill stays --color-surface on purpose -- a
+              recessed grey fill reads as "disabled" more than as "type
+              here", and a fill subtle enough to avoid that cannot carry
+              3:1 on its own anyway. */}
           <input
             ref={ref}
             id={inputId}
@@ -40,7 +48,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={cn(descriptionId, errorId) || undefined}
             className={cn(
-              "h-11 w-full rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-sm text-[color:var(--color-ink)] transition-colors pointer-coarse:text-base duration-[var(--duration-fast)] placeholder:text-[color:var(--color-ink-faint)] focus-visible:border-[color:var(--color-accent-solid)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent-solid)]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+              "h-11 w-full rounded-[var(--radius-md)] border border-[color:var(--color-field-border)] bg-[color:var(--color-surface)] px-4 text-sm text-[color:var(--color-ink)] transition-colors pointer-coarse:text-base duration-[var(--duration-fast)] hover:border-[color:var(--color-field-border-hover)] disabled:hover:border-[color:var(--color-field-border)] placeholder:text-[color:var(--color-ink-faint)] focus-visible:border-[color:var(--color-accent-solid)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent-solid)]/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
               startSlot && "ps-10",
               endSlot && "pe-10",
               ltrValue && "rtl:text-right",

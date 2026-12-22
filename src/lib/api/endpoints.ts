@@ -123,6 +123,10 @@ export const endpoints = {
     plans: "/subscriptions/plans/",
     plan: (id: string | number) => withId("/subscriptions/plans/", id),
   },
+  wallet: {
+    root: "/subscriptions/wallet/",
+    receipts: "/subscriptions/wallet/receipts/",
+  },
   notifications: {
     list: "/notifications/",
     detail: (id: string | number) => withId("/notifications/", id),

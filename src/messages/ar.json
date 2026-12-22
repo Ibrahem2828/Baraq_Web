@@ -26,8 +26,13 @@
       "remove": "إزالة",
       "mainNav": "التنقل الرئيسي",
       "mobileNav": "التنقل الرئيسي المختصر",
-      "sidebarNav": "الأقسام"
-    }
+      "sidebarNav": "الأقسام",
+      "skipToContent": "تخطَّ إلى المحتوى"
+    },
+    "deleteConfirmTitle": "حذف نهائي؟",
+    "deleteConfirmDescription": "لا يمكن التراجع عن هذا الإجراء.",
+    "titleField": "العنوان",
+    "descriptionField": "الوصف"
   },
   "nav": {
     "home": "الرئيسية",
@@ -141,7 +146,12 @@
     "greeting": "أهلًا بك",
     "todayTasks": "مهام اليوم",
     "quickActions": "إجراءات سريعة",
-    "subtitle": "مهام اليوم وشخصياتك الذكية في مكان واحد"
+    "subtitle": "مهام اليوم وشخصياتك الذكية في مكان واحد",
+    "tasksDone": "مهمّة أنجزتها اليوم",
+    "dayComplete": "أنهيت يومك",
+    "noPlanTitle": "لا خطة لليوم بعد",
+    "noPlanBody": "أعطِ خُطى المادة وموعد الامتحان، وهو يوزّع ما عليك على الأيام الباقية.",
+    "noPlanAction": "ابدأ خطة مع خُطى"
   },
   "emptyStates": {
     "generic": {
@@ -451,7 +461,14 @@
       }
     },
     "openResult": "عرض النتيجة",
-    "yourRequest": "طلبك"
+    "yourRequest": "طلبك",
+    "feedback": {
+      "question": "هل كانت النتيجة مفيدة؟",
+      "yes": "نعم",
+      "no": "لا",
+      "thanks": "شكرًا لملاحظاتك.",
+      "error": "تعذّر إرسال ملاحظتك."
+    }
   },
   "studyPlans": {
     "title": "خطط الدراسة",
@@ -499,7 +516,11 @@
       "medium": "أولوية متوسطة",
       "high": "أولوية عالية"
     },
-    "planPeriod": "{start} ← {end}"
+    "planPeriod": "{start} ← {end}",
+    "taskDate": "يوم المهمة",
+    "taskMinutes": "المدة بالدقائق",
+    "taskMinutesInvalid": "أدخل رقمًا صحيحًا من 1 إلى {max}",
+    "taskPriority": "الأولوية"
   },
   "khota": {
     "hubSubtitle": "رفيقك في التخطيط الدراسي",
@@ -625,7 +646,30 @@
     "limits": "الحدود",
     "upgrade": "ترقية الخطة",
     "upgradeUnavailable": "ترقية الخطط ستتوفر قريبًا",
-    "remaining": "{count} متبقٍ"
+    "remaining": "{count} متبقٍ",
+    "limitLabels": {
+      "max_sources": "المصادر",
+      "max_storage_mb": "مساحة التخزين (ميغابايت)",
+      "max_collections": "المجلدات",
+      "max_file_size_mb": "حجم الملف الواحد (ميغابايت)",
+      "max_ai_requests_per_month": "طلبات الذكاء الاصطناعي شهريًا",
+      "max_fahes_requests_per_month": "طلبات فاحص شهريًا",
+      "max_kholasa_requests_per_month": "طلبات خُلاصة شهريًا",
+      "max_khota_requests_per_month": "طلبات خُطى شهريًا",
+      "max_rasheed_requests_per_month": "طلبات رشيد شهريًا",
+      "max_sada_requests_per_month": "طلبات صدى شهريًا"
+    },
+    "status": {
+      "active": "نشط",
+      "trialing": "تجريبي",
+      "expired": "منتهٍ",
+      "canceled": "ملغى",
+      "past_due": "متأخر السداد",
+      "paused": "موقوف مؤقتًا"
+    },
+    "free": "مجانًا",
+    "perMonth": "/ شهريًا",
+    "ofLimit": "{used} من {limit}"
   },
   "support": {
     "title": "الدعم",
@@ -665,7 +709,8 @@
       "title": "الملف الشخصي",
       "fullName": "الاسم الكامل",
       "phoneNumber": "رقم الهاتف",
-      "email": "البريد الإلكتروني (غير قابل للتعديل)"
+      "email": "البريد الإلكتروني (غير قابل للتعديل)",
+      "studyTitle": "دراستي"
     },
     "subjects": {
       "title": "المواد الدراسية",
@@ -711,6 +756,24 @@
       "title": "اختر موادك الدراسية",
       "subtitle": "اختر مادة واحدة على الأقل للمتابعة",
       "submit": "إنهاء الإعداد"
+    },
+    "welcome": {
+      "next": "التالي",
+      "start": "ابدأ الآن",
+      "skip": "تخطَّ الآن",
+      "stepOf": "الخطوة {current} من {total}",
+      "slides": {
+        "plan": {
+          "badge": "خُطى | رفيق التخطيط",
+          "title": "نظّم دراستك",
+          "description": "ابدأ بمهمة واضحة وخطة تناسب وقتك وأهدافك اليومية مع خُطى."
+        },
+        "sources": {
+          "badge": "خلاصة | رفيق التلخيص والمراجعة",
+          "title": "لخّص وراجع من مصادرك",
+          "description": "ارفع ملفاتك واطلب من خلاصة ملخّصًا يناسب وقتك."
+        }
+      }
     }
   },
   "footer": {
@@ -740,5 +803,179 @@
     "statusActive": "نشط",
     "statusPending": "قيد الانتظار",
     "again": "استخدام رمز آخر"
+  },
+  "conversation": {
+    "tabHub": "المركز",
+    "tabChat": "المحادثة",
+    "switchLabel": "طريقة العرض",
+    "threadLabel": "محادثتك مع {name}",
+    "emptyTitle": "ابدأ محادثتك مع {name}",
+    "emptyDescription": {
+      "khota": "اطلب خطة دراسية من مصادرك وسأتابع معك خطوة بخطوة.",
+      "fahes": "اطلب اختبارًا من مصادرك وسأجهّزه لك.",
+      "kholasa": "اطلب ملخصًا لمصادرك وستجده هنا فور جاهزيته.",
+      "rasheed": "توصيات تناسب تقدمك تظهر هنا.",
+      "sada": "حوّل تسجيلاتك الصوتية إلى نص يظهر هنا."
+    },
+    "waiting": "{name} يعمل على طلبك…",
+    "openHub": "افتح المركز لبدء طلب جديد",
+    "request": {
+      "fahes_generate_quiz": "أنشئ لي اختبارًا",
+      "khota_generate_plan": "أنشئ لي خطة دراسية",
+      "rasheed_recommendations": "أعطني توصيات",
+      "kholasa_generate_summary": "لخّص لي المصادر",
+      "sada_transcribe_audio": "حوّل التسجيل إلى نص"
+    },
+    "done": {
+      "fahes_generate_quiz": "اختبارك جاهز.",
+      "khota_generate_plan": "خطتك الدراسية جاهزة.",
+      "rasheed_recommendations": "توصياتك جاهزة.",
+      "kholasa_generate_summary": "ملخصك جاهز.",
+      "sada_transcribe_audio": "التفريغ جاهز."
+    },
+    "compose": {
+      "fahes": "اطلب اختبارًا جديدًا",
+      "khota": "اطلب خطة دراسية",
+      "kholasa": "اطلب ملخصًا جديدًا",
+      "rasheed": "اطلب توصيات",
+      "sada": "اطلب تفريغًا"
+    }
+  },
+  "wallet": {
+    "title": "محفظة التوكنات",
+    "subtitle": "رصيدك وشحنه عبر شام كاش",
+    "balanceLabel": "رصيد المحفظة",
+    "availableTokens": "التوكنات المتاحة",
+    "token": "توكن",
+    "balance": "الرصيد",
+    "reserved": "المحجوز",
+    "claimWelcome": "استلم رصيد الترحيب · {count}",
+    "topUpTitle": "اشحن عبر شام كاش",
+    "topUpUnavailable": "الشحن غير متاح حاليًا.",
+    "step1": "اختر الباقة",
+    "step2": "حوّل المبلغ ثم أدخل مرجع التحويل",
+    "step3": "أرفق صورة الإيصال",
+    "reference": "مرجع التحويل",
+    "referenceInvalid": "أدخل ٤ إلى ٦٤ حرفًا إنجليزيًا أو رقمًا.",
+    "receipt": {
+      "hint": "أرفق صورة الإيصال فقط، دون كلمات مرور أو رموز تحقق. يُضاف الرصيد بعد المراجعة.",
+      "choose": "اختيار صورة الإيصال",
+      "change": "تغيير الصورة",
+      "type": "اختر صورة JPEG أو PNG.",
+      "size": "يجب ألا يتجاوز حجم الصورة ٣ ميغابايت.",
+      "previewAlt": "معاينة صورة الإيصال"
+    },
+    "send": "أرسل للمراجعة",
+    "sent": "وصل طلبك وهو قيد المراجعة. سيُضاف الرصيد فور الموافقة.",
+    "checkHistory": "راجع السجل قبل إعادة الإرسال بنفس المرجع.",
+    "payments": "طلبات الشحن",
+    "noPayments": "لا توجد طلبات شحن بعد.",
+    "ledger": "حركة الرصيد",
+    "noEntries": "لا توجد حركات بعد.",
+    "status": {
+      "pending": "قيد المراجعة",
+      "credited": "تمت الموافقة",
+      "rejected": "مرفوض"
+    },
+    "kind": {
+      "welcome": "رصيد ترحيب",
+      "cash": "شحن شام كاش",
+      "usage": "استهلاك"
+    },
+    "unavailable": "المحفظة غير متاحة حاليًا.",
+    "older": "السجل الأقدم",
+    "newest": "الأحدث"
+  },
+  "study": {
+    "deck": {
+      "title": "تذكّر قبل القلب",
+      "rescue": "إنقاذ الامتحان · الصعبة فقط",
+      "allCards": "كل البطاقات",
+      "knownOf": "أعرف {known} من {total}",
+      "difficultCount": "{count, plural, =0 {لا بطاقات صعبة} one {بطاقة صعبة واحدة} two {بطاقتان صعبتان} few {# بطاقات صعبة} many {# بطاقة صعبة} other {# بطاقة صعبة}}",
+      "noDifficult": "لا توجد بطاقات صعبة. صنّف بطاقات بأنها صعبة لتظهر هنا.",
+      "noCards": "لا توجد بطاقات لهذا الملخّص.",
+      "showAnswer": "اضغط لإظهار الإجابة",
+      "known": "أعرفها",
+      "difficult": "صعبة",
+      "previous": "السابقة",
+      "next": "التالية",
+      "savedOnDevice": "تُحفظ التصنيفات على جهازك فقط.",
+      "reset": "مسح التصنيفات"
+    },
+    "quick": {
+      "label": "١٥ دقيقة فقط",
+      "count": "{count} مهمة قصيرة",
+      "empty": "لا مهام قصيرة اليوم."
+    },
+    "focus": {
+      "title": "جلسة تركيز",
+      "length": "مدة الجلسة",
+      "minutes": "{count} د",
+      "start": "ابدأ",
+      "pause": "إيقاف مؤقت",
+      "resume": "استئناف",
+      "reset": "إعادة",
+      "done": "انتهت الجلسة. استرح قليلًا."
+    },
+    "pressure": {
+      "title": "آلة الزمن · ضغط الامتحان",
+      "intro": "جرّب توزيعًا من {from} حتى {to}. الحساب في متصفحك، ولن يتغيّر أي موعد قبل أن تحفظه.",
+      "exam": "تاريخ الامتحان (اختياري)",
+      "rest": "أيام الراحة (اختياري)",
+      "daily": "الدقائق اليومية",
+      "dailyInvalid": "أدخل من 15 إلى 720 دقيقة.",
+      "recheck": "راجع مدد المهام وتواريخها قبل حساب الضغط.",
+      "nothingPending": "لا توجد مهام معلّقة.",
+      "demandCapacity": "المطلوب {demand} دقيقة · المتاح {capacity} دقيقة",
+      "pressure": "ضغط الدراسة {percent}%",
+      "noTime": "لا وقت متاح",
+      "deficit": "ينقصك {minutes} دقيقة.",
+      "fits": "الخطة تتّسع ضمن وقتك.",
+      "doesNotFit": "لا تتّسع",
+      "currentDate": "{title} · الموعد الحالي {date}",
+      "newDate": "الموعد الجديد",
+      "postpone": "أجّل إلى أول يوم متاح",
+      "save": "حفظ الموعد",
+      "pickValid": "اختر يومًا داخل الخطة، غير مستثنى، يتّسع للمهمة.",
+      "saved": "حُفظ الموعد الجديد: {date}"
+    }
+  },
+  "lists": {
+    "filterLabel": "تصفية حسب الحالة",
+    "all": "الكل",
+    "updated": "آخر تحديث {when}",
+    "projects": {
+      "summary": "لديك {total, plural, zero {لا مشاريع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}، النشط منها {active}.",
+      "sources": "{count, plural, zero {لا مصادر} one {مصدر واحد} two {مصدران} few {# مصادر} many {# مصدرًا} other {# مصدر}}",
+      "tasks": "{count, plural, zero {لا مهام ذكاء اصطناعي} one {مهمة ذكاء اصطناعي واحدة} two {مهمتا ذكاء اصطناعي} few {# مهام ذكاء اصطناعي} many {# مهمة ذكاء اصطناعي} other {# مهمة ذكاء اصطناعي}}",
+      "noMatch": "لا توجد مشاريع بهذه الحالة."
+    },
+    "quizzes": {
+      "summary": "{total, plural, zero {لا اختبارات} one {اختبار واحد} two {اختباران} few {# اختبارات} many {# اختبارًا} other {# اختبار}} في مشاريعك، الجاهز منها {published}.",
+      "attempts": "{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}",
+      "noMatch": "لا توجد اختبارات بهذه الحالة."
+    },
+    "plans": {
+      "summary": "لديك {total, plural, zero {لا خطط} one {خطة واحدة} two {خطتان} few {# خطط} many {# خطة} other {# خطة}}، قيد التنفيذ منها {active}.",
+      "tasksDone": "أُنجز {completed} من {total, plural, zero {لا مهام} one {مهمة واحدة} two {مهمتين} few {# مهام} many {# مهمة} other {# مهمة}}",
+      "range": "من {start} إلى {end}",
+      "daysLeft": "{days, plural, one {بقي يوم واحد} two {بقي يومان} few {بقيت # أيام} many {بقي # يومًا} other {بقي # يوم}}",
+      "endsToday": "تنتهي اليوم",
+      "ended": "انتهت",
+      "noMatch": "لا توجد خطط بهذه الحالة."
+    },
+    "library": {
+      "summary": "لديك {sources, plural, zero {لا مصادر} one {مصدر واحد} two {مصدران} few {# مصادر} many {# مصدرًا} other {# مصدر}} و{folders, plural, zero {لا مجلدات} one {مجلد واحد} two {مجلدان} few {# مجلدات} many {# مجلدًا} other {# مجلد}}، الجاهز منها {ready}.",
+      "noMatch": "لا توجد مصادر بهذه الحالة.",
+      "type": {
+        "pdf": "ملف PDF",
+        "text": "نص",
+        "image": "صورة",
+        "document": "مستند",
+        "presentation": "عرض تقديمي",
+        "audio": "صوت"
+      }
+    }
   }
 }

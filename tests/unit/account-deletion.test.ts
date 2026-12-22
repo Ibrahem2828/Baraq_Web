@@ -8,6 +8,7 @@ const { backendFetch, clearAuthCookies, logBackendFailure } = vi.hoisted(() => (
 }));
 
 vi.mock("@/lib/api/backend", () => ({
+  BackendResponseError: class BackendResponseError extends Error {},
   backendFetch,
   backendUrl: (path: string) => {
     if (path.includes("https:") || path.includes("..")) throw new Error("Invalid backend path");

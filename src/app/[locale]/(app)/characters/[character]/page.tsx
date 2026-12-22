@@ -7,6 +7,7 @@ import { FahesHub } from "@/features/characters/FahesHub";
 import { RasheedHub } from "@/features/characters/RasheedHub";
 import { KholasaHub } from "@/features/characters/KholasaHub";
 import { SadaHub } from "@/features/characters/SadaHub";
+import { CharacterHubFrame } from "@/features/characters/conversation/CharacterHubFrame";
 import { ActiveProjectProvider } from "@/features/projects/ActiveProjectContext";
 import { RequireProject } from "@/features/projects/components/RequireProject";
 import { LoadingState } from "@/components/feedback/LoadingState";
@@ -57,6 +58,9 @@ export default async function CharacterDetailPage({
     }
   }
   content ??= <CharacterDetailView character={definition} />;
+  if (definition.isLive) {
+    content = <CharacterHubFrame character={character}>{content}</CharacterHubFrame>;
+  }
 
   return (
     <Suspense fallback={<LoadingState />}>

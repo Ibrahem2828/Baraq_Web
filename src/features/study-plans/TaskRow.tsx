@@ -1,10 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Circle, SkipForward, RotateCcw } from "lucide-react";
-import { useCompleteTask, useSkipTask, useReopenTask } from "./hooks/useStudyPlans";
+import { useState } from "react";
+import { CheckCircle2, Circle, SkipForward, RotateCcw, Pencil } from "lucide-react";
+import {
+  useCompleteTask,
+  useSkipTask,
+  useReopenTask,
+} from "./hooks/useStudyPlans";
 import { IconButton } from "@/components/ui/IconButton";
 import { Badge } from "@/components/ui/Badge";
+import { EditTaskDialog } from "./EditTaskDialog";
 import type { StudyPlanMini, StudyTask, TaskPriority } from "@/types/domain";
 import { cn } from "@/lib/utils/cn";
 
@@ -41,6 +47,7 @@ export function TaskRow({
   const completeTask = useCompleteTask();
   const skipTask = useSkipTask();
   const reopenTask = useReopenTask();
+  const [editOpen, setEditOpen] = useState(false);
 
   const isPending = completeTask.isPending || skipTask.isPending || reopenTask.isPending;
   const isTerminal = task.status === "completed" || task.status === "skipped";
@@ -103,6 +110,16 @@ export function TaskRow({
         </span>
 
         <div className="flex shrink-0 items-center gap-1">
+          {showDetails ? (
+            <IconButton
+              size="sm"
+              variant="ghost"
+              aria-label={t("common.edit")}
+              onClick={() => setEditOpen(true)}
+            >
+              <Pencil className="size-4" aria-hidden="true" />
+            </IconButton>
+          ) : null}
           {!isTerminal ? (
             <IconButton
               size="sm"
@@ -127,6 +144,9 @@ export function TaskRow({
           ) : null}
         </div>
       </div>
+      {showDetails ? (
+        <EditTaskDialog task={task} open={editOpen} onOpenChange={setEditOpen} />
+      ) : null}
     </li>
   );
 }

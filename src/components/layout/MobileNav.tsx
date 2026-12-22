@@ -25,7 +25,7 @@ export function MobileNav() {
             href={item.href}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors",
+              "press flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-[color,transform]",
               isActive ? "text-[color:var(--color-accent)]" : "text-[color:var(--color-ink-faint)]",
             )}
           >

@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { backendFetch, backendUrl, logBackendFailure } from "@/lib/api/backend";
+import {
+  BackendResponseError,
+  backendFetch,
+  backendUrl,
+  logBackendFailure,
+} from "@/lib/api/backend";
 import { serverEnv } from "@/config/env";
 import { NO_STORE_HEADERS } from "@/lib/http/no-store";
 import { BodyTooLargeError, readBodyViaDisk } from "@/lib/http/spool-body";
@@ -25,6 +30,8 @@ import {
  *  - On a 401 from upstream, refresh once (single-flight, see lib/auth/server.ts)
  *    and retry exactly once before giving up and clearing the session.
  *  - Forward `X-Request-ID` both ways for end-to-end correlation.
+ *  - Forward the gateway-set client IP (done by `backendFetch`, see
+ *    lib/api/client-ip.ts) so Django throttles per learner, not per BFF.
  */
 
 const MUTATING_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
@@ -38,6 +45,18 @@ const UPLOAD_UPSTREAM_TIMEOUT_MS = 120_000;
 
 function jsonError(body: Record<string, unknown>, status: number): NextResponse {
   return NextResponse.json(body, { status, headers: NO_STORE_HEADERS });
+}
+
+/** An upstream failure the browser may retry; a throttled refresh keeps its Retry-After. */
+function upstreamError(error: unknown, status: number, code: string): NextResponse {
+  const response = jsonError(
+    { success: false, message: "Upstream service is temporarily unavailable", code },
+    status,
+  );
+  if (error instanceof BackendResponseError && error.retryAfter) {
+    response.headers.set("Retry-After", error.retryAfter);
+  }
+  return response;
 }
 
 function buildTargetPath(segments: string[], search: string): string {
@@ -158,10 +177,7 @@ async function handle(
       startedAt,
       requestId,
     );
-    return jsonError(
-      { success: false, message: "Upstream service is temporarily unavailable", code },
-      status,
-    );
+    return upstreamError(error, status, code);
   }
 
   let upstream: Response;
@@ -181,10 +197,7 @@ async function handle(
       startedAt,
       requestId,
     );
-    return jsonError(
-      { success: false, message: "Upstream service is temporarily unavailable", code },
-      status,
-    );
+    return upstreamError(error, status, code);
   }
 
   if (upstream.status === 401) {

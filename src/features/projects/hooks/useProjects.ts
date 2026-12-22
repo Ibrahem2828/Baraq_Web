@@ -9,6 +9,7 @@ import {
   createProject,
   updateProject,
   archiveProject,
+  deleteProject,
   restoreProject,
   getProjectActivity,
   type ProjectFilters,
@@ -75,5 +76,16 @@ export function useProjectActivity(publicId: string) {
     queryKey: queryKeys.projects.activity(publicId),
     queryFn: () => getProjectActivity(publicId),
     enabled: Boolean(publicId),
+  });
+}
+
+export function useDeleteProject() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteProject,
+    onSuccess: (_, publicId) => {
+      queryClient.removeQueries({ queryKey: queryKeys.projects.detail(publicId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.projects.all });
+    },
   });
 }

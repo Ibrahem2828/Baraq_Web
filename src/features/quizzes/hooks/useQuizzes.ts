@@ -8,6 +8,9 @@ import {
   createQuiz,
   publishQuiz,
   archiveQuiz,
+  deleteQuiz,
+  updateQuiz,
+  type UpdateQuizInput,
   startQuizAttempt,
   listAttempts,
   getAttempt,
@@ -105,7 +108,10 @@ export function useSubmitAttempt(attemptId: number | string) {
       // submit returns the graded QuizResult, not a QuizAttemptDetail — cache it
       // under the same key useAttemptResult reads, and refetch the attempt detail
       // (separately shaped) so its `status` flips to "submitted".
-      queryClient.setQueryData([...queryKeys.quizzes.attempt(attemptId), "result"] as const, result);
+      queryClient.setQueryData(
+        [...queryKeys.quizzes.attempt(attemptId), "result"] as const,
+        result,
+      );
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.attempt(attemptId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.attempts() });
     },
@@ -126,6 +132,28 @@ export function useAbandonAttempt() {
     mutationFn: (attemptId: number | string) => abandonAttempt(attemptId),
     onSuccess: (_data, attemptId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.attempt(attemptId) });
+    },
+  });
+}
+
+export function useUpdateQuiz(id: number | string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: UpdateQuizInput) => updateQuiz(id, patch),
+    onSuccess: (quiz) => {
+      queryClient.setQueryData(queryKeys.quizzes.detail(quiz.id), quiz);
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.all });
+    },
+  });
+}
+
+export function useDeleteQuiz() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number | string) => deleteQuiz(id),
+    onSuccess: (_, id) => {
+      queryClient.removeQueries({ queryKey: queryKeys.quizzes.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.all });
     },
   });
 }

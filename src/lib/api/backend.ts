@@ -1,5 +1,6 @@
 import "server-only";
 import { serverEnv } from "@/config/env";
+import { CLIENT_IP_HEADER, incomingClientIp } from "./client-ip";
 
 const backendHost = new URL(serverEnv.BACKEND_API_URL).host;
 
@@ -47,7 +48,11 @@ export interface BackendFetchInit extends RequestInit {
 }
 
 export class BackendResponseError extends Error {
-  constructor(public readonly upstreamStatus: number) {
+  constructor(
+    public readonly upstreamStatus: number,
+    /** The upstream `Retry-After` header, relayed to the browser as-is. */
+    public readonly retryAfter: string | null = null,
+  ) {
     super(`Unexpected backend response (status ${upstreamStatus})`);
     this.name = "BackendResponseError";
   }
@@ -73,6 +78,9 @@ export function classifyBackendError(error: unknown): { status: number; code: st
   if (error instanceof BackendResponseError) {
     if (error.upstreamStatus >= 300 && error.upstreamStatus < 400) {
       return { status: 502, code: "upstream_redirect" };
+    }
+    if (error.upstreamStatus === 429) {
+      return { status: 429, code: "rate_limited" };
     }
     if (error.upstreamStatus >= 500 && error.upstreamStatus <= 599) {
       return { status: error.upstreamStatus, code: "upstream_response_error" };
@@ -148,6 +156,11 @@ export async function backendFetch(path: string, init: BackendFetchInit = {}): P
   // Django 301-redirect this plain-HTTP internal request to an HTTPS URL
   // that nothing internally serves.
   finalHeaders.set("X-Forwarded-Proto", "https");
+  // Only ever the gateway-set, validated address of the request being
+  // handled (see ./client-ip); never a value a caller or the browser chose.
+  const clientIp = await incomingClientIp();
+  if (clientIp) finalHeaders.set(CLIENT_IP_HEADER, clientIp);
+  else finalHeaders.delete(CLIENT_IP_HEADER);
 
   return fetch(backendUrl(path), {
     ...rest,
