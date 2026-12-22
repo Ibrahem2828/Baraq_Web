@@ -13,6 +13,8 @@
   --color-ink-inverse: var(--color-ink-inverse);
   --color-border: var(--color-border);
   --color-border-strong: var(--color-border-strong);
+  --color-field-border: var(--color-field-border);
+  --color-field-border-hover: var(--color-field-border-hover);
   --color-accent: var(--color-accent);
   --color-accent-solid: var(--color-accent-solid);
   --color-accent-contrast: var(--color-accent-contrast);

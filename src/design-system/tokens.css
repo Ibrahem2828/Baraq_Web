@@ -38,6 +38,18 @@
   --color-border: #e1dcef;
   --color-border-strong: #cfc7e6;
 
+  /* Field boundary. --color-border is a decorative line: card edges,
+     dividers, table rules. A text input's outline is not decorative -- it is
+     the only thing that says "you can type here", so WCAG 2.2 SC 1.4.11 asks
+     3:1 of it, against every surface a field is placed on. The decorative
+     line was at 1.34:1 against the card it sits in, which on the login form
+     meant a white box inside a white card. These two clear 3:1 on
+     --color-surface, --color-surface-2, --color-surface-elevated and
+     --color-bg; -hover is the pointer-over step. --color-border keeps its
+     softer value, which is right for a divider. */
+  --color-field-border: #897fab;
+  --color-field-border-hover: #766d93;
+
   /* Brand accent (gold).
      `--color-accent` is the TEXT/stroke tone and `--color-accent-solid` the
      fill -- every call site pairs `text-[--color-accent]` with a 10-20%
@@ -128,6 +140,18 @@
     --color-border: #262c46;
     --color-border-strong: #333b5c;
 
+    /* Field boundary. --color-border is a decorative line: card edges,
+       dividers, table rules. A text input's outline is not decorative -- it is
+       the only thing that says "you can type here", so WCAG 2.2 SC 1.4.11 asks
+       3:1 of it, against every surface a field is placed on. The decorative
+       line was at 1.26:1 against the card it sits in, which on the login form
+       meant a white box inside a white card. These two clear 3:1 on
+       --color-surface, --color-surface-2, --color-surface-elevated and
+       --color-bg; -hover is the pointer-over step. --color-border keeps its
+       softer value, which is right for a divider. */
+    --color-field-border: #5f6c98;
+    --color-field-border-hover: #7483b9;
+
     --color-accent: #f2b84e;
     --color-accent-solid: #f2b84e;
     --color-accent-contrast: #14172b;
@@ -160,6 +184,18 @@
 
   --color-border: #262c46;
   --color-border-strong: #333b5c;
+
+  /* Field boundary. --color-border is a decorative line: card edges,
+     dividers, table rules. A text input's outline is not decorative -- it is
+     the only thing that says "you can type here", so WCAG 2.2 SC 1.4.11 asks
+     3:1 of it, against every surface a field is placed on. The decorative
+     line was at 1.26:1 against the card it sits in, which on the login form
+     meant a white box inside a white card. These two clear 3:1 on
+     --color-surface, --color-surface-2, --color-surface-elevated and
+     --color-bg; -hover is the pointer-over step. --color-border keeps its
+     softer value, which is right for a divider. */
+  --color-field-border: #5f6c98;
+  --color-field-border-hover: #7483b9;
 
   --color-accent: #f2b84e;
   --color-accent-solid: #f2b84e;
@@ -196,6 +232,18 @@
 
   --color-border: #402315;
   --color-border-strong: #532c1a;
+
+  /* Field boundary. --color-border is a decorative line: card edges,
+     dividers, table rules. A text input's outline is not decorative -- it is
+     the only thing that says "you can type here", so WCAG 2.2 SC 1.4.11 asks
+     3:1 of it, against every surface a field is placed on. The decorative
+     line was at 1.29:1 against the card it sits in, which on the login form
+     meant a white box inside a white card. These two clear 3:1 on
+     --color-surface, --color-surface-2, --color-surface-elevated and
+     --color-bg; -hover is the pointer-over step. --color-border keeps its
+     softer value, which is right for a divider. */
+  --color-field-border: #ab5b36;
+  --color-field-border-hover: #d16f41;
 
   --color-accent: #ff6b2c;
   --color-accent-solid: #ff6b2c;
