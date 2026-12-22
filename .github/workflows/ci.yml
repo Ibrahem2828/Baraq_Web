@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "release/**"]
+  # No base-branch filter on purpose. With `branches: [main, "release/**"]`
+  # here, a pull request into an integration branch -- fix/**, v1/**, and
+  # whatever the next one is called -- never triggered this workflow at all.
+  # Not "pending": GitHub did not queue a run, so the PR showed 0 checks and
+  # read as green. Work merged into those branches, then into a release
+  # branch, and only there met a suite for the first time. Every pull request
+  # now runs it, whatever it targets; the push filter above stays narrow so a
+  # branch that already has an open PR is not built twice.
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: production
+      BACKEND_API_URL: https://api.baraqapp.com
+      FRONTEND_PASSWORD_RESET_URL: https://web.baraqapp.com/ar/reset-password
+      AUTH_COOKIE_SECURE: "true"
+      NEXT_PUBLIC_SITE_URL: https://web.baraqapp.com
+      NEXT_PUBLIC_DEFAULT_LOCALE: ar
+      NEXT_PUBLIC_APP_NAME: Baraq
+      NEXT_PUBLIC_APP_VERSION: rc
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run validate:env
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+      # Reads the CSP and HSTS out of the build Next actually produced.
+      # `headers()` is resolved at build time, so this is the only place
+      # the shipped values can be checked.
+      - run: npm run check:headers
+      - name: Build production Docker image
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! docker build --progress=plain --tag baraq-web:ci . 2>&1 | tee docker-build.log; then
+            error=$(tail -n 20 docker-build.log)
+            error=${error//'%'/'%25'}
+            error=${error//$'\n'/'%0A'}
+            error=${error//$'\r'/'%0D'}
+            echo "::error title=Docker build failed::$error"
+            exit 1
+          fi
+      - name: Smoke-test production Docker image
+        shell: bash
+        run: |
+          container_id=$(docker run --detach --publish 127.0.0.1:3000:3000 baraq-web:ci)
+          trap 'docker rm --force "$container_id"' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/health >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs "$container_id"
+          exit 1

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
@@ -28,13 +30,14 @@ export function Modal({
   footer,
   className,
 }: ModalProps) {
+  const t = useTranslations();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm data-[state=open]:animate-[fade-in_var(--duration-normal)_var(--ease-brand)]" />
         <Dialog.Content
           className={cn(
-            "fixed inset-0 z-50 m-auto flex h-fit max-h-[85vh] w-[min(92vw,32rem)] flex-col overflow-y-auto rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-md)] focus:outline-none data-[state=open]:animate-[scale-in_var(--duration-normal)_var(--ease-brand)]",
+            "fixed inset-0 z-50 m-auto flex h-fit max-h-[85dvh] w-[min(92vw,32rem)] flex-col overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-md)] focus:outline-none data-[state=open]:animate-[scale-in_var(--duration-normal)_var(--ease-brand)]",
             className,
           )}
         >
@@ -55,8 +58,8 @@ export function Modal({
           <div className="mt-4 flex-1">{children}</div>
           {footer ? <div className="mt-6 flex items-center justify-end gap-3">{footer}</div> : null}
           <Dialog.Close
-            className="inset-inline-end-4 absolute top-4 rounded-full p-1.5 text-[color:var(--color-ink-faint)] transition-colors hover:bg-[color:var(--color-bg-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent-solid)] focus-visible:outline-none"
-            aria-label="Close"
+            className="end-3 absolute top-3 flex size-9 items-center justify-center rounded-full pointer-coarse:size-11 text-[color:var(--color-ink-faint)] transition-colors hover:bg-[color:var(--color-bg-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent-solid)] focus-visible:outline-none"
+            aria-label={t("common.close")}
           >
             <X className="size-4" aria-hidden="true" />
           </Dialog.Close>

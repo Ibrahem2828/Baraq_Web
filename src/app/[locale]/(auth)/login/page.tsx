@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, type FormEvent } from "react";
 import { useSearchParams, useRouter as useNativeRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { validationMessage } from "@/lib/validation/field-error";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter as useLocaleRouter } from "@/i18n/navigation";
 import { useLogin } from "@/lib/auth/client";
 import { loginSchema, type LoginInput } from "@/lib/validation/auth";
 import { Input } from "@/components/ui/Input";
@@ -16,6 +17,7 @@ import { FadeIn } from "@/components/motion/FadeIn";
 import { ApiError } from "@/lib/api/errors";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { isSafeRedirectPath } from "@/lib/utils/safe-redirect";
+import { syncNativeTextValues } from "@/lib/forms/sync-native-values";
 
 // `useSearchParams()` (for the post-login `?next=` redirect target) opts a
 // page out of static rendering unless isolated behind a Suspense boundary —
@@ -43,6 +45,7 @@ function LoginForm() {
   // to). The plain Next.js router navigates to an already-resolved path
   // as-is, which is what an already-locale-prefixed `next` value needs.
   const router = useNativeRouter();
+  const localeRouter = useLocaleRouter();
   const searchParams = useSearchParams();
   const login = useLogin();
   const { toast } = useToast();
@@ -50,24 +53,54 @@ function LoginForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
-  const onSubmit = handleSubmit((data) => {
+  const submitValidated = handleSubmit((data) => {
     login.mutate(data, {
       onSuccess: () => {
         const next = searchParams.get("next");
-        router.replace(isSafeRedirectPath(next) ? next : "/");
+        if (isSafeRedirectPath(next)) {
+          // `next` is already locale-prefixed by src/proxy.ts (it's built
+          // from `request.nextUrl.pathname`) — the plain router navigates to
+          // it as-is. See the comment above on why the locale-aware router
+          // would double-prefix it.
+          router.replace(next);
+        } else {
+          // No `next` (a direct visit to /login, not a redirect-back): fall
+          // back to this locale's own home, not the app's configured
+          // default. `router.replace("/")` here used to send *every*
+          // fallback login — English included — through next-intl's
+          // middleware, which resolves a locale-free "/" to the app's
+          // default locale rather than the one the user was actually using.
+          // The locale-aware router already prepends whatever locale is
+          // active on this page (same mechanism the `/verify-email`
+          // redirect below and the `Link`s further down already rely on),
+          // so `/en/login` falls back to `/en` and `/ar/login` to `/ar`.
+          localeRouter.replace("/");
+        }
       },
       onError: (error) => {
+        if (error instanceof ApiError && error.fieldErrors?.error_code?.[0] === "email_not_verified") {
+          localeRouter.replace(`/verify-email?email=${encodeURIComponent(data.email)}`);
+          return;
+        }
         const message =
           error instanceof ApiError && error.code === "UNAUTHORIZED"
             ? t("auth.login.invalidCredentials")
-            : t("errors.UNKNOWN");
+            : error instanceof ApiError
+              ? t(`errors.${error.code}`)
+              : t("errors.UNKNOWN");
         toast({ title: message, variant: "error" });
       },
     });
   });
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    syncNativeTextValues(event.currentTarget, ["email", "password"], setValue);
+    return submitValidated(event);
+  }
 
   return (
     <FadeIn preset="slide-up" className="surface-card p-8">
@@ -79,19 +112,19 @@ function LoginForm() {
           label={t("auth.login.email")}
           type="email"
           autoComplete="email"
-          error={errors.email ? t("common.requiredField") : undefined}
+          error={validationMessage(errors.email, t)}
           {...register("email")}
         />
         <PasswordInput
           label={t("auth.login.password")}
           autoComplete="current-password"
-          error={errors.password ? t("common.requiredField") : undefined}
+          error={validationMessage(errors.password, t)}
           {...register("password")}
         />
         <div className="flex justify-end">
           <Link
             href="/forgot-password"
-            className="text-sm font-medium text-[color:var(--color-accent)]"
+            className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-[color:var(--color-accent)]"
           >
             {t("auth.login.forgotPassword")}
           </Link>
@@ -103,7 +136,10 @@ function LoginForm() {
 
       <p className="mt-6 text-center text-sm text-[color:var(--color-ink-soft)]">
         {t("auth.login.noAccount")}{" "}
-        <Link href="/register" className="font-semibold text-[color:var(--color-accent)]">
+        <Link
+          href="/register"
+          className="inline-flex min-h-11 items-center px-1 font-semibold text-[color:var(--color-accent)]"
+        >
           {t("auth.login.createAccount")}
         </Link>
       </p>

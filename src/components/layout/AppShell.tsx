@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { MobileNav } from "./MobileNav";
+import { SkipLink } from "./SkipLink";
 import { OfflineBanner } from "@/components/feedback/OfflineBanner";
 
 /**
@@ -14,9 +15,14 @@ import { OfflineBanner } from "@/components/feedback/OfflineBanner";
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh">
+      <div className="page-aurora" aria-hidden="true" />
+      <SkipLink />
       <OfflineBanner />
       <Sidebar />
-      <div className="flex min-h-dvh flex-1 flex-col">
+      {/* `min-w-0`: without it one wide descendant (a tab row, a long
+          <select> option) grows this flex item past the viewport and the
+          whole page, header included, scrolls sideways on a phone. */}
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         <Topbar />
         {/*
           `main` must be a plain, unconstrained flex item so it stretches to
@@ -31,7 +37,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           the same bug). Splitting stretch (on `main`) from max-width+center
           (on this inner, non-flex-item div) fixes every page at once.
         */}
-        <main className="flex-1 py-8 pb-24 lg:pb-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 py-8 pb-[calc(6rem+env(safe-area-inset-bottom))] focus:outline-none lg:pb-8"
+        >
           <div className="container-page">{children}</div>
         </main>
       </div>

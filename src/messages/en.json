@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Baraq",
+    "appName": "برّاق",
     "loading": "Loading...",
     "retry": "Retry",
     "cancel": "Cancel",
@@ -16,7 +16,23 @@
     "seeAll": "See all",
     "comingSoon": "Coming soon",
     "offline": "No internet connection. We'll retry automatically.",
-    "requiredField": "This field is required"
+    "requiredField": "This field is required",
+    "a11y": {
+      "switchLanguage": "Switch language",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "notifications": "Notifications",
+      "dismiss": "Dismiss",
+      "remove": "Remove",
+      "mainNav": "Main",
+      "mobileNav": "Main, compact",
+      "sidebarNav": "Sections",
+      "skipToContent": "Skip to content"
+    },
+    "deleteConfirmTitle": "Delete permanently?",
+    "deleteConfirmDescription": "This action cannot be undone.",
+    "titleField": "Title",
+    "descriptionField": "Description"
   },
   "nav": {
     "home": "Home",
@@ -33,12 +49,13 @@
     "support": "Support",
     "settings": "Settings",
     "profile": "Profile",
-    "logout": "Log out"
+    "logout": "Log out",
+    "join": "Join a school"
   },
   "auth": {
     "login": {
       "title": "Sign in",
-      "subtitle": "Welcome back to Baraq",
+      "subtitle": "Welcome back to برّاق",
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
@@ -49,7 +66,7 @@
     },
     "register": {
       "title": "Create account",
-      "subtitle": "Start your learning journey with Baraq",
+      "subtitle": "Start your learning journey with برّاق",
       "fullName": "Full name",
       "email": "Email",
       "phoneNumber": "Phone number (optional)",
@@ -59,7 +76,24 @@
       "haveAccount": "Already have an account?",
       "login": "Sign in",
       "passwordMismatch": "Passwords do not match",
-      "emailTaken": "This email is already in use"
+      "emailTaken": "This email is already in use",
+      "otpSent": "A verification code has been sent to your email"
+    },
+    "verifyEmail": {
+      "title": "Verify your email",
+      "subtitle": "We sent a 6-digit code to {email}",
+      "codeField": "Verification code",
+      "submit": "Verify",
+      "noCode": "Didn't get the code?",
+      "resend": "Resend",
+      "resendCooldown": "Resend in {seconds}s",
+      "resendSuccess": "A new code has been sent to your email",
+      "resendCooldownToast": "Please wait a bit before requesting a new code",
+      "invalidCode": "The code must be 6 digits",
+      "codeInvalid": "Incorrect code",
+      "codeExpired": "This code has expired — request a new one",
+      "tooManyAttempts": "Too many attempts — request a new code",
+      "missingEmail": "This page can't be opened directly — please register first"
     },
     "forgotPassword": {
       "title": "Reset your password",
@@ -78,23 +112,46 @@
       "invalidLink": "This reset link is invalid or has expired"
     },
     "passwordTooShort": "Password must be at least 10 characters",
-    "passwordMismatch": "Passwords do not match"
+    "passwordMismatch": "Passwords do not match",
+    "invalidEmail": "Enter a valid email address",
+    "invalidPhone": "Enter a valid phone number"
   },
   "characters": {
-    "khota": { "name": "Khota", "role": "Study planning" },
-    "fahes": { "name": "Fahes", "role": "Quizzes & assessment" },
-    "rasheed": { "name": "Rasheed", "role": "Performance analysis & recommendations" },
-    "kholasa": { "name": "Kholasa", "role": "Smart summarization" },
-    "sada": { "name": "Sada", "role": "Voice-to-text" },
+    "khota": {
+      "name": "Khota",
+      "role": "Study planning"
+    },
+    "fahes": {
+      "name": "Fahes",
+      "role": "Quizzes & assessment"
+    },
+    "rasheed": {
+      "name": "Rasheed",
+      "role": "Performance analysis & recommendations"
+    },
+    "kholasa": {
+      "name": "Kholasa",
+      "role": "Smart summarization"
+    },
+    "sada": {
+      "name": "Sada",
+      "role": "Voice-to-text"
+    },
     "hub": {
-      "title": "Baraq characters",
+      "title": "برّاق characters",
       "subtitle": "Choose your smart companion for this task"
     }
   },
   "home": {
     "greeting": "Welcome",
     "todayTasks": "Today's tasks",
-    "quickActions": "Quick actions"
+    "quickActions": "Quick actions",
+    "subtitle": "Today's tasks and your AI characters in one place",
+    "tasksDone": "tasks done today",
+    "dayComplete": "Day complete",
+    "noPlanTitle": "No plan for today yet",
+    "noPlanBody": "Give Khota your subject and exam date, and it spreads the work across the days you have left.",
+    "noPlanAction": "Start a plan with Khota"
   },
   "emptyStates": {
     "generic": {
@@ -137,14 +194,84 @@
     "RATE_LIMIT": "Too many attempts. Please try again later",
     "SUBSCRIPTION_LIMIT": "You've reached the limit on your current plan",
     "SERVER": "A server error occurred. Please try again later",
-    "UNKNOWN": "An unexpected error occurred"
+    "UNKNOWN": "An unexpected error occurred",
+    "domain": {
+      "file_size_limit_exceeded": "This file is larger than your plan allows. Choose a smaller file or upgrade.",
+      "storage_limit_exceeded": "You have run out of storage on your plan. Delete some sources or upgrade.",
+      "source_limit_reached": "You have reached the maximum number of sources on your plan.",
+      "collection_limit_reached": "You have reached the maximum number of folders on your plan.",
+      "character_limit_reached": "You have used this character's quota for the month.",
+      "character_not_allowed": "This character is not included in your current plan.",
+      "ai_request_limit_reached": "You have used your monthly AI request quota.",
+      "subscription_limit_exceeded": "You have reached one of your plan's limits.",
+      "subscription_feature_not_allowed": "This feature is not included in your current plan.",
+      "rate_limited": "Too many attempts. Please wait a moment and try again.",
+      "payload_too_large": "The request is larger than the server accepts.",
+      "pdf_ocr_required": "This PDF contains no extractable text. Upload a text-based PDF or run OCR first.",
+      "unsupported_source_format": "This file format is not supported for this AI request.",
+      "source_not_found": "The selected source is no longer available.",
+      "source_forbidden": "You do not have access to the selected source.",
+      "source_download_failed": "The source could not be downloaded. Please try again.",
+      "source_project_mismatch": "The selected source is not part of this project.",
+      "source_size_mismatch": "The downloaded source size does not match its saved metadata.",
+      "source_too_large": "The source exceeds the AI processing limit.",
+      "source_checksum_mismatch": "The source failed an integrity check. Upload it again before retrying.",
+      "source_version_changed": "The source changed after this job started. Create a new request using the current version.",
+      "source_ingestion_failed": "The source could not be prepared for AI use. Please retry.",
+      "text_decode_failed": "The text file encoding could not be read.",
+      "pdf_read_failed": "The PDF could not be read.",
+      "docx_read_failed": "The DOCX document could not be read.",
+      "pptx_read_failed": "The PPTX presentation could not be read.",
+      "empty_source": "The source does not contain readable text.",
+      "empty_chunks": "The source does not contain enough usable text.",
+      "embedding_failed": "The source could not be indexed. Please retry later.",
+      "embedding_count_mismatch": "The source index could not be verified.",
+      "retrieval_failed": "Relevant content could not be retrieved from the selected source.",
+      "insufficient_source_context": "The selected sources do not contain enough relevant material.",
+      "missing_authoritative_data": "There is not enough performance data for this analysis.",
+      "khota_no_study_days": "No study days remain in the selected period.",
+      "khota_constraint_violation": "A study plan cannot satisfy the requested constraints.",
+      "audio_source_required": "Sada requires a supported audio source.",
+      "audio_too_large": "The audio file exceeds the transcription limit.",
+      "empty_transcription": "No speech could be transcribed from this audio file.",
+      "transcription_failed": "The audio could not be transcribed. Please retry.",
+      "provider_timeout": "The AI provider took too long to respond. Please retry.",
+      "provider_rate_limited": "The AI service is busy right now. Wait a moment and retry.",
+      "provider_unavailable": "The AI service is temporarily unavailable. Please retry later.",
+      "no_provider_available": "No AI provider is currently available for this request.",
+      "result_validation_failed": "The generated result was rejected because it was incomplete or invalid.",
+      "unsupported_claim": "The result could not be verified against your sources, so it was not shown. Please retry.",
+      "unverifiable_claim": "The result could not be verified against your sources, so it was not shown. Please retry.",
+      "invalid_source_reference": "The result could not be verified against your sources, so it was not shown. Please retry.",
+      "unsupported_topic_reference": "The result could not be verified against your data, so it was not shown. Please retry.",
+      "worker_interrupted": "The job stopped safely after a worker interruption. Please retry.",
+      "invitation_invalid": "That code is not valid. Check it with your teacher.",
+      "invitation_revoked": "That invitation was cancelled. Ask your teacher for a new code.",
+      "invitation_expired": "That invitation has expired. Ask your teacher for a new code.",
+      "invitation_exhausted": "That invitation has been used the maximum number of times.",
+      "organization_unavailable": "That school is not accepting new members right now.",
+      "class_unavailable": "That class is not accepting new members right now.",
+      "membership_already_active": "You have already joined this school.",
+      "email_already_registered": "An account already exists for this email. Sign in instead.",
+      "pending_registration_missing": "This registration request is no longer available. Please register again.",
+      "otp_invalid": "The verification code is incorrect.",
+      "otp_expired": "This verification code has expired. Request a new code.",
+      "otp_too_many_attempts": "Too many incorrect attempts. Request a new verification code.",
+      "otp_resend_cooldown": "Please wait before requesting another verification code.",
+      "otp_resend_limit_exceeded": "Too many verification codes were requested. Please try again later.",
+      "email_delivery_unavailable": "We could not send a verification email right now. Please try again shortly.",
+      "registration_conflict": "Your account could not be created safely. Please try again."
+    }
   },
   "library": {
     "title": "Library",
     "subtitle": "Your study sources and folders",
     "uploadAction": "Upload a source",
     "newCollection": "New folder",
-    "tabs": { "sources": "Sources", "collections": "Folders" },
+    "tabs": {
+      "sources": "Sources",
+      "collections": "Folders"
+    },
     "status": {
       "uploaded": "Uploaded",
       "processing": "Processing",
@@ -157,17 +284,25 @@
       "description": "Description (optional)",
       "file": "File",
       "submit": "Upload",
-      "maxSize": "Maximum 25MB",
+      "maxSize": "Maximum {megabytes} MB",
       "unsupportedType": "Unsupported file type",
-      "fileTooLarge": "File is larger than the allowed limit"
+      "fileTooLarge": "File is larger than the allowed limit",
+      "project": "Project",
+      "chooseProject": "Choose a project",
+      "projectRequired": "Choose the project this source belongs to",
+      "noProjects": "Create a project first on the Projects page; the characters work on a project's sources.",
+      "uploading": "Uploading… {sent} of {total} MB",
+      "processing": "Upload complete, saving…",
+      "cancelUpload": "Cancel upload"
     },
     "detail": {
-      "process": "Process source",
+      "retryProcessing": "Retry processing",
       "useWithCharacter": "Use with a character",
       "extractedText": "Extracted text",
       "noExtractedText": "No extracted text yet",
-      "processingRequiredTitle": "Source is still processing",
-      "processingRequiredDescription": "This source can't be used with a character until processing finishes."
+      "extractedByAi": "Text is extracted from this file when you run a character; it is not stored here in advance.",
+      "processingFailedTitle": "This source could not be processed",
+      "processingFailedDescription": "The file did not finish processing, so it cannot be used with a character. Retry, or upload the file again."
     },
     "collection": {
       "createTitle": "New folder",
@@ -175,17 +310,63 @@
       "sourcesCount": "{count} sources"
     }
   },
+  "aiRequest": {
+    "label": "Your request (optional)",
+    "counter": "{count} / {max}",
+    "hint": {
+      "fahes": "e.g. Focus on unit 2 and make the questions applied",
+      "kholasa": "e.g. Summarize unit 1 only, in short points",
+      "khota": "e.g. A plan for unit 2 only, with a review on the last day",
+      "rasheed": "e.g. I want to raise my physics grade before the exam"
+    },
+    "help": "Say clearly what you want: a unit, a lesson or a style. The assistant follows it within your sources only.",
+    "questionCount": "Number of questions",
+    "difficulty": "Level",
+    "difficultyAuto": "Balanced (automatic)",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "summaryLength": "Summary length",
+    "short": "Short",
+    "detailed": "Detailed",
+    "rasheedTitle": "What is your goal right now?",
+    "rasheedDescription": "Rasheed analyses your quiz results and suggests practical steps. Tell him your goal so he focuses on it.",
+    "start": "Start"
+  },
+  "sourceScope": {
+    "title": "Choose the source scope",
+    "selectedCount": "Selected sources: {selected} of {total}",
+    "emptyTitle": "No sources in this project yet",
+    "emptyDescription": "Upload a source from the Sources tab first",
+    "groupPrompt": "Multiple sources are automatically grouped into a folder",
+    "newCollection": "New folder",
+    "newCollectionNamePlaceholder": "New folder name"
+  },
   "projects": {
     "title": "Projects",
     "subtitle": "Organize your sources and plans by project",
     "newProject": "New project",
+    "emptyTitle": "No projects yet",
+    "emptyDescription": "Create your first project to start uploading sources and using the characters",
+    "pickTitle": "Choose a project",
+    "pickDescription": "This feature works within a specific project — choose one to continue",
+    "pickInvalidDescription": "We couldn't find that project — choose another one to continue",
     "createTitle": "New project",
     "titleField": "Project title",
     "goal": "Goal (optional)",
+    "subject": "Subject",
+    "subjectNone": "No subject",
+    "subjectHint": "Required for Khota study plans and Fahes quizzes.",
     "archive": "Archive",
     "restore": "Restore",
+    "archiveConfirmTitle": "Archive this project?",
+    "archiveConfirmDescription": "You can restore it later from the projects list",
+    "restoreConfirmTitle": "Restore this project?",
     "activity": "Activity",
-    "status": { "active": "Active", "archived": "Archived" },
+    "status": {
+      "active": "Active",
+      "archived": "Archived"
+    },
     "activityEvents": {
       "project_created": "Project created",
       "project_updated": "Project updated",
@@ -194,7 +375,39 @@
       "project_restored": "Project restored"
     }
   },
+  "workspace": {
+    "tabs": {
+      "sources": "Sources",
+      "characters": "Characters",
+      "artifacts": "Results",
+      "timeline": "Activity"
+    },
+    "sources": {
+      "emptyTitle": "No sources in this project yet",
+      "emptyDescription": "Upload the first study source for this project",
+      "deleteTitle": "Delete this source?"
+    },
+    "artifacts": {
+      "emptyTitle": "No results yet",
+      "emptyDescription": "Use one of the characters to create the first result in this project",
+      "types": {
+        "quiz": "Quiz",
+        "studyPlan": "Study plan",
+        "summary": "Summary",
+        "transcription": "Transcription",
+        "recommendation": "Recommendation"
+      }
+    }
+  },
   "aiJobs": {
+    "progressTitle": "AI request",
+    "progressDescription": "We follow each processing step for you",
+    "workingTitle": "برّاق is working on your request",
+    "workingDescription": "You can stay here; your result will appear automatically when it is ready.",
+    "resultTitle": "Request status",
+    "autoRefresh": "Status updates automatically; you do not need to reload this page.",
+    "refresh": "Refresh now",
+    "updatedAt": "Updated {time}",
     "status": {
       "created": "Getting started",
       "queued": "Queued",
@@ -206,12 +419,62 @@
       "completed": "Completed",
       "failed": "Failed",
       "canceled": "Canceled"
+    },
+    "stage": {
+      "queued": "Waiting to start…",
+      "preparing": "Preparing…",
+      "planning": "Organising the processing steps…",
+      "retrieving": "Reading your sources…",
+      "generating": "Generating…",
+      "validating": "Checking the result…",
+      "repairing": "Improving the result…",
+      "output_ready": "Your result is ready for review…",
+      "materializing": "Saving your result…",
+      "finalizing": "Saving…",
+      "completed": "Done",
+      "failed": "Could not complete",
+      "canceled": "Cancelled",
+      "fahes": {
+        "retrieving": "Reading the source and pulling out concepts…",
+        "generating": "Writing the questions…",
+        "validating": "Reviewing the quiz…"
+      },
+      "kholasa": {
+        "retrieving": "Reading the content…",
+        "generating": "Pulling out the key ideas…",
+        "validating": "Reviewing the summary…"
+      },
+      "sada": {
+        "retrieving": "Preparing the recording…",
+        "generating": "Transcribing the audio…",
+        "finalizing": "Creating a reusable text source…"
+      },
+      "khota": {
+        "retrieving": "Analysing your study context…",
+        "generating": "Building the plan…",
+        "validating": "Checking the schedule…"
+      },
+      "rasheed": {
+        "retrieving": "Loading your results…",
+        "generating": "Analysing strengths and weaknesses…",
+        "validating": "Reviewing the recommendations…"
+      }
+    },
+    "openResult": "Open the result",
+    "yourRequest": "Your request",
+    "feedback": {
+      "question": "Was this result useful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanks": "Thanks for your feedback.",
+      "error": "Couldn't send your feedback."
     }
   },
   "studyPlans": {
     "title": "Study Plans",
     "subtitle": "Organize your study time and track your tasks",
     "newPlan": "New plan",
+    "goToProject": "Go to a project to create a plan",
     "generateWithKhota": "Generate with Khota",
     "createTitle": "New study plan",
     "titleField": "Plan title",
@@ -246,7 +509,18 @@
       "title": "Week plan",
       "range": "{start} – {end}",
       "emptyDay": "No tasks"
-    }
+    },
+    "minutesShort": "{count} min",
+    "priority": {
+      "low": "Low priority",
+      "medium": "Medium priority",
+      "high": "High priority"
+    },
+    "planPeriod": "{start} → {end}",
+    "taskDate": "Task day",
+    "taskMinutes": "Length in minutes",
+    "taskMinutesInvalid": "Enter a whole number from 1 to {max}",
+    "taskPriority": "Priority"
   },
   "khota": {
     "hubSubtitle": "Your study-planning companion",
@@ -257,24 +531,60 @@
     "plansLink": "All plans",
     "activePlans": "Active plans",
     "noActivePlans": "No active plans yet",
-    "createFirstPlan": "Create your first plan with Khota"
+    "createFirstPlan": "Create your first plan with Khota",
+    "generate": "Create a study plan"
+  },
+  "fahes": {
+    "hubSubtitle": "Your character for quizzes & assessment",
+    "generate": "Generate a quiz",
+    "emptyTitle": "No quizzes in this project yet",
+    "emptyDescription": "Generate the first quiz from this project's sources"
+  },
+  "rasheed": {
+    "hubSubtitle": "Your character for performance analysis & recommendations",
+    "generate": "Generate a recommendation",
+    "emptyTitle": "No recommendations in this project yet",
+    "emptyDescription": "Generate the first recommendation from this project's sources"
+  },
+  "kholasa": {
+    "hubSubtitle": "Your character for smart summarization",
+    "generate": "Generate a summary",
+    "emptyTitle": "No summaries in this project yet",
+    "emptyDescription": "Generate the first summary from this project's sources"
+  },
+  "sada": {
+    "hubSubtitle": "Your character for voice-to-text",
+    "generate": "Transcribe audio",
+    "emptyTitle": "No transcriptions in this project yet",
+    "emptyDescription": "Pick one audio source from this project to transcribe"
   },
   "quizzes": {
     "title": "Quizzes",
     "subtitle": "Test your understanding and track progress",
     "newQuiz": "New quiz",
+    "goToProject": "Go to a project to create a quiz",
     "start": "Start quiz",
     "submit": "Submit answers",
     "timeLimit": "{minutes} minutes",
     "questionsCount": "{count} questions",
-    "status": { "draft": "Draft", "published": "Published", "archived": "Archived" },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
     "result": {
       "title": "Quiz result",
       "score": "Score",
       "correct": "Correct answers",
       "wrong": "Wrong answers",
       "unanswered": "Unanswered",
-      "recommendations": "Recommendations"
+      "recommendations": "Recommendations",
+      "review": "Answer review",
+      "yourAnswer": "Your answer",
+      "correctAnswer": "Correct answer",
+      "noAnswer": "Not answered",
+      "explanation": "Explanation",
+      "questionN": "Question {n}"
     }
   },
   "recommendations": {
@@ -285,14 +595,36 @@
     "strengths": "Strengths",
     "weaknesses": "Weaknesses",
     "recommendationsList": "Recommendations",
-    "nextAction": "Next best action"
+    "nextAction": "Next best action",
+    "priority": {
+      "now": "Now",
+      "this_week": "This week",
+      "later": "Later"
+    },
+    "step": "Step",
+    "why": "Why",
+    "successMeasure": "Success measure",
+    "relatedTopics": "Related to",
+    "noScore": "No quiz results yet — the analysis gets sharper after your first two quizzes.",
+    "confidence": "Confidence",
+    "scoreOutOf": "{score}%"
   },
   "summaries": {
     "title": "Summaries",
     "subtitle": "Kholasa's smart summaries of your sources",
     "keyPoints": "Key points",
     "importantTerms": "Important terms",
-    "reviewQuestions": "Review questions"
+    "reviewQuestions": "Review questions",
+    "flashcards": "Flashcards",
+    "flashcardHint": "Tap a card to reveal the answer",
+    "showAnswer": "Show answer",
+    "showQuestion": "Show question",
+    "coveredTopics": "Topics covered",
+    "detailed": "Detailed summary"
+  },
+  "relatedArtifacts": {
+    "openSource": "Open original source",
+    "openProject": "Project"
   },
   "transcriptions": {
     "title": "Transcriptions",
@@ -314,7 +646,30 @@
     "limits": "Limits",
     "upgrade": "Upgrade plan",
     "upgradeUnavailable": "Plan upgrades are coming soon",
-    "remaining": "{count} remaining"
+    "remaining": "{count} remaining",
+    "limitLabels": {
+      "max_sources": "Sources",
+      "max_storage_mb": "Storage (MB)",
+      "max_collections": "Collections",
+      "max_file_size_mb": "Max File Size (MB)",
+      "max_ai_requests_per_month": "AI Requests per Month",
+      "max_fahes_requests_per_month": "Fahes Requests per Month",
+      "max_kholasa_requests_per_month": "Kholasa Requests per Month",
+      "max_khota_requests_per_month": "Khota Requests per Month",
+      "max_rasheed_requests_per_month": "Rasheed Requests per Month",
+      "max_sada_requests_per_month": "Sada Requests per Month"
+    },
+    "status": {
+      "active": "Active",
+      "trialing": "Trial",
+      "expired": "Expired",
+      "canceled": "Canceled",
+      "past_due": "Past Due",
+      "paused": "Paused"
+    },
+    "free": "Free",
+    "perMonth": "/ month",
+    "ofLimit": "{used} of {limit}"
   },
   "support": {
     "title": "Support",
@@ -354,7 +709,8 @@
       "title": "Profile",
       "fullName": "Full name",
       "phoneNumber": "Phone number",
-      "email": "Email (not editable)"
+      "email": "Email (not editable)",
+      "studyTitle": "Study profile"
     },
     "subjects": {
       "title": "Subjects",
@@ -369,14 +725,22 @@
     },
     "theme": "Theme",
     "language": "Language",
-    "about": "About Baraq",
+    "about": "About برّاق",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
     "accountDeletion": {
       "title": "Delete account",
-      "unavailable": "Account deletion isn't available yet until the backend contract is complete"
+      "description": "Permanently delete and anonymize your account",
+      "confirmation": "This permanently disables your account, revokes active sessions, and anonymizes personal details. This action cannot be undone.",
+      "confirm": "Delete my account"
     },
-    "logout": "Log out"
+    "logout": "Log out",
+    "themeNames": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "fire": "Fire"
+    }
   },
   "onboarding": {
     "profileSetup": {
@@ -392,12 +756,226 @@
       "title": "Choose your subjects",
       "subtitle": "Pick at least one subject to continue",
       "submit": "Finish setup"
+    },
+    "welcome": {
+      "next": "Next",
+      "start": "Get started",
+      "skip": "Skip for now",
+      "stepOf": "Step {current} of {total}",
+      "slides": {
+        "plan": {
+          "badge": "Khota | Planning companion",
+          "title": "Organise your study",
+          "description": "Start with a clear task and a plan that fits your time and daily goals, with Khota."
+        },
+        "sources": {
+          "badge": "Kholasa | Summary companion",
+          "title": "Summarise and revise from your sources",
+          "description": "Upload your files and ask Kholasa for a summary that fits your time."
+        }
+      }
     }
   },
   "footer": {
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "about": "About Baraq",
+    "about": "About برّاق",
     "rights": "All rights reserved"
+  },
+  "join": {
+    "title": "Join a school",
+    "subtitle": "Enter the code your teacher gave you, or open the invitation link.",
+    "codeLabel": "Invitation code",
+    "codePlaceholder": "e.g. 7HKM2PDF",
+    "check": "Check code",
+    "checking": "Checking...",
+    "confirm": "Request to join",
+    "confirming": "Sending...",
+    "previewTitle": "You are about to join",
+    "school": "School",
+    "institute": "Institute",
+    "classLabel": "Class",
+    "pendingTitle": "Request sent",
+    "pendingBody": "Your teacher will review it. You will see it here once it is approved.",
+    "myMemberships": "My schools",
+    "noMemberships": "You have not joined a school yet.",
+    "joinedOn": "Joined",
+    "statusActive": "Active",
+    "statusPending": "Pending",
+    "again": "Use a different code"
+  },
+  "conversation": {
+    "tabHub": "Hub",
+    "tabChat": "Conversation",
+    "switchLabel": "View",
+    "threadLabel": "Your conversation with {name}",
+    "emptyTitle": "Start a conversation with {name}",
+    "emptyDescription": {
+      "khota": "Ask for a study plan from your sources and I will follow it with you.",
+      "fahes": "Ask for a quiz from your sources and I will prepare it.",
+      "kholasa": "Ask for a summary of your sources; it shows up here the moment it is ready.",
+      "rasheed": "Recommendations tailored to your progress appear here.",
+      "sada": "Turn your recordings into text that appears here."
+    },
+    "waiting": "{name} is working on your request…",
+    "openHub": "Open the hub to start a new request",
+    "request": {
+      "fahes_generate_quiz": "Create a quiz for me",
+      "khota_generate_plan": "Create a study plan for me",
+      "rasheed_recommendations": "Give me recommendations",
+      "kholasa_generate_summary": "Summarise my sources",
+      "sada_transcribe_audio": "Transcribe the recording"
+    },
+    "done": {
+      "fahes_generate_quiz": "Your quiz is ready.",
+      "khota_generate_plan": "Your study plan is ready.",
+      "rasheed_recommendations": "Your recommendations are ready.",
+      "kholasa_generate_summary": "Your summary is ready.",
+      "sada_transcribe_audio": "The transcript is ready."
+    },
+    "compose": {
+      "fahes": "Request a new quiz",
+      "khota": "Request a study plan",
+      "kholasa": "Request a new summary",
+      "rasheed": "Request recommendations",
+      "sada": "Request a transcript"
+    }
+  },
+  "wallet": {
+    "title": "Token wallet",
+    "subtitle": "Your balance and Sham Cash top-ups",
+    "balanceLabel": "Wallet balance",
+    "availableTokens": "Available tokens",
+    "token": "tokens",
+    "balance": "Balance",
+    "reserved": "Reserved",
+    "claimWelcome": "Claim welcome credit · {count}",
+    "topUpTitle": "Top up with Sham Cash",
+    "topUpUnavailable": "Top-up is not available right now.",
+    "step1": "Choose a package",
+    "step2": "Transfer the amount, then enter the reference",
+    "step3": "Attach the receipt image",
+    "reference": "Transfer reference",
+    "referenceInvalid": "Enter 4 to 64 letters or digits.",
+    "receipt": {
+      "hint": "Attach the receipt image only, with no passwords or verification codes. Credit is added after review.",
+      "choose": "Choose receipt image",
+      "change": "Change image",
+      "type": "Choose a JPEG or PNG image.",
+      "size": "The image must be 3 MB or smaller.",
+      "previewAlt": "Receipt preview"
+    },
+    "send": "Send for review",
+    "sent": "We received your request and it is under review. Credit is added once approved.",
+    "checkHistory": "Check the history before resending with the same reference.",
+    "payments": "Top-up requests",
+    "noPayments": "No top-up requests yet.",
+    "ledger": "Balance activity",
+    "noEntries": "No activity yet.",
+    "status": {
+      "pending": "Under review",
+      "credited": "Approved",
+      "rejected": "Rejected"
+    },
+    "kind": {
+      "welcome": "Welcome credit",
+      "cash": "Sham Cash top-up",
+      "usage": "Usage"
+    },
+    "unavailable": "The wallet is not available right now.",
+    "older": "Older activity",
+    "newest": "Newest"
+  },
+  "study": {
+    "deck": {
+      "title": "Review before you flip",
+      "rescue": "Exam rescue · difficult only",
+      "allCards": "All cards",
+      "knownOf": "{known} of {total} known",
+      "difficultCount": "{count, plural, =0 {No difficult cards} one {1 difficult card} other {# difficult cards}}",
+      "noDifficult": "No difficult cards yet. Mark cards as difficult and they appear here.",
+      "noCards": "This summary has no cards.",
+      "showAnswer": "Tap to show the answer",
+      "known": "I know it",
+      "difficult": "Difficult",
+      "previous": "Previous",
+      "next": "Next",
+      "savedOnDevice": "Marks are kept on this device only.",
+      "reset": "Clear marks"
+    },
+    "quick": {
+      "label": "Only 15 minutes",
+      "count": "{count, plural, one {1 short task} other {# short tasks}}",
+      "empty": "No short tasks today."
+    },
+    "focus": {
+      "title": "Focus session",
+      "length": "Session length",
+      "minutes": "{count} min",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset",
+      "done": "Session finished. Take a short break."
+    },
+    "pressure": {
+      "title": "Time machine · exam pressure",
+      "intro": "Try a schedule from {from} to {to}. It is calculated in your browser, and nothing changes until you save it.",
+      "exam": "Exam date (optional)",
+      "rest": "Rest days (optional)",
+      "daily": "Minutes per day",
+      "dailyInvalid": "Enter 15 to 720 minutes.",
+      "recheck": "Check the task durations and dates before calculating pressure.",
+      "nothingPending": "No pending tasks.",
+      "demandCapacity": "Needed {demand} min · available {capacity} min",
+      "pressure": "Study pressure {percent}%",
+      "noTime": "No time available",
+      "deficit": "You are short by {minutes} minutes.",
+      "fits": "The plan fits your time.",
+      "doesNotFit": "Does not fit",
+      "currentDate": "{title} · currently on {date}",
+      "newDate": "New date",
+      "postpone": "Postpone to next free day",
+      "save": "Save date",
+      "pickValid": "Pick a day inside the plan, not excluded, with room for the task.",
+      "saved": "New date saved: {date}"
+    }
+  },
+  "lists": {
+    "filterLabel": "Filter by status",
+    "all": "All",
+    "updated": "Updated {when}",
+    "projects": {
+      "summary": "You have {total, plural, one {# project} other {# projects}}, {active} of them active.",
+      "sources": "{count, plural, one {# source} other {# sources}}",
+      "tasks": "{count, plural, one {# AI task} other {# AI tasks}}",
+      "noMatch": "No projects have this status."
+    },
+    "quizzes": {
+      "summary": "{total, plural, one {# quiz} other {# quizzes}} across your projects, {published} ready to take.",
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "noMatch": "No quizzes have this status."
+    },
+    "plans": {
+      "summary": "You have {total, plural, one {# plan} other {# plans}}, {active} in progress.",
+      "tasksDone": "{completed} of {total, plural, one {# task} other {# tasks}} done",
+      "range": "{start} to {end}",
+      "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+      "endsToday": "Ends today",
+      "ended": "Ended",
+      "noMatch": "No plans have this status."
+    },
+    "library": {
+      "summary": "You have {sources, plural, one {# source} other {# sources}} and {folders, plural, one {# folder} other {# folders}}, {ready} ready to use.",
+      "noMatch": "No sources have this status.",
+      "type": {
+        "pdf": "PDF",
+        "text": "Text",
+        "image": "Image",
+        "document": "Document",
+        "presentation": "Presentation",
+        "audio": "Audio"
+      }
+    }
   }
 }

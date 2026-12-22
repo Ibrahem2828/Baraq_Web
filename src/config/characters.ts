@@ -65,10 +65,9 @@ export const CHARACTERS: Record<CharacterKey, CharacterDefinition> = {
     role: "التلخيص الذكي",
     roleEn: "Smart summarization",
     colorToken: "--color-character-kholasa",
-    // Live on backend, but the mobile app still ships this as a "coming soon"
-    // experience (RELEASE_CHECKLIST.md). Mirror that rollout state here until
-    // product confirms the web app should launch ahead of mobile.
-    isLive: false,
+    // The backend's capability and subscription checks are authoritative.
+    // A browser-only rollout flag hid an otherwise working, authorized flow.
+    isLive: true,
     taskType: "kholasa_generate_summary",
   },
   rasheed: {
@@ -88,8 +87,9 @@ export const CHARACTERS: Record<CharacterKey, CharacterDefinition> = {
     role: "تحويل الصوت إلى نص",
     roleEn: "Voice-to-text",
     colorToken: "--color-character-sada",
-    // Same "coming soon" rollout state as Kholasa on mobile.
-    isLive: false,
+    // Sada retains its backend-only audio/source constraints; this only
+    // removes the obsolete UI "coming soon" gate.
+    isLive: true,
     taskType: "sada_transcribe_audio",
   },
 };

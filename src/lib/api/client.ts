@@ -17,7 +17,7 @@ import { ApiError, fromErrorEnvelope, fromNetworkError } from "./errors";
 
 let csrfTokenPromise: Promise<string> | null = null;
 
-async function ensureCsrfToken(): Promise<string> {
+export async function ensureCsrfToken(): Promise<string> {
   const existing = readClientCookie(CSRF_COOKIE);
   if (existing) return existing;
 
@@ -58,14 +58,43 @@ function buildQuery(params?: RequestOptions["params"]): string {
   return query ? `?${query}` : "";
 }
 
+/**
+ * One HTTP exchange with the API: `/api/bff/<path>` on this origin. The BFF
+ * adds the Bearer token from its HttpOnly cookie, so the browser only proves
+ * the request is its own (double-submit CSRF token on mutations).
+ */
+async function send(
+  method: string,
+  normalizedPath: string,
+  query: string,
+  init: { headers: Headers; body?: BodyInit; signal?: AbortSignal },
+): Promise<Response> {
+  if (MUTATING_METHODS.has(method)) {
+    init.headers.set("X-CSRF-Token", await ensureCsrfToken());
+  }
+  return fetch(`/api/bff/${normalizedPath}${query}`, {
+    method,
+    headers: init.headers,
+    body: init.body,
+    credentials: "same-origin",
+    signal: init.signal,
+  });
+}
+
 async function request<T>(
   method: string,
   path: string,
   body: unknown,
   options: RequestOptions = {},
 ): Promise<T> {
-  const normalizedPath = path.startsWith("/") ? path.slice(1) : path;
-  const url = `/api/bff/${normalizedPath}${buildQuery(options.params)}`;
+  // Strip both leading and trailing slashes: `endpoints.ts` paths are
+  // written with a trailing slash for Django's benefit (APPEND_SLASH), but
+  // a `/api/bff/...` URL that itself ends in `/` doesn't match this route's
+  // canonical (non-trailing-slash) form, so Next.js's own redirect handling
+  // 308s it before the route handler runs. The trailing slash Django wants
+  // is re-added downstream by `buildTargetPath` in the BFF route handler.
+  const normalizedPath = path.replace(/^\/+/, "").replace(/\/+$/, "");
+  const query = buildQuery(options.params);
 
   const headers = new Headers();
   headers.set("X-Request-ID", createRequestId());
@@ -81,23 +110,12 @@ async function request<T>(
     }
   }
 
-  if (MUTATING_METHODS.has(method)) {
-    const csrfToken = await ensureCsrfToken();
-    headers.set("X-CSRF-Token", csrfToken);
-  }
-
   const timeoutSignal = AbortSignal.timeout(options.timeoutMs ?? APP_DEFAULTS.requestTimeoutMs);
   const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal;
 
   let response: Response;
   try {
-    response = await fetch(url, {
-      method,
-      headers,
-      body: requestBody,
-      credentials: "same-origin",
-      signal,
-    });
+    response = await send(method, normalizedPath, query, { headers, body: requestBody, signal });
   } catch (error) {
     if (method === "GET" && !options._isRetry && isTransientTransportError(error, undefined)) {
       await new Promise((resolve) => setTimeout(resolve, 350));
@@ -148,11 +166,15 @@ export async function requestPaginated<T>(
   path: string,
   options?: RequestOptions,
 ): Promise<{ items: T[]; count: number; next: string | null; previous: string | null }> {
-  const normalizedPath = path.startsWith("/") ? path.slice(1) : path;
-  const url = `/api/bff/${normalizedPath}${buildQuery(options?.params)}`;
+  const normalizedPath = path.replace(/^\/+/, "").replace(/\/+$/, "");
   const headers = new Headers({ "X-Request-ID": createRequestId() });
 
-  const response = await fetch(url, { method: "GET", headers, credentials: "same-origin" });
+  let response: Response;
+  try {
+    response = await send("GET", normalizedPath, buildQuery(options?.params), { headers });
+  } catch (error) {
+    throw fromNetworkError(error);
+  }
   if (!response.ok) {
     const envelope = (await response.json().catch(() => null)) as ErrorEnvelope | null;
     throw fromErrorEnvelope(envelope, response.status, response.headers);

@@ -2,10 +2,12 @@
 
 import { forwardRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Input, type InputProps } from "./Input";
 
 export const PasswordInput = forwardRef<HTMLInputElement, Omit<InputProps, "type" | "endSlot">>(
   (props, ref) => {
+    const t = useTranslations("common.a11y");
     const [visible, setVisible] = useState(false);
 
     return (
@@ -17,8 +19,9 @@ export const PasswordInput = forwardRef<HTMLInputElement, Omit<InputProps, "type
           <button
             type="button"
             onClick={() => setVisible((value) => !value)}
-            className="pointer-events-auto text-[color:var(--color-ink-faint)] hover:text-[color:var(--color-ink)]"
-            aria-label={visible ? "Hide password" : "Show password"}
+            // The whole 44px field height is the target, not just the 16px icon.
+            className="pointer-events-auto -me-3 flex size-11 items-center justify-center text-[color:var(--color-ink-faint)] hover:text-[color:var(--color-ink)]"
+            aria-label={visible ? t("hidePassword") : t("showPassword")}
             tabIndex={-1}
           >
             {visible ? (

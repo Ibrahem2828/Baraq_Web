@@ -5,21 +5,25 @@ import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { FolderPlus, Upload } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import {
+  FileText,
+  FolderOpen,
+  FolderPlus,
+  Headphones,
+  Image as ImageIcon,
+  Presentation,
+  Upload,
+  type LucideIcon,
+} from "lucide-react";
 import {
   useSources,
   useCollections,
-  useUploadSource,
   useCreateCollection,
 } from "@/features/sources/hooks/useSources";
-import { validateSourceFile } from "@/features/sources/validation";
-import { SOURCE_UPLOAD } from "@/config/constants";
-import type { SourceStatus } from "@/types/domain";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { UploadSourceDialog } from "@/features/sources/components/UploadSourceDialog";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
+import type { SourceStatus, SourceType } from "@/types/domain";
 import { Tabs } from "@/components/ui/Tabs";
-import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -28,19 +32,33 @@ import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
+import { ListHero } from "@/components/lists/ListHero";
+import { FilterChips, type FilterOption } from "@/components/lists/FilterChips";
+import { SpineCard } from "@/components/lists/SpineCard";
+import { StatusDot } from "@/components/lists/MetaStat";
+import { detailHref } from "@/lib/routing/detail-href";
 
-const STATUS_VARIANT: Record<SourceStatus, "neutral" | "info" | "success" | "destructive"> = {
-  uploaded: "neutral",
-  processing: "info",
-  ready: "success",
-  failed: "destructive",
+type SourceFilter = "all" | SourceStatus;
+
+const SOURCE_STATUSES: SourceStatus[] = ["ready", "processing", "uploaded", "failed"];
+
+// The spine says where a source is in its life: ready to use, being read,
+// waiting, or needing attention.
+const STATUS_SPINE: Record<SourceStatus, string> = {
+  uploaded: "var(--color-ink-faint)",
+  processing: "var(--color-info)",
+  ready: "var(--color-success)",
+  failed: "var(--color-destructive)",
 };
 
-const uploadSchema = z.object({
-  title: z.string().min(1),
-  description: z.string().optional(),
-});
-type UploadFormValues = z.infer<typeof uploadSchema>;
+const TYPE_ICON: Record<SourceType, LucideIcon> = {
+  pdf: FileText,
+  text: FileText,
+  document: FileText,
+  image: ImageIcon,
+  presentation: Presentation,
+  audio: Headphones,
+};
 
 const collectionSchema = z.object({
   name: z.string().min(1),
@@ -52,42 +70,13 @@ export default function LibraryPage() {
   const t = useTranslations();
   const sources = useSources();
   const collections = useCollections();
-  const uploadSource = useUploadSource();
   const createCollection = useCreateCollection();
+  const errorMessage = useApiErrorMessage();
 
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [collectionOpen, setCollectionOpen] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
-
-  const uploadForm = useForm<UploadFormValues>({ resolver: zodResolver(uploadSchema) });
   const collectionForm = useForm<CollectionFormValues>({ resolver: zodResolver(collectionSchema) });
-
-  const onUpload = uploadForm.handleSubmit((values) => {
-    if (!file) {
-      setFileError(t("common.requiredField"));
-      return;
-    }
-    const errorKey = validateSourceFile(file);
-    if (errorKey) {
-      setFileError(t(errorKey));
-      return;
-    }
-    setFileError(null);
-
-    const formData = new FormData();
-    formData.set("title", values.title);
-    if (values.description) formData.set("description", values.description);
-    formData.set("file", file);
-
-    uploadSource.mutate(formData, {
-      onSuccess: () => {
-        setUploadOpen(false);
-        uploadForm.reset();
-        setFile(null);
-      },
-    });
-  });
 
   const onCreateCollection = collectionForm.handleSubmit((values) => {
     createCollection.mutate(
@@ -101,6 +90,22 @@ export default function LibraryPage() {
     );
   });
 
+  const sourceItems = sources.data?.items ?? [];
+  const sourceCount = (status: SourceStatus) =>
+    sourceItems.filter((source) => source.status === status).length;
+  const sourceOptions: FilterOption<SourceFilter>[] = [
+    { value: "all", label: t("lists.all"), count: sourceItems.length },
+    ...SOURCE_STATUSES.filter((status) => sourceCount(status) > 0).map((status) => ({
+      value: status,
+      label: t(`library.status.${status}`),
+      count: sourceCount(status),
+    })),
+  ];
+  const visibleSources =
+    sourceFilter === "all"
+      ? sourceItems
+      : sourceItems.filter((source) => source.status === sourceFilter);
+
   const sourcesContent = sources.isPending ? (
     <LoadingState label={t("common.loading")} />
   ) : sources.isError ? (
@@ -109,38 +114,73 @@ export default function LibraryPage() {
       retryLabel={t("common.retry")}
       onRetry={() => sources.refetch()}
     />
-  ) : sources.data.items.length === 0 ? (
+  ) : sourceItems.length === 0 ? (
     <EmptyState
       title={t("emptyStates.generic.title")}
       description={t("emptyStates.generic.description")}
     />
   ) : (
-    <StaggerIn className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {sources.data.items.map((source) => (
-        <StaggerItem key={source.id}>
-          <Link href={`/library/${source.id}`}>
-            <Card className="flex h-full flex-col gap-2 transition-shadow duration-[var(--duration-normal)] hover:shadow-[var(--shadow-md)]">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="line-clamp-1 text-base font-bold text-[color:var(--color-ink)]">
-                  {source.title}
-                </h3>
-                <Badge variant={STATUS_VARIANT[source.status]}>
-                  {t(`library.status.${source.status}`)}
-                </Badge>
-              </div>
-              <p className="text-xs font-medium tracking-wide text-[color:var(--color-ink-faint)] uppercase">
-                {source.source_type}
-              </p>
-              {source.description ? (
-                <p className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]">
-                  {source.description}
-                </p>
-              ) : null}
-            </Card>
-          </Link>
-        </StaggerItem>
-      ))}
-    </StaggerIn>
+    <>
+      <FilterChips
+        label={t("lists.filterLabel")}
+        value={sourceFilter}
+        onChange={setSourceFilter}
+        options={sourceOptions}
+      />
+      {visibleSources.length === 0 ? (
+        <p className="py-10 text-center text-sm text-[color:var(--color-ink-soft)]">
+          {t("lists.library.noMatch")}
+        </p>
+      ) : (
+        <StaggerIn
+          key={sourceFilter}
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {visibleSources.map((source, index) => {
+            const TypeIcon = TYPE_ICON[source.source_type] ?? FileText;
+            return (
+              <StaggerItem key={source.id} className="h-full">
+                <SpineCard
+                  href={detailHref("library", source.id)}
+                  accent={STATUS_SPINE[source.status]}
+                  index={index}
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[color:var(--color-bg-soft)] text-[color:var(--color-ink-soft)]">
+                      <TypeIcon className="size-5" aria-hidden="true" />
+                    </span>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <h3
+                        dir="auto"
+                        className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
+                      >
+                        {source.title}
+                      </h3>
+                      <p className="text-sm text-[color:var(--color-ink-soft)]">
+                        {t(`lists.library.type.${source.source_type}`)}
+                      </p>
+                    </div>
+                  </div>
+                  {source.description ? (
+                    <p
+                      dir="auto"
+                      className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]"
+                    >
+                      {source.description}
+                    </p>
+                  ) : null}
+                  <div className="mt-auto pt-2">
+                    <StatusDot color={STATUS_SPINE[source.status]}>
+                      {t(`library.status.${source.status}`)}
+                    </StatusDot>
+                  </div>
+                </SpineCard>
+              </StaggerItem>
+            );
+          })}
+        </StaggerIn>
+      )}
+    </>
   );
 
   const collectionsContent = collections.isPending ? (
@@ -158,37 +198,59 @@ export default function LibraryPage() {
     />
   ) : (
     <StaggerIn className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {collections.data.items.map((collection) => (
-        <StaggerItem key={collection.id}>
-          <Link href={`/library/collections/${collection.id}`}>
-            <Card className="flex h-full flex-col gap-2 transition-shadow duration-[var(--duration-normal)] hover:shadow-[var(--shadow-md)]">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="line-clamp-1 text-base font-bold text-[color:var(--color-ink)]">
+      {collections.data.items.map((collection, index) => {
+        const active = collection.status === "active";
+        return (
+          <StaggerItem key={collection.id} className="h-full">
+            <SpineCard
+              href={detailHref("library/collections", collection.id)}
+              accent={active ? "var(--color-ink)" : "var(--color-ink-faint)"}
+              index={index}
+            >
+              <div className="flex items-start gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[color:var(--color-bg-soft)] text-[color:var(--color-ink-soft)]">
+                  <FolderOpen className="size-5" aria-hidden="true" />
+                </span>
+                <h3
+                  dir="auto"
+                  className="line-clamp-2 min-w-0 flex-1 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
+                >
                   {collection.name}
                 </h3>
-                <Badge variant={collection.status === "active" ? "success" : "neutral"}>
-                  {collection.status === "active"
-                    ? t("projects.status.active")
-                    : t("projects.status.archived")}
-                </Badge>
               </div>
               {collection.description ? (
-                <p className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]">
+                <p dir="auto" className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]">
                   {collection.description}
                 </p>
               ) : null}
-            </Card>
-          </Link>
-        </StaggerItem>
-      ))}
+              <div className="mt-auto pt-2">
+                <StatusDot color={active ? "var(--color-success)" : "var(--color-ink-faint)"}>
+                  {active ? t("projects.status.active") : t("projects.status.archived")}
+                </StatusDot>
+              </div>
+            </SpineCard>
+          </StaggerItem>
+        );
+      })}
     </StaggerIn>
   );
 
   return (
     <div>
-      <PageHeader
+      <ListHero
         title={t("library.title")}
-        description={t("library.subtitle")}
+        summary={
+          sources.data &&
+          collections.data &&
+          sources.data.items.length + collections.data.items.length > 0
+            ? t("lists.library.summary", {
+                sources: sources.data.items.length,
+                folders: collections.data.items.length,
+                ready: sources.data.items.filter((source) => source.status === "ready").length,
+              })
+            : t("library.subtitle")
+        }
+        accent="var(--color-ink)"
         actions={
           <>
             <Button variant="outline" onClick={() => setCollectionOpen(true)}>
@@ -214,62 +276,7 @@ export default function LibraryPage() {
         ]}
       />
 
-      <Modal
-        open={uploadOpen}
-        onOpenChange={(open) => {
-          setUploadOpen(open);
-          if (!open) {
-            uploadForm.reset();
-            setFile(null);
-            setFileError(null);
-          }
-        }}
-        title={t("library.upload.title")}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setUploadOpen(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button onClick={onUpload} loading={uploadSource.isPending}>
-              {t("library.upload.submit")}
-            </Button>
-          </>
-        }
-      >
-        <form onSubmit={onUpload} noValidate className="flex flex-col gap-4">
-          <Input
-            label={t("library.upload.titleField")}
-            error={uploadForm.formState.errors.title ? t("common.requiredField") : undefined}
-            {...uploadForm.register("title")}
-          />
-          <Textarea
-            label={t("library.upload.description")}
-            {...uploadForm.register("description")}
-          />
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-[color:var(--color-ink)]">
-              {t("library.upload.file")}
-            </label>
-            <input
-              type="file"
-              accept={SOURCE_UPLOAD.acceptedExtensions.map((ext) => `.${ext}`).join(",")}
-              onChange={(event) => {
-                setFile(event.target.files?.[0] ?? null);
-                setFileError(null);
-              }}
-              className="text-sm text-[color:var(--color-ink)] file:me-3 file:rounded-[var(--radius-full)] file:border-0 file:bg-[color:var(--color-bg-soft)] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[color:var(--color-ink)]"
-            />
-            <p className="text-xs text-[color:var(--color-ink-faint)]">
-              {t("library.upload.maxSize")}
-            </p>
-            {fileError ? (
-              <p role="alert" className="text-xs text-[color:var(--color-destructive)]">
-                {fileError}
-              </p>
-            ) : null}
-          </div>
-        </form>
-      </Modal>
+      <UploadSourceDialog open={uploadOpen} onOpenChange={setUploadOpen} />
 
       <Modal
         open={collectionOpen}
@@ -299,6 +306,11 @@ export default function LibraryPage() {
             label={t("library.upload.description")}
             {...collectionForm.register("description")}
           />
+          {createCollection.isError ? (
+            <p role="alert" className="text-xs text-[color:var(--color-destructive)]">
+              {errorMessage(createCollection.error)}
+            </p>
+          ) : null}
         </form>
       </Modal>
     </div>

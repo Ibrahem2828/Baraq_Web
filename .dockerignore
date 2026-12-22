@@ -1,0 +1,17 @@
+.git
+.github
+.next
+node_modules
+coverage
+test-results
+playwright-report
+blob-report
+*.log
+*.pem
+*.key
+.env*
+!.env.production
+# The mobile app's native project and static bundle: not part of the web image.
+android
+ios
+out

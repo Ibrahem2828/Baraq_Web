@@ -6,31 +6,33 @@ export const APP_DEFAULTS = {
   maxPageSize: 100,
 } as const;
 
-/** Upload constraints mirrored from the backend (`apps/sources/validators.py`). */
+/**
+ * Upload constraints mirrored from the backend (`apps/sources/validators.py`
+ * `ALLOWED_EXTENSIONS`). This list must not be wider than the backend's:
+ * accepting a file the AI service cannot read means the upload succeeds and
+ * the first character job fails minutes later.
+ *
+ * Images (jpg/jpeg/png/webp) and legacy Office (doc/ppt) were listed here
+ * until the backend stopped accepting them -- the AI's `DocumentExtractor`
+ * has no OCR path and no OLE reader. Re-add them here only when both sides
+ * genuinely support them.
+ */
 export const SOURCE_UPLOAD = {
-  maxSizeBytes: 25 * 1024 * 1024,
-  acceptedExtensions: [
-    "pdf",
-    "txt",
-    "jpg",
-    "jpeg",
-    "png",
-    "webp",
-    "doc",
-    "docx",
-    "ppt",
-    "pptx",
-    "mp3",
-    "m4a",
-    "wav",
-  ],
+  /**
+   * Platform ceiling only — NOT what to show the user.
+   *
+   * The limit a given user actually gets is `min(plan, platform)`, which the
+   * backend computes and returns as `effective_limits.max_file_size_mb` on
+   * `/subscriptions/me/`. Showing this constant told a Free user (10MB) that
+   * 25MB was allowed. Use it solely as the fallback while that request is in
+   * flight, and keep it in step with STUDENT_SOURCE_MAX_UPLOAD_MB.
+   */
+  platformMaxSizeBytes: 50 * 1024 * 1024,
+  acceptedExtensions: ["pdf", "txt", "docx", "pptx", "mp3", "m4a", "wav"],
   acceptedMimeTypes: [
     "application/pdf",
     "text/plain",
-    "image/*",
-    "application/msword",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "application/vnd.ms-powerpoint",
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "audio/*",
   ],
@@ -51,4 +53,14 @@ export function getAIJobPollingDelay(createdAt: Date): number {
   const ageMs = Date.now() - createdAt.getTime();
   const tier = AI_JOB_POLLING.scheduleMs.find((entry) => ageMs < entry.maxAgeMs);
   return tier?.delayMs ?? AI_JOB_POLLING.fallbackDelayMs;
+}
+
+export function getAIJobPollingInterval(job: {
+  status: string;
+  created_at: string;
+} | undefined): number | false {
+  if (!job || job.status === "completed" || job.status === "failed" || job.status === "canceled") {
+    return false;
+  }
+  return getAIJobPollingDelay(new Date(job.created_at));
 }

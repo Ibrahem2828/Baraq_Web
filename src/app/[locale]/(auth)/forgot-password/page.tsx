@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { validationMessage } from "@/lib/validation/field-error";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { forgotPasswordSchema, type ForgotPasswordInput } from "@/lib/validation/auth";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { CheckCircle2 } from "lucide-react";
+import { syncNativeTextValues } from "@/lib/forms/sync-native-values";
 
 export default function ForgotPasswordPage() {
   const t = useTranslations();
@@ -20,12 +22,18 @@ export default function ForgotPasswordPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<ForgotPasswordInput>({ resolver: zodResolver(forgotPasswordSchema) });
 
-  const onSubmit = handleSubmit((data) => {
+  const submitValidated = handleSubmit((data) => {
     requestReset.mutate(data, { onSuccess: () => setSubmitted(true) });
   });
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    syncNativeTextValues(event.currentTarget, ["email"], setValue);
+    return submitValidated(event);
+  }
 
   return (
     <FadeIn preset="slide-up" className="surface-card p-8">
@@ -49,7 +57,7 @@ export default function ForgotPasswordPage() {
             label={t("auth.forgotPassword.email")}
             type="email"
             autoComplete="email"
-            error={errors.email ? t("common.requiredField") : undefined}
+            error={validationMessage(errors.email, t)}
             {...register("email")}
           />
           <Button type="submit" size="lg" loading={requestReset.isPending} className="mt-2">

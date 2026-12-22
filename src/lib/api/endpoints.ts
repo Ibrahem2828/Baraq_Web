@@ -5,7 +5,9 @@
  * `lib/api/backend.ts`); the BFF proxy at `app/api/bff/[...path]/route.ts`
  * forwards whatever suffix is requested.
  *
- * Verified against `Baraaq_back/backend` (Django) — see docs/WEB_API_CONTRACT_MAP.md.
+ * Verified against the generated Django contracts in
+ * `Baraaq_back/backend/contracts`; contract generation and validation run in
+ * the backend release gate.
  */
 
 function withId(base: string, id: string | number): string {
@@ -26,6 +28,10 @@ export const endpoints = {
     login: "/auth/login/",
     refresh: "/auth/refresh/",
     verify: "/auth/verify/",
+    // Distinct from `verify` above (SimpleJWT's unrelated token-verify
+    // endpoint) -- this is the registration email-OTP check.
+    verifyEmail: "/auth/verify-email/",
+    resendOtp: "/auth/resend-otp/",
     logout: "/auth/logout/",
     changePassword: "/auth/change-password/",
     passwordReset: "/auth/password-reset/",
@@ -117,12 +123,23 @@ export const endpoints = {
     plans: "/subscriptions/plans/",
     plan: (id: string | number) => withId("/subscriptions/plans/", id),
   },
+  wallet: {
+    root: "/subscriptions/wallet/",
+    receipts: "/subscriptions/wallet/receipts/",
+  },
   notifications: {
     list: "/notifications/",
     detail: (id: string | number) => withId("/notifications/", id),
     unreadCount: "/notifications/unread-count/",
     markRead: (id: string | number) => `/notifications/${id}/mark-read/`,
     markAllRead: "/notifications/mark-all-read/",
+  },
+  organizations: {
+    // The learner-facing half of the organization surface. Everything else
+    // under /admin/organizations/ is staff-only and never reached from here.
+    joinPreview: "/join/preview/",
+    joinConfirm: "/join/confirm/",
+    myMemberships: "/my/memberships/",
   },
   support: {
     tickets: "/support/tickets/",

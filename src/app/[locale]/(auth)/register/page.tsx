@@ -1,5 +1,6 @@
 "use client";
 
+import type { FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -12,36 +13,54 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/feedback/Toast";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { ApiError } from "@/lib/api/errors";
-import { fieldErrorMessage } from "@/lib/validation/field-error";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
+import { validationMessage } from "@/lib/validation/field-error";
+import { syncNativeTextValues } from "@/lib/forms/sync-native-values";
 
 export default function RegisterPage() {
   const t = useTranslations();
   const router = useRouter();
   const registerMutation = useRegister();
   const { toast } = useToast();
+  const resolveApiError = useApiErrorMessage();
 
   const {
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors },
   } = useForm<RegisterInput>({ resolver: zodResolver(registerSchema) });
 
-  const onSubmit = handleSubmit((data) => {
+  const submitValidated = handleSubmit((data) => {
     registerMutation.mutate(data, {
-      onSuccess: () => {
-        toast({ title: t("auth.register.title"), variant: "success" });
-        router.replace("/login");
+      onSuccess: (pending) => {
+        toast({ title: t("auth.register.otpSent"), variant: "success" });
+        router.replace(
+          `/verify-email?email=${encodeURIComponent(pending.email)}&expires_in=${pending.expires_in}&resend_after=${pending.resend_after_seconds}`,
+        );
       },
       onError: (error) => {
-        if (error instanceof ApiError && error.fieldErrors?.email) {
+        if (error instanceof ApiError && error.backendCode === "email_already_registered") {
           setError("email", { message: t("auth.register.emailTaken") });
           return;
         }
-        toast({ title: t("errors.UNKNOWN"), variant: "error" });
+        toast({
+          title: resolveApiError(error),
+          variant: "error",
+        });
       },
     });
   });
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    syncNativeTextValues(
+      event.currentTarget,
+      ["full_name", "email", "phone_number", "password", "password_confirm"],
+      setValue,
+    );
+    return submitValidated(event);
+  }
 
   return (
     <FadeIn preset="slide-up" className="surface-card p-8">
@@ -56,32 +75,33 @@ export default function RegisterPage() {
         <Input
           label={t("auth.register.fullName")}
           autoComplete="name"
-          error={errors.full_name ? t("common.requiredField") : undefined}
+          error={validationMessage(errors.full_name, t)}
           {...register("full_name")}
         />
         <Input
           label={t("auth.register.email")}
           type="email"
           autoComplete="email"
-          error={fieldErrorMessage(errors.email, () => t("common.requiredField"))}
+          error={validationMessage(errors.email, t)}
           {...register("email")}
         />
         <Input
           label={t("auth.register.phoneNumber")}
           type="tel"
           autoComplete="tel"
+          error={validationMessage(errors.phone_number, t)}
           {...register("phone_number")}
         />
         <PasswordInput
           label={t("auth.register.password")}
           autoComplete="new-password"
-          error={errors.password ? t("auth.passwordTooShort") : undefined}
+          error={validationMessage(errors.password, t, "auth.passwordTooShort")}
           {...register("password")}
         />
         <PasswordInput
           label={t("auth.register.passwordConfirm")}
           autoComplete="new-password"
-          error={errors.password_confirm ? t("auth.passwordMismatch") : undefined}
+          error={validationMessage(errors.password_confirm, t, "auth.passwordMismatch")}
           {...register("password_confirm")}
         />
         <Button type="submit" size="lg" loading={registerMutation.isPending} className="mt-2">
@@ -91,7 +111,10 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-[color:var(--color-ink-soft)]">
         {t("auth.register.haveAccount")}{" "}
-        <Link href="/login" className="font-semibold text-[color:var(--color-accent)]">
+        <Link
+          href="/login"
+          className="inline-flex min-h-11 items-center px-1 font-semibold text-[color:var(--color-accent)]"
+        >
           {t("auth.register.login")}
         </Link>
       </p>

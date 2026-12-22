@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -24,6 +24,20 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: { icon: "/favicon.ico" },
   };
 }
+
+// `viewportFit: "cover"` lets the page draw under a phone's notch and home
+// indicator (iOS Safari, and a native WebView shell); the shell pads itself
+// with `env(safe-area-inset-*)` so nothing interactive sits there. Pinch
+// zoom stays enabled.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f3fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0e1a" },
+  ],
+};
 
 export default async function LocaleLayout({
   children,

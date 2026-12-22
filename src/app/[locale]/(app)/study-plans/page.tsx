@@ -1,93 +1,100 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Sparkles, Plus } from "lucide-react";
-import { z } from "zod";
-import { Link, useRouter } from "@/i18n/navigation";
-import { useStudyPlans, useCreateStudyPlan } from "@/features/study-plans/hooks/useStudyPlans";
-import { useCreateAIJob } from "@/features/ai-jobs/hooks/useAIJob";
-import { createStudyPlanSchema, type CreateStudyPlanInput } from "@/lib/validation/study-plans";
-import type { StudyPlanStatus } from "@/types/domain";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
+import { useFormatter, useTranslations } from "next-intl";
+import { CalendarDays, FolderKanban } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { CHARACTERS } from "@/config/characters";
+import { useStudyPlans } from "@/features/study-plans/hooks/useStudyPlans";
+import type { StudyPlan, StudyPlanStatus } from "@/types/domain";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Modal } from "@/components/ui/Modal";
 import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
+import { ListHero } from "@/components/lists/ListHero";
+import { FilterChips, type FilterOption } from "@/components/lists/FilterChips";
+import { SpineCard } from "@/components/lists/SpineCard";
+import { MetaStat, StatusDot } from "@/components/lists/MetaStat";
+import { detailHref } from "@/lib/routing/detail-href";
 
-const STATUS_VARIANT: Record<StudyPlanStatus, "neutral" | "info" | "success" | "destructive"> = {
-  draft: "neutral",
-  active: "info",
-  completed: "success",
-  cancelled: "destructive",
+type Filter = "all" | StudyPlanStatus;
+
+const STATUSES: StudyPlanStatus[] = ["active", "draft", "completed", "cancelled"];
+
+// A plan is Khota's work, so one in progress wears his red; finished plans go
+// green and cancelled ones fade.
+const SPINE: Record<StudyPlanStatus, string> = {
+  draft: "var(--color-border-strong)",
+  active: "var(--color-character-khota)",
+  completed: "var(--color-success)",
+  cancelled: "var(--color-ink-faint)",
 };
 
-const generateSchema = z.object({ source: z.number().int().positive() });
-type GenerateInput = z.infer<typeof generateSchema>;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Whole days from today to the plan's last day (negative once it has passed). */
+function daysUntil(endDate: string): number {
+  const end = new Date(`${endDate}T00:00:00`);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((end.getTime() - today.getTime()) / DAY_MS);
+}
+
+/**
+ * A read-only, cross-project browse of every study plan the user owns. Per
+ * 04_WEB_APP.md §4/§11, no plan (manual or AI-generated) may be created
+ * without a Project in context, so creating one happens inside a project's
+ * workspace (Khota's hub, reached via `/characters/khota`).
+ */
 export default function StudyPlansPage() {
   const t = useTranslations();
-  const router = useRouter();
+  const format = useFormatter();
   const plans = useStudyPlans();
-  const createPlan = useCreateStudyPlan();
-  const createAIJob = useCreateAIJob();
+  const [filter, setFilter] = useState<Filter>("all");
 
-  const [createOpen, setCreateOpen] = useState(false);
-  const [generateOpen, setGenerateOpen] = useState(false);
+  const items = plans.data?.items ?? [];
+  const countOf = (status: StudyPlanStatus) =>
+    items.filter((plan) => plan.status === status).length;
+  const options: FilterOption<Filter>[] = [
+    { value: "all", label: t("lists.all"), count: items.length },
+    ...STATUSES.filter((status) => countOf(status) > 0).map((status) => ({
+      value: status,
+      label: t(`studyPlans.status.${status}`),
+      count: countOf(status),
+    })),
+  ];
+  const visible = filter === "all" ? items : items.filter((plan) => plan.status === filter);
 
-  const createForm = useForm<CreateStudyPlanInput>({
-    resolver: zodResolver(createStudyPlanSchema),
-  });
-  const generateForm = useForm<GenerateInput>({ resolver: zodResolver(generateSchema) });
+  const dayLabel = (plan: StudyPlan): string | null => {
+    if (plan.status !== "active") return null;
+    const days = daysUntil(plan.end_date);
+    if (days > 0) return t("lists.plans.daysLeft", { days });
+    return days === 0 ? t("lists.plans.endsToday") : t("lists.plans.ended");
+  };
 
-  const onCreate = createForm.handleSubmit((values) => {
-    createPlan.mutate(values, {
-      onSuccess: (plan) => {
-        setCreateOpen(false);
-        createForm.reset();
-        router.push(`/study-plans/${plan.id}`);
-      },
-    });
-  });
-
-  const onGenerate = generateForm.handleSubmit((values) => {
-    createAIJob.mutate(
-      { task_type: "khota_generate_plan", source: values.source },
-      {
-        onSuccess: (job) => {
-          setGenerateOpen(false);
-          generateForm.reset();
-          router.push(`/ai-jobs/${job.public_id}`);
-        },
-      },
-    );
-  });
+  const toProjects = (
+    <Button asChild>
+      <Link href="/projects">
+        <FolderKanban className="size-4" aria-hidden="true" />
+        {t("studyPlans.goToProject")}
+      </Link>
+    </Button>
+  );
 
   return (
     <div>
-      <PageHeader
+      <ListHero
         title={t("studyPlans.title")}
-        description={t("studyPlans.subtitle")}
-        actions={
-          <>
-            <Button variant="outline" onClick={() => setGenerateOpen(true)}>
-              <Sparkles className="size-4" aria-hidden="true" />
-              {t("studyPlans.generateWithKhota")}
-            </Button>
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" aria-hidden="true" />
-              {t("studyPlans.newPlan")}
-            </Button>
-          </>
+        summary={
+          items.length > 0
+            ? t("lists.plans.summary", { total: items.length, active: countOf("active") })
+            : t("studyPlans.subtitle")
         }
+        accent="var(--color-character-khota)"
+        character={CHARACTERS.khota}
+        actions={toProjects}
       />
 
       {plans.isPending ? (
@@ -98,129 +105,89 @@ export default function StudyPlansPage() {
           retryLabel={t("common.retry")}
           onRetry={() => plans.refetch()}
         />
-      ) : plans.data.items.length === 0 ? (
+      ) : items.length === 0 ? (
         <EmptyState
           title={t("emptyStates.studyPlans.title")}
           description={t("emptyStates.studyPlans.description")}
           action={
-            <Button onClick={() => setCreateOpen(true)}>
-              {t("emptyStates.studyPlans.action")}
+            <Button asChild>
+              <Link href="/projects">{t("studyPlans.goToProject")}</Link>
             </Button>
           }
         />
       ) : (
-        <StaggerIn className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {plans.data.items.map((plan) => (
-            <StaggerItem key={plan.id}>
-              <Link href={`/study-plans/${plan.id}`}>
-                <Card className="flex h-full flex-col gap-3 transition-shadow duration-[var(--duration-normal)] hover:shadow-[var(--shadow-md)]">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="line-clamp-1 text-base font-bold text-[color:var(--color-ink)]">
-                      {plan.title}
-                    </h3>
-                    <Badge variant={STATUS_VARIANT[plan.status]}>
-                      {t(`studyPlans.status.${plan.status}`)}
-                    </Badge>
-                  </div>
-                  <Progress
-                    value={plan.completed_tasks}
-                    max={Math.max(plan.total_tasks, 1)}
-                    label={t("studyPlans.progress", {
-                      completed: plan.completed_tasks,
-                      total: plan.total_tasks,
-                    })}
-                  />
-                </Card>
-              </Link>
-            </StaggerItem>
-          ))}
-        </StaggerIn>
+        <>
+          <FilterChips
+            label={t("lists.filterLabel")}
+            value={filter}
+            onChange={setFilter}
+            options={options}
+          />
+          {visible.length === 0 ? (
+            <p className="py-10 text-center text-sm text-[color:var(--color-ink-soft)]">
+              {t("lists.plans.noMatch")}
+            </p>
+          ) : (
+            <StaggerIn
+              key={filter}
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {visible.map((plan, index) => {
+                const remaining = dayLabel(plan);
+                return (
+                  <StaggerItem key={plan.id} className="h-full">
+                    <SpineCard
+                      href={detailHref("study-plans", plan.id)}
+                      accent={SPINE[plan.status]}
+                      index={index}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <h3
+                          dir="auto"
+                          className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
+                        >
+                          {plan.title}
+                        </h3>
+                        <StatusDot color={SPINE[plan.status]}>
+                          {t(`studyPlans.status.${plan.status}`)}
+                        </StatusDot>
+                      </div>
+                      <Progress
+                        className="mt-auto pt-2"
+                        value={plan.completed_tasks}
+                        max={Math.max(plan.total_tasks, 1)}
+                        label={t("lists.plans.tasksDone", {
+                          completed: plan.completed_tasks,
+                          total: plan.total_tasks,
+                        })}
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                        <MetaStat icon={CalendarDays}>
+                          {t("lists.plans.range", {
+                            start: format.dateTime(new Date(`${plan.start_date}T00:00:00`), {
+                              month: "short",
+                              day: "numeric",
+                            }),
+                            end: format.dateTime(new Date(`${plan.end_date}T00:00:00`), {
+                              month: "short",
+                              day: "numeric",
+                            }),
+                          })}
+                        </MetaStat>
+                        {remaining ? (
+                          <span className="text-sm font-semibold text-[color:var(--color-ink)]">
+                            {remaining}
+                          </span>
+                        ) : null}
+                      </div>
+                    </SpineCard>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerIn>
+          )}
+        </>
       )}
-
-      <Modal
-        open={createOpen}
-        onOpenChange={(open) => {
-          setCreateOpen(open);
-          if (!open) createForm.reset();
-        }}
-        title={t("studyPlans.createTitle")}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setCreateOpen(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button onClick={onCreate} loading={createPlan.isPending}>
-              {t("common.save")}
-            </Button>
-          </>
-        }
-      >
-        <form onSubmit={onCreate} noValidate className="flex flex-col gap-4">
-          <Input
-            label={t("studyPlans.titleField")}
-            error={createForm.formState.errors.title ? t("common.requiredField") : undefined}
-            {...createForm.register("title")}
-          />
-          <Input
-            label={t("studyPlans.subjectField")}
-            type="number"
-            error={createForm.formState.errors.subject ? t("common.requiredField") : undefined}
-            {...createForm.register("subject", { valueAsNumber: true })}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              label={t("studyPlans.startDate")}
-              type="date"
-              error={createForm.formState.errors.start_date ? t("common.requiredField") : undefined}
-              {...createForm.register("start_date")}
-            />
-            <Input
-              label={t("studyPlans.endDate")}
-              type="date"
-              error={createForm.formState.errors.end_date ? t("common.requiredField") : undefined}
-              {...createForm.register("end_date")}
-            />
-          </div>
-          <Input
-            label={t("studyPlans.dailyMinutes")}
-            type="number"
-            error={
-              createForm.formState.errors.daily_study_minutes
-                ? t("common.requiredField")
-                : undefined
-            }
-            {...createForm.register("daily_study_minutes", { valueAsNumber: true })}
-          />
-        </form>
-      </Modal>
-
-      <Modal
-        open={generateOpen}
-        onOpenChange={(open) => {
-          setGenerateOpen(open);
-          if (!open) generateForm.reset();
-        }}
-        title={t("studyPlans.generateWithKhota")}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setGenerateOpen(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button onClick={onGenerate} loading={createAIJob.isPending}>
-              {t("common.confirm")}
-            </Button>
-          </>
-        }
-      >
-        <form onSubmit={onGenerate} noValidate>
-          <Input
-            label={t("library.title")}
-            type="number"
-            error={generateForm.formState.errors.source ? t("common.requiredField") : undefined}
-            {...generateForm.register("source", { valueAsNumber: true })}
-          />
-        </form>
-      </Modal>
     </div>
   );
 }
