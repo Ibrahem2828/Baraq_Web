@@ -1,8 +1,16 @@
 export interface WalletOffer {
   code: string;
+  /** The card's name in each language, chosen by a super admin. */
+  name_ar: string;
+  name_en: string;
   amount: string;
   currency: string;
   tokens: number;
+  /** Short bullet lines for the card, already in the order to show. */
+  features_ar: string[];
+  features_en: string[];
+  /** The card drawn with the "most chosen" ribbon. At most one. */
+  featured: boolean;
   /** Opaque, server-signed price quote; echoed back when submitting a top-up. */
   quote: string;
 }
@@ -29,6 +37,12 @@ export interface WalletEntry {
   created: string;
 }
 
+/** Where to pay: the Sham Cash account link and the steps beside it. */
+export interface WalletPaymentDetails {
+  link: string;
+  instructions: string;
+}
+
 export interface Wallet {
   balance: number;
   available: number;
@@ -36,6 +50,7 @@ export interface Wallet {
   welcome: number;
   claimed: boolean;
   instructions: string;
+  payment: WalletPaymentDetails;
   packages: WalletOffer[];
   payments: WalletPayment[];
   more: boolean;
