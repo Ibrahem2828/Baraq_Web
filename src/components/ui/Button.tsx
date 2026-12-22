@@ -10,7 +10,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-[color:var(--color-accent-solid)] text-[color:var(--color-accent-contrast)] hover:brightness-95 active:brightness-90",
+          "btn-gem bg-[color:var(--color-accent-solid)] text-[color:var(--color-accent-contrast)] hover:brightness-[0.97] active:brightness-90",
         secondary:
           "bg-[color:var(--color-bg-soft)] text-[color:var(--color-ink)] hover:bg-[color:var(--color-border)]",
         outline:

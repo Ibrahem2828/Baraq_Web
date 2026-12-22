@@ -7,7 +7,7 @@ import { TodayPanel, TodayEmpty } from "@/features/study-plans/TodayPanel";
 import { useIsClient } from "@/lib/utils/use-is-client";
 import { Reveal } from "@/components/motion/Reveal";
 import { CharacterGrid } from "@/components/brand/CharacterGrid";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { HomeHero } from "@/features/home/HomeHero";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -29,9 +29,7 @@ export default function HomePage() {
 
   return (
     <div>
-      <PageHeader
-        title={`${t("home.greeting")}${mounted && user?.full_name ? `، ${user.full_name}` : ""}`}
-      />
+      <HomeHero name={mounted ? user?.full_name : undefined} />
 
       <section className="mb-10">
         <SectionHeader title={t("home.todayTasks")} />
