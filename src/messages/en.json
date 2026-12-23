@@ -1048,6 +1048,14 @@
     "title": "Study reference",
     "description": "Terms and drug classes for quick revision. Medical names stay in English.",
     "search": "Search terms or drugs",
+    "categories": {
+      "physiology": "Physiology",
+      "pathology": "Pathology",
+      "pharmacology": "Pharmacology",
+      "biostatistics": "Biostatistics",
+      "anatomy": "Anatomy",
+      "dental": "Dental"
+    },
     "searchLabel": "Search the reference",
     "tabTerms": "Terms",
     "tabDrugs": "Drug classes",

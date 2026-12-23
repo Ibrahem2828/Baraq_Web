@@ -28,13 +28,16 @@ function Latin({ children, className }: { children: string; className?: string }
 }
 
 function TermCard({ item }: { item: HealthReferenceTerm }) {
+  const t = useTranslations("reference");
+  // The server sends a slug ("physiology"); show it in the reader's language, and the raw slug only for a category this client does not know yet.
+  const category = item.category ? (t.has(`categories.${item.category}`) ? t(`categories.${item.category}`) : item.category) : "";
   return (
     <Card className="flex flex-col gap-2 p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 className="text-base font-bold text-[color:var(--color-ink)]">
           <Latin>{item.term}</Latin>
         </h3>
-        {item.category ? <Badge variant="neutral">{item.category}</Badge> : null}
+        {category ? <Badge variant="neutral">{category}</Badge> : null}
       </div>
       {item.term_ar ? (
         <p dir="auto" lang="ar" className="text-sm font-semibold text-[color:var(--color-ink)]">

@@ -110,7 +110,7 @@ export function StudyStageFields({
               error={errors.study_year ? t("common.requiredField") : undefined}
               options={studyYearsFor(stages, type).map((year) => ({
                 value: String(year),
-                label: t("health.studyYear.option", { year }),
+                label: t("health.studyYear.option", { year: String(year) }),
               }))}
             />
           )}
