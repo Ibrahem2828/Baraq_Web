@@ -7,10 +7,21 @@ function makeQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         staleTime: APP_DEFAULTS.queryStaleTimeMs,
+        // One retry, except where a second attempt cannot help or costs the
+        // reader real time. UNAUTHORIZED and VALIDATION are settled answers.
+        // TIMEOUT is the expensive one: the request already spent the full
+        // `requestTimeoutMs` (20s) waiting, so retrying doubles the stare at
+        // an unchanged spinner to ~41s before the error state finally
+        // appears -- measured against a backend that accepts the connection
+        // and never answers, which is what a stalled mobile connection looks
+        // like from here. A refused or dropped connection fails in
+        // milliseconds and is still worth one retry.
         retry: (failureCount, error) => {
           if (
             error instanceof ApiError &&
-            (error.code === "UNAUTHORIZED" || error.code === "VALIDATION")
+            (error.code === "UNAUTHORIZED" ||
+              error.code === "VALIDATION" ||
+              error.code === "TIMEOUT")
           ) {
             return false;
           }
