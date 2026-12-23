@@ -728,12 +728,6 @@
     "about": "About برّاق",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "accountDeletion": {
-      "title": "Delete account",
-      "description": "Permanently delete and anonymize your account",
-      "confirmation": "This permanently disables your account, revokes active sessions, and anonymizes personal details. This action cannot be undone.",
-      "confirm": "Delete my account"
-    },
     "logout": "Log out",
     "themeNames": {
       "system": "System",

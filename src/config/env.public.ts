@@ -24,10 +24,6 @@ const publicEnvSchema = z.object({
     )
     .transform((value) => value.replace(/\/+$/, ""))
     .default("https://api.baraqapp.com"),
-  NEXT_PUBLIC_FEATURE_ACCOUNT_DELETION: z
-    .string()
-    .optional()
-    .transform((value) => value === "true"),
   NEXT_PUBLIC_FEATURE_SUBSCRIPTIONS_CHECKOUT: z
     .string()
     .optional()
@@ -41,7 +37,6 @@ function loadPublicEnv() {
     NEXT_PUBLIC_DEFAULT_LOCALE: process.env.NEXT_PUBLIC_DEFAULT_LOCALE,
     NEXT_PUBLIC_APP_VERSION: process.env.NEXT_PUBLIC_APP_VERSION,
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
-    NEXT_PUBLIC_FEATURE_ACCOUNT_DELETION: process.env.NEXT_PUBLIC_FEATURE_ACCOUNT_DELETION,
     NEXT_PUBLIC_FEATURE_SUBSCRIPTIONS_CHECKOUT:
       process.env.NEXT_PUBLIC_FEATURE_SUBSCRIPTIONS_CHECKOUT,
   });

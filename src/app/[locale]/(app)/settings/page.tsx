@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   FileText,
   LogOut,
-  Trash2,
   Sun,
   Moon,
   Flame,
@@ -19,9 +18,7 @@ import {
 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useLogout } from "@/lib/auth/client";
-import { useDeleteAccount } from "@/features/auth/hooks/useAuthMutations";
 import { useThemeStore, type ThemePreference } from "@/stores/theme-store";
-import { featureFlags } from "@/config/feature-flags";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Card } from "@/components/ui/Card";
@@ -66,11 +63,9 @@ export default function SettingsPage() {
   const t = useTranslations();
   const router = useRouter();
   const logout = useLogout();
-  const deleteAccount = useDeleteAccount();
   const preference = useThemeStore((state) => state.preference);
   const setPreference = useThemeStore((state) => state.setPreference);
   const [logoutOpen, setLogoutOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
 
   // No per-option i18n keys exist for theme names yet (mirrors the same gap in
   // components/layout/ThemeToggle.tsx's Topbar usage) — hardcoded pending a
@@ -166,33 +161,6 @@ export default function SettingsPage() {
         </section>
 
         <section>
-          <Card className="p-0">
-            <button
-              type="button"
-              disabled={!featureFlags.accountDeletion}
-              onClick={() => setDeleteOpen(true)}
-              className={cn(
-                "flex w-full items-center gap-3 px-5 py-4 text-start transition-colors hover:bg-[color:var(--color-bg-soft)]",
-                !featureFlags.accountDeletion && "cursor-not-allowed opacity-60",
-              )}
-            >
-              <Trash2
-                className="size-5 shrink-0 text-[color:var(--color-destructive)]"
-                aria-hidden="true"
-              />
-              <div className="flex-1">
-                <p className="text-sm font-medium text-[color:var(--color-ink)]">
-                  {t("settings.accountDeletion.title")}
-                </p>
-                <p className="mt-0.5 text-xs text-[color:var(--color-ink-soft)]">
-                  {t("settings.accountDeletion.description")}
-                </p>
-              </div>
-            </button>
-          </Card>
-        </section>
-
-        <section>
           <Button
             variant="destructive"
             onClick={() => setLogoutOpen(true)}
@@ -203,29 +171,6 @@ export default function SettingsPage() {
           </Button>
         </section>
       </div>
-
-      <ConfirmationDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        title={t("settings.accountDeletion.title")}
-        description={
-          deleteAccount.error instanceof Error
-            ? deleteAccount.error.message
-            : t("settings.accountDeletion.confirmation")
-        }
-        confirmLabel={t("settings.accountDeletion.confirm")}
-        cancelLabel={t("common.cancel")}
-        destructive
-        loading={deleteAccount.isPending}
-        onConfirm={() =>
-          deleteAccount.mutate(undefined, {
-            onSuccess: () => {
-              setDeleteOpen(false);
-              router.replace("/login");
-            },
-          })
-        }
-      />
 
       <ConfirmationDialog
         open={logoutOpen}
