@@ -71,6 +71,7 @@ export const queryKeys = {
     capabilities: () => ["aiJobs", "capabilities"] as const,
     list: (filters?: Record<string, unknown>) => ["aiJobs", "list", filters] as const,
     detail: (publicId: string) => ["aiJobs", "detail", publicId] as const,
+    feedback: (publicId: string) => ["aiJobs", "feedback", publicId] as const,
   },
   results: {
     recommendations: (filters?: Record<string, unknown>) =>

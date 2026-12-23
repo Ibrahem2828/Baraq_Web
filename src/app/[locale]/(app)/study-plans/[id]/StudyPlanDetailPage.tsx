@@ -14,6 +14,8 @@ import { FocusTimer } from "@/features/study/FocusTimer";
 import { TaskRow } from "@/features/study-plans/TaskRow";
 import type { StudyTask } from "@/types/domain";
 import { OpenProjectLink } from "@/features/results/components/RelatedArtifactLinks";
+import { AIJobFeedback } from "@/features/ai-jobs/components/AIJobFeedback";
+import { useResultJobId } from "@/features/ai-jobs/hooks/useResultJobId";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -44,6 +46,13 @@ export function StudyPlanDetailPage({ id }: { id: string }) {
   const router = useRouter();
   const updatePlan = useUpdateStudyPlan(id);
   const deletePlan = useDeleteStudyPlan();
+  // Only an AI-generated plan has a job to rate; manual plans carry no rating card.
+  const ratingJobId = useResultJobId({
+    character: "khota",
+    resultType: "study_plan",
+    resultId: plan.data?.id,
+    enabled: plan.data?.generation_type === "ai",
+  });
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const days = useMemo(() => byDay(plan.data?.tasks ?? []), [plan.data?.tasks]);
@@ -162,6 +171,9 @@ export function StudyPlanDetailPage({ id }: { id: string }) {
           ))}
         </div>
       )}
+      {data.generation_type === "ai" && ratingJobId ? (
+        <AIJobFeedback key={ratingJobId} className="mt-6" kind="plan" publicId={ratingJobId} />
+      ) : null}
       <EditDetailsDialog
         open={editOpen}
         onOpenChange={setEditOpen}

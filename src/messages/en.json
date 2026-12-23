@@ -463,11 +463,71 @@
     "openResult": "Open the result",
     "yourRequest": "Your request",
     "feedback": {
-      "question": "Was this result useful?",
-      "yes": "Yes",
-      "no": "No",
-      "thanks": "Thanks for your feedback.",
-      "error": "Couldn't send your feedback."
+      "title": {
+        "summary": "How was this summary?",
+        "plan": "How was this study plan?",
+        "quiz": "How was this quiz?",
+        "generic": "How was this result?"
+      },
+      "subtitle": "Your rating helps us improve the quality of results.",
+      "groupLabel": "Rate the result from 1 to 5 stars",
+      "starLabel": "{label}, {value} of 5",
+      "stars": {
+        "1": "Poor",
+        "2": "Weak",
+        "3": "Fair",
+        "4": "Good",
+        "5": "Excellent"
+      },
+      "hint": "Tap the stars to rate",
+      "savedLabel": "Your rating: {value} of 5 — {label}",
+      "savedText": "{value} of 5 · {label}",
+      "thanks": "Thanks for rating",
+      "edit": "Edit rating",
+      "dismiss": "Hide rating request",
+      "reasonsPrompt": "What could be better? (optional, up to {max} reasons)",
+      "reasons": {
+        "summary": {
+          "incorrect": "Contains inaccurate information",
+          "not_grounded": "Not from the uploaded file",
+          "unclear": "Unclear",
+          "too_long": "Too long",
+          "too_short": "Too short or incomplete",
+          "other": "Another reason"
+        },
+        "plan": {
+          "too_hard": "Too much for my available time",
+          "not_grounded": "Doesn't reflect the file's content",
+          "unclear": "The schedule is unclear",
+          "too_long": "The period is too long",
+          "too_short": "The period is too short",
+          "other": "Another reason"
+        },
+        "quiz": {
+          "incorrect": "Questions or answers are inaccurate",
+          "not_grounded": "Questions outside the file",
+          "too_hard": "Too hard",
+          "too_easy": "Too easy",
+          "unclear": "Unclear wording",
+          "other": "Another reason"
+        },
+        "generic": {
+          "incorrect": "Inaccurate",
+          "unclear": "Unclear",
+          "other": "Another reason"
+        }
+      },
+      "comment": {
+        "low": "Tell us more (optional)",
+        "high": "What did you like? (optional)"
+      },
+      "placeholder": {
+        "low": "What could have been better?",
+        "high": "Tell us what you liked (optional)"
+      },
+      "submit": "Send rating",
+      "choose": "Choose a star rating",
+      "error": "Couldn't send your rating. Please try again."
     }
   },
   "studyPlans": {

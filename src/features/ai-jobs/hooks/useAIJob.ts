@@ -5,11 +5,14 @@ import { queryKeys } from "@/lib/query/keys";
 import { getAIJobPollingInterval } from "@/config/constants";
 import {
   getAIJob,
+  getAIJobFeedback,
   createAIJob,
   cancelAIJob,
   refreshAIJob,
   submitAIJobFeedback,
   getAIJobCapabilities,
+  type AIJobFeedbackInput,
+  type AIJobFeedbackRecord,
 } from "../api/aiJobsApi";
 
 /**
@@ -79,9 +82,24 @@ export function useRefreshAIJob() {
   });
 }
 
+/** The caller's own rating for a job, or null when they have not rated it yet. */
+export function useAIJobFeedback(publicId: string) {
+  return useQuery<AIJobFeedbackRecord | null>({
+    queryKey: queryKeys.aiJobs.feedback(publicId),
+    queryFn: () => getAIJobFeedback(publicId),
+    enabled: Boolean(publicId),
+    retry: false,
+    staleTime: 60_000,
+  });
+}
+
 export function useSubmitAIJobFeedback(publicId: string) {
-  return useMutation({
-    mutationFn: (input: Parameters<typeof submitAIJobFeedback>[1]) =>
-      submitAIJobFeedback(publicId, input),
+  const queryClient = useQueryClient();
+  return useMutation<AIJobFeedbackRecord, Error, AIJobFeedbackInput>({
+    mutationFn: (input) => submitAIJobFeedback(publicId, input),
+    onSuccess: (feedback) => {
+      // The POST response is the stored rating (created or updated); show it without a refetch.
+      queryClient.setQueryData(queryKeys.aiJobs.feedback(publicId), feedback);
+    },
   });
 }

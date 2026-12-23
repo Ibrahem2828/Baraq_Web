@@ -8,6 +8,8 @@ import {
 } from "@/features/results/components/RelatedArtifactLinks";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FlashcardDeck } from "@/features/study/FlashcardDeck";
+import { AIJobFeedback } from "@/features/ai-jobs/components/AIJobFeedback";
+import { useResultJobId } from "@/features/ai-jobs/hooks/useResultJobId";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { StructuredText } from "@/components/content/StructuredText";
@@ -17,6 +19,12 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 export function SummaryDetailPage({ id }: { id: string }) {
   const t = useTranslations();
   const summary = useSummary(id);
+  // The finished job that produced this summary, when one can be verified; the rating card is its own.
+  const ratingJobId = useResultJobId({
+    character: "kholasa",
+    resultType: "summary",
+    resultId: summary.data?.id,
+  });
 
   if (summary.isPending) return <LoadingState label={t("common.loading")} />;
   if (summary.isError || !summary.data) {
@@ -117,6 +125,9 @@ export function SummaryDetailPage({ id }: { id: string }) {
             </ol>
           </Card>
         ) : null}
+
+        {/* Rating sits where the student finishes reading the summary. */}
+        {ratingJobId ? <AIJobFeedback key={ratingJobId} kind="summary" publicId={ratingJobId} /> : null}
       </div>
     </div>
   );

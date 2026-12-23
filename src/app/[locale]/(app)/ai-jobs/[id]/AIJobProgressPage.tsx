@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/Progress";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { AIJobFeedback } from "@/features/ai-jobs/components/AIJobFeedback";
+import { ratingKindForJob } from "@/features/ai-jobs/rating";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { domainErrorMessageKey } from "@/lib/api/error-messages";
@@ -165,7 +166,9 @@ export function AIJobProgressPage({ id }: { id: string }) {
             {t("aiJobs.openResult")}
           </Button>
         ) : null}
-        {data.status === "completed" ? <AIJobFeedback publicId={data.public_id} /> : null}
+        {data.status === "completed" ? (
+          <AIJobFeedback publicId={data.public_id} kind={ratingKindForJob(data)} />
+        ) : null}
         </div>
       </Card>
     </div>

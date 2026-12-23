@@ -1,6 +1,7 @@
 "use client";
 
 import { AIJobFeedback } from "@/features/ai-jobs/components/AIJobFeedback";
+import { ratingKindForJob } from "@/features/ai-jobs/rating";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, ArrowUpRight, Ban } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -140,7 +141,7 @@ export function CharacterMessage({
                 </Link>
               </Button>
             ) : null}
-            <AIJobFeedback publicId={job.public_id} />
+            <AIJobFeedback publicId={job.public_id} kind={ratingKindForJob(job)} />
           </div>
         ) : null}
 

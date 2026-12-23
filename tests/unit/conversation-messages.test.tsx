@@ -13,7 +13,14 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 vi.mock("@/features/ai-jobs/hooks/useAIJob", () => ({
   useCancelAIJob: () => ({ mutate: vi.fn(), isPending: false }),
-  useSubmitAIJobFeedback: () => ({ mutate: vi.fn(), isPending: false, isSuccess: false, isError: false }),
+  useAIJobFeedback: () => ({ data: null, isLoading: false, isError: false }),
+  useSubmitAIJobFeedback: () => ({
+    mutate: vi.fn(),
+    reset: vi.fn(),
+    isPending: false,
+    isSuccess: false,
+    isError: false,
+  }),
 }));
 
 function job(overrides: Partial<AIJob> = {}): AIJob {
