@@ -43,6 +43,9 @@ export const endpoints = {
   students: {
     setupProfile: "/students/setup-profile/",
     profile: "/students/profile/",
+    exams: "/students/exams/",
+    exam: (id: string | number) => withId("/students/exams/", id),
+    healthReference: "/students/health-reference/",
   },
   subjects: {
     educationStages: "/education-stages/",

@@ -50,7 +50,9 @@
     "settings": "Settings",
     "profile": "Profile",
     "logout": "Log out",
-    "join": "Join a school"
+    "join": "Join a school",
+    "exams": "Exams",
+    "reference": "Study reference"
   },
   "auth": {
     "login": {
@@ -982,5 +984,87 @@
         "audio": "Audio"
       }
     }
+  },
+  "health": {
+    "studentType": {
+      "label": "I am studying",
+      "school": "School",
+      "medicine": "Medicine",
+      "pharmacy": "Pharmacy",
+      "dentistry": "Dentistry"
+    },
+    "studyYear": {
+      "label": "Study year",
+      "placeholder": "Choose your study year",
+      "option": "Year {year}"
+    },
+    "healthNotice": {
+      "title": "A study aid, not clinical advice",
+      "body": "AI output is a study aid and can contain errors. Check it against your textbook or instructor. Never use it for decisions about patients."
+    }
+  },
+  "exams": {
+    "title": "Exams",
+    "description": "Count down to your exams and see what to focus on at each stage.",
+    "add": "Add an exam",
+    "formTitle": "New exam",
+    "examTitle": "Exam title",
+    "examTitlePlaceholder": "e.g. Pharmacology final",
+    "date": "Exam date",
+    "subject": "Subject (optional)",
+    "subjectNone": "No subject",
+    "save": "Add exam",
+    "titleRequired": "Enter a title for the exam.",
+    "dateRequired": "Choose the exam date.",
+    "upcoming": "Upcoming",
+    "past": "Finished",
+    "emptyTitle": "No exams yet",
+    "emptyBody": "Add your exam dates and the countdown shows how many days are left and what to focus on.",
+    "daysLeft": "{days, plural, =0 {Today} =1 {1 day left} other {# days left}}",
+    "daysAgo": "{days, plural, =1 {1 day ago} other {# days ago}}",
+    "delete": "Delete exam",
+    "deleteTitle": "Delete this exam?",
+    "deleteBody": "The exam and its countdown will be removed.",
+    "deleteConfirm": "Delete",
+    "cancel": "Cancel",
+    "deleted": "Exam deleted",
+    "added": "Exam added",
+    "phase": {
+      "build": "Build understanding",
+      "consolidate": "Consolidate and practise",
+      "final": "Final review",
+      "today": "Exam day",
+      "finished": "Finished"
+    },
+    "next": {
+      "title": "Next exam",
+      "viewAll": "All exams"
+    },
+    "loadError": "Could not load your exams.",
+    "retry": "Try again",
+    "deleteFailed": "Could not delete the exam"
+  },
+  "reference": {
+    "title": "Study reference",
+    "description": "Terms and drug classes for quick revision. Medical names stay in English.",
+    "search": "Search terms or drugs",
+    "searchLabel": "Search the reference",
+    "tabTerms": "Terms",
+    "tabDrugs": "Drug classes",
+    "noResults": "Nothing matches your search.",
+    "noFaculty": "Choose Medicine, Pharmacy or Dentistry in your study profile to see the reference.",
+    "openProfile": "Open study profile",
+    "examples": "Examples",
+    "mechanism": "Mechanism",
+    "adverse": "Adverse effects",
+    "category": "Category",
+    "disclaimerTitle": "Read before use",
+    "count": "{count, plural, =1 {1 item} other {# items}}",
+    "card": {
+      "title": "Study reference",
+      "body": "Terms and drug classes for quick revision."
+    },
+    "loadError": "Could not load the reference.",
+    "retry": "Try again"
   }
 }

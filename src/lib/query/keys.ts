@@ -26,6 +26,13 @@ export const queryKeys = {
     me: () => ["auth", "me"] as const,
     studentProfile: () => ["auth", "studentProfile"] as const,
   },
+  exams: {
+    all: ["exams"] as const,
+    list: () => ["exams", "list"] as const,
+  },
+  healthReference: {
+    byFaculty: (faculty: string) => ["healthReference", faculty] as const,
+  },
   subjects: {
     educationStages: () => ["subjects", "educationStages"] as const,
     list: (filters?: Record<string, unknown>) => ["subjects", "list", filters] as const,

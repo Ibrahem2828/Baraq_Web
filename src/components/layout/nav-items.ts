@@ -13,7 +13,11 @@ import {
   LifeBuoy,
   School,
   Settings,
+  Timer,
+  BookOpenText,
 } from "lucide-react";
+import { useStudentProfile } from "@/features/students/hooks/useStudentProfile";
+import { hasFaculty } from "@/features/health/faculty";
 
 export interface NavItem {
   href: string;
@@ -21,6 +25,8 @@ export interface NavItem {
   icon: LucideIcon;
   /** Shown only in the primary (bottom nav / top sidebar) set. */
   primary?: boolean;
+  /** Shown only to students whose profile has a health faculty. */
+  facultyOnly?: boolean;
 }
 
 /** Central nav route contract — mirrors the mobile app's bottom tabs + app stack grouping. */
@@ -33,6 +39,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/library", labelKey: "nav.library", icon: Library, primary: true },
   { href: "/study-plans", labelKey: "nav.studyPlans", icon: CalendarCheck, primary: true },
   { href: "/quizzes", labelKey: "nav.quizzes", icon: ListChecks, primary: true },
+  { href: "/exams", labelKey: "nav.exams", icon: Timer },
+  { href: "/reference", labelKey: "nav.reference", icon: BookOpenText, facultyOnly: true },
   { href: "/projects", labelKey: "nav.projects", icon: FolderKanban },
   { href: "/recommendations", labelKey: "nav.recommendations", icon: TrendingUp },
   { href: "/summaries", labelKey: "nav.summaries", icon: FileText },
@@ -45,3 +53,10 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const PRIMARY_NAV_ITEMS = NAV_ITEMS.filter((item) => item.primary);
+
+/** The nav list for the current student: faculty-only entries appear once the profile has a faculty. */
+export function useNavItems(): NavItem[] {
+  const profile = useStudentProfile();
+  const faculty = hasFaculty(profile.data?.faculty);
+  return NAV_ITEMS.filter((item) => !item.facultyOnly || faculty);
+}

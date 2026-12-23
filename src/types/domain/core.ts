@@ -24,12 +24,18 @@ export interface User {
   updated_at: string;
 }
 
+/** University health faculty; "" for school stages and for students without one. */
+export type Faculty = "" | "medicine" | "pharmacy" | "dentistry";
+
 export interface EducationStage {
   id: number;
   name: string;
   description: string;
   order: number;
   is_active: boolean;
+  /** "" for school stages; one health stage exists per (faculty, study year). */
+  faculty: Faculty;
+  study_year: number | null;
 }
 
 export interface Subject {
@@ -58,6 +64,9 @@ export interface StudentProfile {
   study_goal: string | null;
   daily_study_hours: number | null;
   is_setup_completed: boolean;
+  /** Read-only, derived from the chosen education stage. */
+  faculty: Faculty;
+  study_year: number | null;
   created_at: string;
   updated_at: string;
 }

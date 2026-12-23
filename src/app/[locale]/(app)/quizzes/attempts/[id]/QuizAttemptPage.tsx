@@ -21,6 +21,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { cn } from "@/lib/utils/cn";
+import { HealthNotice } from "@/features/health/HealthNotice";
 import { detailHref } from "@/lib/routing/detail-href";
 
 interface LocalAnswer {
@@ -153,6 +154,7 @@ export function QuizAttemptPage({ id }: { id: string }) {
     return (
       <div>
         <PageHeader title={t("quizzes.result.title")} description={data.quiz.title} />
+        <HealthNotice className="mb-6" />
         {result.isPending ? (
           <LoadingState label={t("common.loading")} />
         ) : result.isError || !result.data ? (

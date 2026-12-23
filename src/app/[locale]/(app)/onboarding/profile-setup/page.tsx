@@ -1,15 +1,19 @@
 "use client";
 
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { profileSetupSchema, type ProfileSetupInput } from "@/lib/validation/onboarding";
+import {
+  profileFormSchema,
+  toProfilePayload,
+  type ProfileFormValues,
+} from "@/features/health/faculty";
+import { StudyStageFields } from "@/features/students/StudyStageFields";
 import { useEducationStages } from "@/features/subjects/hooks/useSubjects";
 import { useSetupStudentProfile } from "@/features/students/hooks/useStudentProfile";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
-import { Select } from "@/components/ui/Select";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
@@ -28,11 +32,22 @@ export default function ProfileSetupPage() {
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors },
-  } = useForm<ProfileSetupInput>({ resolver: zodResolver(profileSetupSchema) });
+  } = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: { student_type: "school" },
+  });
 
-  const onSubmit = handleSubmit((data) => {
-    setupProfile.mutate(data, {
+  const onSubmit = handleSubmit((values) => {
+    const payload = educationStages.data
+      ? toProfilePayload(values, educationStages.data.items)
+      : null;
+    if (!payload) {
+      toast({ title: t("errors.UNKNOWN"), variant: "error" });
+      return;
+    }
+    setupProfile.mutate(payload, {
       onSuccess: () => router.push("/onboarding/subjects"),
       onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
     });
@@ -53,34 +68,12 @@ export default function ProfileSetupPage() {
       ) : (
         <Card>
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-            <Controller
-              name="education_stage"
+            <StudyStageFields
+              stages={educationStages.data.items}
               control={control}
-              render={({ field }) => (
-                <Select
-                  label={t("onboarding.profileSetup.educationStage")}
-                  placeholder={t("onboarding.profileSetup.educationStage")}
-                  value={field.value === undefined ? "" : String(field.value)}
-                  onChange={(event) =>
-                    field.onChange(
-                      event.target.value === "" ? undefined : Number(event.target.value),
-                    )
-                  }
-                  error={errors.education_stage ? t("common.requiredField") : undefined}
-                  options={educationStages.data.items.map((stage) => ({
-                    value: String(stage.id),
-                    label: stage.name,
-                  }))}
-                />
-              )}
-            />
-
-            <Input
-              label={t("onboarding.profileSetup.gradeLevel")}
-              type="number"
-              min={1}
-              error={errors.grade_level ? t("common.requiredField") : undefined}
-              {...register("grade_level", { valueAsNumber: true })}
+              register={register}
+              setValue={setValue}
+              errors={errors}
             />
 
             <Input

@@ -7,6 +7,7 @@ import {
   OpenProjectLink,
 } from "@/features/results/components/RelatedArtifactLinks";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { HealthNotice } from "@/features/health/HealthNotice";
 import { FlashcardDeck } from "@/features/study/FlashcardDeck";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
@@ -45,6 +46,7 @@ export function SummaryDetailPage({ id }: { id: string }) {
       />
 
       <div className="flex flex-col gap-6">
+        <HealthNotice />
         {data.covered_topics.length > 0 ? (
           <div
             className="flex flex-wrap items-center gap-2"

@@ -7,6 +7,8 @@ import { TodayPanel, TodayEmpty } from "@/features/study-plans/TodayPanel";
 import { useIsClient } from "@/lib/utils/use-is-client";
 import { Reveal } from "@/components/motion/Reveal";
 import { CharacterGrid } from "@/components/brand/CharacterGrid";
+import { ExamCountdownCard } from "@/features/exams/ExamCountdownCard";
+import { StudyReferenceCard } from "@/features/health/StudyReferenceCard";
 import { HomeHero } from "@/features/home/HomeHero";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { LoadingState } from "@/components/feedback/LoadingState";
@@ -30,6 +32,11 @@ export default function HomePage() {
   return (
     <div>
       <HomeHero name={mounted ? user?.full_name : undefined} />
+
+      <div className="mb-8 grid gap-4 empty:hidden sm:grid-cols-2">
+        <ExamCountdownCard />
+        <StudyReferenceCard />
+      </div>
 
       <section className="mb-10">
         <SectionHeader title={t("home.todayTasks")} />
