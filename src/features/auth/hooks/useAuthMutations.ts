@@ -1,13 +1,12 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   register,
   requestPasswordReset,
   confirmPasswordReset,
   changePassword,
   resendOtp,
-  deleteAccount,
 } from "../api/authApi";
 
 export function useRegister() {
@@ -28,12 +27,4 @@ export function useChangePassword() {
 
 export function useResendOtp() {
   return useMutation({ mutationFn: resendOtp });
-}
-
-export function useDeleteAccount() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: deleteAccount,
-    onSuccess: () => queryClient.clear(),
-  });
 }
