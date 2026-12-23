@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { Reveal } from "@/components/motion/Reveal";
 import { useClaimWelcome, useWallet } from "../hooks/useWallet";
 import { TokenCard } from "./TokenCard";
@@ -28,11 +28,7 @@ export function WalletPanel() {
   }
   if (wallet.isError || !wallet.data) {
     return (
-      <ErrorState
-        title={t("wallet.unavailable")}
-        retryLabel={t("common.retry")}
-        onRetry={() => wallet.refetch()}
-      />
+      <ApiErrorState title={t("wallet.unavailable")} error={wallet.error} onRetry={() => wallet.refetch()} />
     );
   }
 

@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 export default function KhotaTodayPage() {
@@ -22,11 +22,7 @@ export default function KhotaTodayPage() {
   if (today.isPending) return <LoadingState label={t("common.loading")} />;
   if (today.isError || !today.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => today.refetch()}
-      />
+      <ApiErrorState error={today.error} onRetry={() => today.refetch()} />
     );
   }
 

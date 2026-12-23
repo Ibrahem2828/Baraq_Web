@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { AIJobFeedback } from "@/features/ai-jobs/components/AIJobFeedback";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { domainErrorMessageKey } from "@/lib/api/error-messages";
 
 const RESULT_ROUTE: Record<string, string> = {
@@ -32,11 +32,7 @@ export function AIJobProgressPage({ id }: { id: string }) {
   if (job.isPending) return <LoadingState label={t("common.loading")} />;
   if (job.isError || !job.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => job.refetch()}
-      />
+      <ApiErrorState error={job.error} onRetry={() => job.refetch()} />
     );
   }
 

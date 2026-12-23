@@ -14,6 +14,7 @@ import { useToast } from "@/components/feedback/Toast";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { ApiError } from "@/lib/api/errors";
 import { syncNativeTextValues } from "@/lib/forms/sync-native-values";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 const changePasswordSchema = z
   .object({
@@ -29,6 +30,7 @@ type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 export default function ChangePasswordPage() {
   const t = useTranslations();
+  const apiErrorMessage = useApiErrorMessage();
   const { toast } = useToast();
   const changePassword = useChangePassword();
 
@@ -54,7 +56,7 @@ export default function ChangePasswordPage() {
             setError("current_password", { message: t("auth.login.invalidCredentials") });
             return;
           }
-          toast({ title: t("errors.UNKNOWN"), variant: "error" });
+          toast({ title: apiErrorMessage(error), variant: "error" });
         },
       },
     );

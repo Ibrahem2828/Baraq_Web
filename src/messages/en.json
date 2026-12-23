@@ -52,7 +52,8 @@
     "logout": "Log out",
     "join": "Join a school",
     "exams": "Exams",
-    "reference": "Study reference"
+    "reference": "Study reference",
+    "mistakes": "Mistakes notebook"
   },
   "auth": {
     "login": {
@@ -193,9 +194,9 @@
     "VALIDATION": "Please check the information you entered",
     "CONFLICT": "There's a data conflict. Please try again",
     "PAYLOAD_TOO_LARGE": "The file is larger than the allowed limit",
-    "RATE_LIMIT": "Too many attempts. Please try again later",
+    "RATE_LIMIT": "Too many attempts. Please wait a moment.",
     "SUBSCRIPTION_LIMIT": "You've reached the limit on your current plan",
-    "SERVER": "A server error occurred. Please try again later",
+    "SERVER": "Sorry, something went wrong on our side. Please try again",
     "UNKNOWN": "An unexpected error occurred",
     "domain": {
       "file_size_limit_exceeded": "This file is larger than your plan allows. Choose a smaller file or upgrade.",
@@ -263,7 +264,14 @@
       "otp_resend_limit_exceeded": "Too many verification codes were requested. Please try again later.",
       "email_delivery_unavailable": "We could not send a verification email right now. Please try again shortly.",
       "registration_conflict": "Your account could not be created safely. Please try again."
-    }
+    },
+    "routeTitle": "Sorry, something went wrong",
+    "routeBody": "This is on our side, not yours. Try again, or go back to the home page.",
+    "notFoundTitle": "We couldn't find that page",
+    "notFoundBody": "The link may be old or mistyped. Head back home and pick up where you left off.",
+    "referenceLabel": "Reference:",
+    "retryIn": "You can try again in {seconds} s.",
+    "signIn": "Sign in"
   },
   "library": {
     "title": "Library",
@@ -1074,5 +1082,110 @@
     },
     "loadError": "Could not load the reference.",
     "retry": "Try again"
+  },
+  "mistakes": {
+    "title": "Mistakes notebook",
+    "description": "Every question you got wrong, kept here and brought back at the right time until you know it.",
+    "add": "Add a mistake",
+    "reviewTodayCount": "Review today ({count})",
+    "loadError": "We couldn't load your notebook",
+    "loadMore": "Show more",
+    "emptyTitle": "Your notebook is empty",
+    "emptyBody": "Finish a quiz and add its mistakes here, or add a question by hand. We'll remind you to review it.",
+    "emptyFilteredTitle": "Nothing here",
+    "emptyFilteredBody": "No mistakes match this filter.",
+    "filter": {
+      "status": "Show",
+      "active": "Learning",
+      "mastered": "Mastered",
+      "category": "Reason",
+      "allCategories": "All reasons"
+    },
+    "categories": {
+      "not_understood": "Didn't understand",
+      "forgot": "Forgot",
+      "rushed": "Rushed",
+      "other": "Other"
+    },
+    "form": {
+      "title": "Add a mistake",
+      "question": "The question",
+      "questionPlaceholder": "Write the question you got wrong",
+      "questionRequired": "Write the question first",
+      "correctAnswer": "Correct answer (optional)",
+      "yourAnswer": "What you answered (optional)",
+      "explanation": "Explanation (optional)",
+      "topic": "Topic (optional)",
+      "category": "Why did it go wrong?",
+      "subject": "Subject",
+      "subjectNone": "No subject",
+      "save": "Save",
+      "cancel": "Cancel",
+      "added": "Added to your notebook"
+    },
+    "card": {
+      "delete": "Delete this mistake",
+      "nextReview": "Next review",
+      "level": "Level {step} of {total}",
+      "mastered": "Mastered",
+      "reviewCount": "{count, plural, =0 {not reviewed yet} one {reviewed once} other {reviewed # times}}",
+      "showDetails": "Show the answer",
+      "yourAnswer": "Your answer",
+      "correctAnswer": "Correct answer",
+      "explanation": "Explanation"
+    },
+    "when": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "inDays": "In {days} days",
+      "overdue": "{days, plural, one {Overdue by # day} other {Overdue by # days}}",
+      "afterOneDay": "after 1 day",
+      "afterDays": "after {days} days"
+    },
+    "delete": {
+      "title": "Delete this mistake?",
+      "body": "It will leave your notebook and stop coming up for review. This can't be undone.",
+      "confirm": "Delete",
+      "done": "Deleted"
+    },
+    "import": {
+      "action": "Add this quiz's mistakes to my notebook",
+      "added": "{count, plural, one {1 mistake added to your notebook} other {# mistakes added to your notebook}}",
+      "alreadyThere": "These mistakes are already in your notebook",
+      "open": "Open notebook"
+    },
+    "home": {
+      "title": "Mistakes notebook",
+      "due": "{count} to review today",
+      "startReview": "Start today's review",
+      "none": "Nothing due today",
+      "openNotebook": "Open your notebook"
+    },
+    "review": {
+      "title": "Review today",
+      "description": "Try to recall each answer before you reveal it, then say how it went.",
+      "loadError": "We couldn't load today's review",
+      "progress": "{current} of {total}",
+      "kindMistake": "Mistake",
+      "kindFlashcard": "Flashcard",
+      "showAnswer": "Show the answer",
+      "answer": "Answer",
+      "yourAnswer": "Your answer",
+      "explanation": "Explanation",
+      "noAnswerSaved": "No answer was saved for this one.",
+      "howWasIt": "How well did you remember it?",
+      "again": "Forgot it",
+      "hard": "Hard",
+      "good": "Remembered",
+      "easy": "Easy",
+      "willMaster": "mastered",
+      "masteredNow": "Mastered! This one is done.",
+      "alreadyMastered": "That one was already mastered, so we skipped it.",
+      "doneTitle": "All done for today",
+      "doneBody": "You reviewed {reviewed} {reviewed, plural, one {item} other {items}}: {remembered} remembered{forgotten, plural, =0 {.} other {, {forgotten} to see again soon.}}",
+      "nothingTitle": "Nothing to review today",
+      "nothingBody": "You're all caught up. Come back tomorrow.",
+      "backToNotebook": "Back to the notebook"
+    }
   }
 }

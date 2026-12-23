@@ -121,7 +121,7 @@ async function request<T>(
       await new Promise((resolve) => setTimeout(resolve, 350));
       return request<T>(method, path, body, { ...options, _isRetry: true });
     }
-    throw fromNetworkError(error);
+    throw fromNetworkError(error, headers.get("X-Request-ID") ?? undefined);
   }
 
   if (!response.ok) {
@@ -173,7 +173,7 @@ export async function requestPaginated<T>(
   try {
     response = await send("GET", normalizedPath, buildQuery(options?.params), { headers });
   } catch (error) {
-    throw fromNetworkError(error);
+    throw fromNetworkError(error, headers.get("X-Request-ID") ?? undefined);
   }
   if (!response.ok) {
     const envelope = (await response.json().catch(() => null)) as ErrorEnvelope | null;

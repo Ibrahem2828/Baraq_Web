@@ -22,11 +22,12 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { useToast } from "@/components/feedback/Toast";
 import { detailHref } from "@/lib/routing/detail-href";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 const CATEGORY_VALUES: SupportTicketCategory[] = [
   "technical",
@@ -56,6 +57,7 @@ function humanize(value: string): string {
 
 export default function SupportPage() {
   const t = useTranslations();
+  const apiErrorMessage = useApiErrorMessage();
   const { toast } = useToast();
   const tickets = useTickets();
   const createTicket = useCreateTicket();
@@ -77,8 +79,8 @@ export default function SupportPage() {
         setModalOpen(false);
         reset({ subject: "", category: "technical", priority: "medium", message: "" });
       },
-      onError: () => {
-        toast({ title: t("errors.UNKNOWN"), variant: "error" });
+      onError: (error) => {
+        toast({ title: apiErrorMessage(error), variant: "error" });
       },
     });
   });
@@ -94,11 +96,7 @@ export default function SupportPage() {
       {tickets.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : tickets.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => tickets.refetch()}
-        />
+        <ApiErrorState error={tickets.error} onRetry={() => tickets.refetch()} />
       ) : tickets.data.items.length === 0 ? (
         <EmptyState
           icon={<LifeBuoy className="size-6" aria-hidden="true" />}

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/Input";
 import { Tabs } from "@/components/ui/Tabs";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { useStudentProfile } from "@/features/students/hooks/useStudentProfile";
 import type { HealthReferenceDrugClass, HealthReferenceTerm } from "@/types/domain";
 import { hasFaculty } from "./faculty";
@@ -165,11 +165,7 @@ export function ReferencePanel() {
   if (reference.isPending) return <LoadingState />;
   if (reference.isError) {
     return (
-      <ErrorState
-        title={t("loadError")}
-        retryLabel={t("retry")}
-        onRetry={() => reference.refetch()}
-      />
+      <ApiErrorState title={t("loadError")} error={reference.error} onRetry={() => reference.refetch()} />
     );
   }
 

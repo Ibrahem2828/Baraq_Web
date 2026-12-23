@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { WalletPanel } from "@/features/wallet/components/WalletPanel";
 import { useLocale } from "next-intl";
@@ -67,11 +67,7 @@ export default function SubscriptionPage() {
   if (subscription.isPending) return <LoadingState label={t("common.loading")} />;
   if (subscription.isError || !subscription.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => subscription.refetch()}
-      />
+      <ApiErrorState error={subscription.error} onRetry={() => subscription.refetch()} />
     );
   }
 
@@ -150,11 +146,7 @@ export default function SubscriptionPage() {
           {plans.isPending ? (
             <LoadingState label={t("common.loading")} />
           ) : plans.isError ? (
-            <ErrorState
-              title={t("errors.UNKNOWN")}
-              retryLabel={t("common.retry")}
-              onRetry={() => plans.refetch()}
-            />
+            <ApiErrorState error={plans.error} onRetry={() => plans.refetch()} />
           ) : (
             <StaggerIn className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {plans.data.items.map((plan) => (

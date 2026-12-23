@@ -9,6 +9,7 @@ import { serverEnv } from "@/config/env";
 import { NO_STORE_HEADERS } from "@/lib/http/no-store";
 import { BodyTooLargeError, readBodyViaDisk } from "@/lib/http/spool-body";
 import { endpoints } from "@/lib/api/endpoints";
+import { sanitizeRequestId } from "@/lib/api/errors";
 import {
   getAccessToken,
   refreshAccessToken,
@@ -35,6 +36,7 @@ import {
  */
 
 const MUTATING_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
+const NULL_BODY_STATUSES = new Set([204, 205, 304]);
 
 /**
  * An upload is received in full before it is forwarded, so the forward itself
@@ -43,15 +45,35 @@ const MUTATING_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
  */
 const UPLOAD_UPSTREAM_TIMEOUT_MS = 120_000;
 
-function jsonError(body: Record<string, unknown>, status: number): NextResponse {
-  return NextResponse.json(body, { status, headers: NO_STORE_HEADERS });
+/**
+ * An error the BFF itself produced. It carries the caller's request id (in the
+ * body and as `X-Request-ID`) so a student can quote it to support even when
+ * the failure never reached Django.
+ */
+function jsonError(
+  body: Record<string, unknown>,
+  status: number,
+  requestId?: string,
+): NextResponse {
+  const headers = new Headers(NO_STORE_HEADERS);
+  if (requestId) headers.set("X-Request-ID", requestId);
+  return NextResponse.json(requestId ? { ...body, request_id: requestId } : body, {
+    status,
+    headers,
+  });
 }
 
 /** An upstream failure the browser may retry; a throttled refresh keeps its Retry-After. */
-function upstreamError(error: unknown, status: number, code: string): NextResponse {
+function upstreamError(
+  error: unknown,
+  status: number,
+  code: string,
+  requestId?: string,
+): NextResponse {
   const response = jsonError(
     { success: false, message: "Upstream service is temporarily unavailable", code },
     status,
+    requestId,
   );
   if (error instanceof BackendResponseError && error.retryAfter) {
     response.headers.set("Retry-After", error.retryAfter);
@@ -83,7 +105,7 @@ async function forward(
   const incomingContentType = request.headers.get("content-type");
   if (incomingContentType) headers.set("Content-Type", incomingContentType);
 
-  const requestId = request.headers.get("x-request-id");
+  const requestId = sanitizeRequestId(request.headers.get("x-request-id"));
   if (requestId) headers.set("X-Request-ID", requestId);
   const acceptLanguage = request.headers.get("accept-language");
   if (acceptLanguage) headers.set("Accept-Language", acceptLanguage);
@@ -103,6 +125,9 @@ async function handle(
   context: { params: Promise<{ path: string[] }> },
 ): Promise<NextResponse> {
   const { path } = await context.params;
+  const callerRequestId = sanitizeRequestId(request.headers.get("x-request-id"));
+  const fail = (payload: Record<string, unknown>, status: number) =>
+    jsonError(payload, status, callerRequestId);
   let targetPath: string;
   try {
     targetPath = buildTargetPath(path ?? [], request.nextUrl.searchParams.toString());
@@ -111,7 +136,7 @@ async function handle(
     // protocol-relative, traversal, encoded-slash and malformed inputs.
     backendUrl(targetPath);
   } catch {
-    return jsonError(
+    return fail(
       { success: false, message: "Invalid request path", code: "invalid_path" },
       400,
     );
@@ -121,7 +146,7 @@ async function handle(
   if (isMutating) {
     const csrfOk = await validateMutationCsrf(request);
     if (!csrfOk) {
-      return jsonError(
+      return fail(
         { success: false, message: "CSRF validation failed", code: "csrf_invalid" },
         403,
       );
@@ -133,7 +158,7 @@ async function handle(
   // actually received (catches a missing/lying Content-Length header).
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
   if (declaredLength > serverEnv.BFF_MAX_BODY_BYTES) {
-    return jsonError(
+    return fail(
       { success: false, message: "Request body too large", code: "payload_too_large" },
       413,
     );
@@ -148,7 +173,7 @@ async function handle(
         : await request.arrayBuffer();
     } catch (error) {
       if (!(error instanceof BodyTooLargeError)) throw error;
-      return jsonError(
+      return fail(
         { success: false, message: "Request body too large", code: "payload_too_large" },
         413,
       );
@@ -157,14 +182,14 @@ async function handle(
   const upstreamTimeoutMs = isUpload ? UPLOAD_UPSTREAM_TIMEOUT_MS : undefined;
 
   if (body && body.byteLength > serverEnv.BFF_MAX_BODY_BYTES) {
-    return jsonError(
+    return fail(
       { success: false, message: "Request body too large", code: "payload_too_large" },
       413,
     );
   }
 
   const startedAt = Date.now();
-  const requestId = request.headers.get("x-request-id");
+  const requestId = callerRequestId;
   let accessToken = await getAccessToken();
   try {
     if (!accessToken) {
@@ -177,7 +202,7 @@ async function handle(
       startedAt,
       requestId,
     );
-    return upstreamError(error, status, code);
+    return upstreamError(error, status, code, callerRequestId);
   }
 
   let upstream: Response;
@@ -197,7 +222,7 @@ async function handle(
       startedAt,
       requestId,
     );
-    return upstreamError(error, status, code);
+    return upstreamError(error, status, code, callerRequestId);
   }
 
   if (upstream.status === 401) {
@@ -213,9 +238,9 @@ async function handle(
       operation: request.method,
       upstreamPath: `/${(path ?? []).join("/")}/`,
       status: upstream.status,
-      requestId: request.headers.get("x-request-id"),
+      requestId: callerRequestId,
     });
-    return jsonError(
+    return fail(
       { success: false, message: "Upstream service error", code: "upstream_redirect" },
       502,
     );
@@ -236,6 +261,12 @@ async function handle(
   const retryAfter = upstream.headers.get("retry-after");
   if (retryAfter) responseHeaders.set("Retry-After", retryAfter);
 
+  // A 204/205/304 must have a null body: handing the Response constructor even
+  // an empty buffer throws, which turned every successful DELETE (Django
+  // answers 204) into a 500 for the student although the delete had happened.
+  if (NULL_BODY_STATUSES.has(upstream.status)) {
+    return new NextResponse(null, { status: upstream.status, headers: responseHeaders });
+  }
   const responseBody = await upstream.arrayBuffer();
   return new NextResponse(responseBody, { status: upstream.status, headers: responseHeaders });
 }

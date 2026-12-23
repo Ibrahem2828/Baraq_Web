@@ -8,11 +8,12 @@ import { useIsClient } from "@/lib/utils/use-is-client";
 import { Reveal } from "@/components/motion/Reveal";
 import { CharacterGrid } from "@/components/brand/CharacterGrid";
 import { ExamCountdownCard } from "@/features/exams/ExamCountdownCard";
+import { MistakesDueCard } from "@/features/mistakes/MistakesDueCard";
 import { StudyReferenceCard } from "@/features/health/StudyReferenceCard";
 import { HomeHero } from "@/features/home/HomeHero";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 
 export default function HomePage() {
   const t = useTranslations();
@@ -34,6 +35,7 @@ export default function HomePage() {
       <HomeHero name={mounted ? user?.full_name : undefined} />
 
       <div className="mb-8 grid gap-4 empty:hidden sm:grid-cols-2">
+        <MistakesDueCard />
         <ExamCountdownCard />
         <StudyReferenceCard />
       </div>
@@ -43,11 +45,7 @@ export default function HomePage() {
         {today.isPending ? (
           <LoadingState />
         ) : today.isError ? (
-          <ErrorState
-            title={t("errors.UNKNOWN")}
-            retryLabel={t("common.retry")}
-            onRetry={() => today.refetch()}
-          />
+          <ApiErrorState error={today.error} onRetry={() => today.refetch()} />
         ) : today.data.tasks.length === 0 ? (
           <TodayEmpty />
         ) : (

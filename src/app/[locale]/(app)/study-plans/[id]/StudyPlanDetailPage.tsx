@@ -22,9 +22,8 @@ import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { EditDetailsDialog } from "@/components/ui/EditDetailsDialog";
 import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { isApiError } from "@/lib/api/errors";
 
 /** Tasks grouped by day, days and tasks in plan order. */
 function byDay(tasks: StudyTask[]): Array<[string, StudyTask[]]> {
@@ -60,11 +59,7 @@ export function StudyPlanDetailPage({ id }: { id: string }) {
   if (plan.isPending) return <LoadingState label={t("common.loading")} />;
   if (plan.isError || !plan.data) {
     return (
-      <ErrorState
-        title={isApiError(plan.error) ? t(`errors.${plan.error.code}`) : t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => plan.refetch()}
-      />
+      <ApiErrorState error={plan.error} onRetry={() => plan.refetch()} />
     );
   }
 

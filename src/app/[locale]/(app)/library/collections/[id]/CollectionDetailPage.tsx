@@ -20,7 +20,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { detailHref } from "@/lib/routing/detail-href";
 
@@ -49,11 +49,7 @@ export function CollectionDetailPage({ id }: { id: string }) {
   if (collection.isPending) return <LoadingState label={t("common.loading")} />;
   if (collection.isError || !collection.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => collection.refetch()}
-      />
+      <ApiErrorState error={collection.error} onRetry={() => collection.refetch()} />
     );
   }
 
@@ -98,12 +94,7 @@ export function CollectionDetailPage({ id }: { id: string }) {
         {sources.isPending ? (
           <LoadingState label={t("common.loading")} />
         ) : sources.isError ? (
-          <ErrorState
-            title={t("errors.UNKNOWN")}
-            retryLabel={t("common.retry")}
-            onRetry={() => sources.refetch()}
-            className="m-5"
-          />
+          <ApiErrorState error={sources.error} onRetry={() => sources.refetch()} className="m-5" />
         ) : sourceItems.length === 0 ? (
           <EmptyState
             title={t("emptyStates.generic.title")}

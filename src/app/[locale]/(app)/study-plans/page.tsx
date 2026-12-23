@@ -10,7 +10,7 @@ import type { StudyPlan, StudyPlanStatus } from "@/types/domain";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { ListHero } from "@/components/lists/ListHero";
@@ -100,11 +100,7 @@ export default function StudyPlansPage() {
       {plans.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : plans.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => plans.refetch()}
-        />
+        <ApiErrorState error={plans.error} onRetry={() => plans.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           title={t("emptyStates.studyPlans.title")}

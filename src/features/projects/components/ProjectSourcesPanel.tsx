@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { detailHref } from "@/lib/routing/detail-href";
@@ -49,11 +49,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
       {sources.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : sources.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => sources.refetch()}
-        />
+        <ApiErrorState error={sources.error} onRetry={() => sources.refetch()} />
       ) : sources.data.items.length === 0 ? (
         <EmptyState
           title={t("workspace.sources.emptyTitle")}

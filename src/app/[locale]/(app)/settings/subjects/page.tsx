@@ -17,13 +17,15 @@ import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useToast } from "@/components/feedback/Toast";
 import { FadeIn } from "@/components/motion/FadeIn";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 export default function SubjectsSettingsPage() {
   const t = useTranslations();
+  const apiErrorMessage = useApiErrorMessage();
   const { toast } = useToast();
   const userSubjects = useUserSubjects();
   const educationStages = useEducationStages();
@@ -54,13 +56,13 @@ export default function SubjectsSettingsPage() {
         setSubjectId("");
         toast({ title: t("settings.subjects.addSubject"), variant: "success" });
       },
-      onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
+      onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
     });
   }
 
   function handleRemove(userSubjectId: number) {
     removeUserSubject.mutate(userSubjectId, {
-      onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
+      onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
     });
   }
 
@@ -73,11 +75,7 @@ export default function SubjectsSettingsPage() {
         {userSubjects.isPending ? (
           <LoadingState />
         ) : userSubjects.isError ? (
-          <ErrorState
-            title={t("errors.UNKNOWN")}
-            retryLabel={t("common.retry")}
-            onRetry={() => userSubjects.refetch()}
-          />
+          <ApiErrorState error={userSubjects.error} onRetry={() => userSubjects.refetch()} />
         ) : userSubjects.data.items.length === 0 ? (
           <EmptyState icon={<BookOpen className="size-6" />} title={t("settings.subjects.empty")} />
         ) : (
@@ -112,11 +110,7 @@ export default function SubjectsSettingsPage() {
           {educationStages.isPending ? (
             <LoadingState />
           ) : educationStages.isError ? (
-            <ErrorState
-              title={t("errors.UNKNOWN")}
-              retryLabel={t("common.retry")}
-              onRetry={() => educationStages.refetch()}
-            />
+            <ApiErrorState error={educationStages.error} onRetry={() => educationStages.refetch()} />
           ) : (
             <>
               <Select

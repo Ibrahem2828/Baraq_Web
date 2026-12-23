@@ -14,7 +14,7 @@ import { CharacterAvatar } from "@/components/brand/CharacterAvatar";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 /**
@@ -57,11 +57,7 @@ export function SadaHub({ character }: { character: CharacterDefinition }) {
       {transcriptions.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : transcriptions.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => transcriptions.refetch()}
-        />
+        <ApiErrorState error={transcriptions.error} onRetry={() => transcriptions.refetch()} />
       ) : transcriptions.data.items.length === 0 ? (
         <EmptyState
           title={t("sada.emptyTitle")}

@@ -17,12 +17,14 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { useToast } from "@/components/feedback/Toast";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 /** Edit the study profile after onboarding: student type, stage or study year, focus, goal and daily hours (same fields as the mobile app). */
 export function StudyProfileCard() {
   const t = useTranslations();
+  const apiErrorMessage = useApiErrorMessage();
   const { toast } = useToast();
   const profile = useStudentProfile();
   const stages = useEducationStages();
@@ -53,16 +55,15 @@ export function StudyProfileCard() {
     }
     update.mutate(payload, {
       onSuccess: () => toast({ title: t("common.save"), variant: "success" }),
-      onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
+      onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
     });
   });
 
   if (profile.isPending || stages.isPending) return <LoadingState />;
   if (profile.isError || stages.isError) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
+      <ApiErrorState
+        error={profile.error ?? stages.error}
         onRetry={() => {
           void profile.refetch();
           void stages.refetch();

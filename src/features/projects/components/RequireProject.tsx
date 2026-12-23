@@ -8,7 +8,7 @@ import { useActiveProject } from "../ActiveProjectContext";
 import { useProjects } from "../hooks/useProjects";
 import { CreateProjectDialog } from "./CreateProjectDialog";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
@@ -42,11 +42,7 @@ function ProjectGate({ invalidSelection }: { invalidSelection: boolean }) {
   if (projects.isPending) return <LoadingState label={t("common.loading")} />;
   if (projects.isError) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => projects.refetch()}
-      />
+      <ApiErrorState error={projects.error} onRetry={() => projects.refetch()} />
     );
   }
 

@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -18,6 +17,13 @@ import { ApiError } from "@/lib/api/errors";
 import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { syncNativeTextValues } from "@/lib/forms/sync-native-values";
+import { useIsClient } from "@/lib/utils/use-is-client";
+import {
+  clearPendingVerification,
+  readPendingVerification,
+  savePendingVerification,
+  secondsUntil,
+} from "@/lib/auth/pending-verification";
 
 const OTP_ERROR_MESSAGE_KEY: Record<string, string> = {
   otp_expired: "auth.verifyEmail.codeExpired",
@@ -25,41 +31,34 @@ const OTP_ERROR_MESSAGE_KEY: Record<string, string> = {
   otp_invalid: "auth.verifyEmail.codeInvalid",
 };
 
-function readPositiveSeconds(value: string | null): number | null {
-  if (value === null || !/^\d+$/.test(value)) return null;
-  return Number(value);
-}
-
 function maskEmail(email: string): string {
   const [local, domain] = email.split("@");
   if (!local || !domain) return email;
   return `${local.slice(0, 2)}${"•".repeat(Math.max(1, Math.min(local.length - 2, 4)))}@${domain}`;
 }
 
-// `useSearchParams()` (for the `?email=` carried over from registration/login)
-// opts a page out of static rendering unless isolated behind Suspense — same
-// reasoning as the login page.
+// The address being verified is handed over through sessionStorage by the
+// register/login pages (see lib/auth/pending-verification), never the URL.
+// sessionStorage does not exist on the server, so the form only mounts after
+// hydration.
 export default function VerifyEmailPage() {
-  return (
-    <Suspense fallback={<LoadingState />}>
-      <VerifyEmailForm />
-    </Suspense>
-  );
+  const mounted = useIsClient();
+  return mounted ? <VerifyEmailForm /> : <LoadingState />;
 }
 
 function VerifyEmailForm() {
   const t = useTranslations();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email") ?? "";
+  const [pending] = useState(readPendingVerification);
+  const email = pending?.email ?? "";
   const verifyEmail = useVerifyEmail();
   const resendOtp = useResendOtp();
   const { toast } = useToast();
   const resolveApiError = useApiErrorMessage();
-  const initialCooldown = readPositiveSeconds(searchParams.get("resend_after")) ?? 0;
-  const initialExpiry = readPositiveSeconds(searchParams.get("expires_in"));
-  const [cooldown, setCooldown] = useState(initialCooldown);
-  const [expiresIn, setExpiresIn] = useState<number | null>(initialExpiry);
+  const [cooldown, setCooldown] = useState(() => secondsUntil(pending?.resendAt ?? null));
+  const [expiresIn, setExpiresIn] = useState<number | null>(() =>
+    pending?.expiresAt ? secondsUntil(pending.expiresAt) : null,
+  );
 
   const {
     register,
@@ -87,7 +86,10 @@ function VerifyEmailForm() {
     verifyEmail.mutate(
       { email, code: data.code },
       {
-        onSuccess: () => router.replace("/onboarding/welcome"),
+        onSuccess: () => {
+          clearPendingVerification();
+          router.replace("/onboarding/welcome");
+        },
         onError: (error) => {
           const backendCode =
             error instanceof ApiError
@@ -111,10 +113,15 @@ function VerifyEmailForm() {
 
   function handleResend() {
     resendOtp.mutate(email, {
-      onSuccess: (pending) => {
+      onSuccess: (sent) => {
         toast({ title: t("auth.verifyEmail.resendSuccess"), variant: "success" });
-        setCooldown(pending.resend_after_seconds);
-        setExpiresIn(pending.expires_in);
+        setCooldown(sent.resend_after_seconds);
+        setExpiresIn(sent.expires_in);
+        savePendingVerification({
+          email,
+          expiresInSeconds: sent.expires_in,
+          resendAfterSeconds: sent.resend_after_seconds,
+        });
       },
       onError: (error) => {
         const retryAfter =

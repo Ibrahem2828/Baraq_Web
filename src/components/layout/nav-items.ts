@@ -15,6 +15,7 @@ import {
   Settings,
   Timer,
   BookOpenText,
+  NotebookPen,
 } from "lucide-react";
 import { useStudentProfile } from "@/features/students/hooks/useStudentProfile";
 import { hasFaculty } from "@/features/health/faculty";
@@ -39,6 +40,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/library", labelKey: "nav.library", icon: Library, primary: true },
   { href: "/study-plans", labelKey: "nav.studyPlans", icon: CalendarCheck, primary: true },
   { href: "/quizzes", labelKey: "nav.quizzes", icon: ListChecks, primary: true },
+  { href: "/mistakes", labelKey: "nav.mistakes", icon: NotebookPen },
   { href: "/exams", labelKey: "nav.exams", icon: Timer },
   { href: "/reference", labelKey: "nav.reference", icon: BookOpenText, facultyOnly: true },
   { href: "/projects", labelKey: "nav.projects", icon: FolderKanban },

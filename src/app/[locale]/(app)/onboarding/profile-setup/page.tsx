@@ -17,12 +17,14 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { useToast } from "@/components/feedback/Toast";
 import { FadeIn } from "@/components/motion/FadeIn";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 export default function ProfileSetupPage() {
   const t = useTranslations();
+  const apiErrorMessage = useApiErrorMessage();
   const router = useRouter();
   const { toast } = useToast();
   const educationStages = useEducationStages();
@@ -49,7 +51,7 @@ export default function ProfileSetupPage() {
     }
     setupProfile.mutate(payload, {
       onSuccess: () => router.push("/onboarding/subjects"),
-      onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
+      onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
     });
   });
 
@@ -60,11 +62,7 @@ export default function ProfileSetupPage() {
       {educationStages.isPending ? (
         <LoadingState />
       ) : educationStages.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => educationStages.refetch()}
-        />
+        <ApiErrorState error={educationStages.error} onRetry={() => educationStages.refetch()} />
       ) : (
         <Card>
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">

@@ -8,7 +8,7 @@ import { CreateProjectDialog } from "@/features/projects/components/CreateProjec
 import type { Project, ProjectStatus } from "@/types/domain";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { ListHero } from "@/components/lists/ListHero";
@@ -78,11 +78,7 @@ export default function ProjectsPage() {
       {projects.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : projects.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => projects.refetch()}
-        />
+        <ApiErrorState error={projects.error} onRetry={() => projects.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           title={t("projects.emptyTitle")}

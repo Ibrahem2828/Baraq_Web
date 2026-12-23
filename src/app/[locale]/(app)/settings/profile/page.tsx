@@ -12,11 +12,12 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { useToast } from "@/components/feedback/Toast";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { StudyProfileCard } from "@/features/students/StudyProfileCard";
 import { syncNativeTextValues } from "@/lib/forms/sync-native-values";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 const profileSchema = z.object({
   full_name: z.string().min(2),
@@ -26,6 +27,7 @@ type ProfileFormInput = z.infer<typeof profileSchema>;
 
 export default function ProfileSettingsPage() {
   const t = useTranslations();
+  const apiErrorMessage = useApiErrorMessage();
   const { toast } = useToast();
   const user = useCurrentUser();
   const updateUser = useUpdateUser();
@@ -47,7 +49,7 @@ export default function ProfileSettingsPage() {
   const submitValidated = handleSubmit((data) => {
     updateUser.mutate(data, {
       onSuccess: () => toast({ title: t("common.save"), variant: "success" }),
-      onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
+      onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
     });
   });
 
@@ -63,11 +65,7 @@ export default function ProfileSettingsPage() {
       {user.isPending ? (
         <LoadingState />
       ) : user.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => user.refetch()}
-        />
+        <ApiErrorState error={user.error} onRetry={() => user.refetch()} />
       ) : (
         <Card className="max-w-lg">
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">

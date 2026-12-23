@@ -13,7 +13,7 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { StructuredText } from "@/components/content/StructuredText";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 
 export function SummaryDetailPage({ id }: { id: string }) {
   const t = useTranslations();
@@ -22,11 +22,7 @@ export function SummaryDetailPage({ id }: { id: string }) {
   if (summary.isPending) return <LoadingState label={t("common.loading")} />;
   if (summary.isError || !summary.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => summary.refetch()}
-      />
+      <ApiErrorState error={summary.error} onRetry={() => summary.refetch()} />
     );
   }
 

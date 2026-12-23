@@ -1,5 +1,8 @@
 "use client";
 
+import { savePendingVerification } from "@/lib/auth/pending-verification";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
+
 import { Suspense, type FormEvent } from "react";
 import { useSearchParams, useRouter as useNativeRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -48,6 +51,7 @@ function LoginForm() {
   const localeRouter = useLocaleRouter();
   const searchParams = useSearchParams();
   const login = useLogin();
+  const resolveApiError = useApiErrorMessage();
   const { toast } = useToast();
 
   const {
@@ -83,15 +87,15 @@ function LoginForm() {
       },
       onError: (error) => {
         if (error instanceof ApiError && error.fieldErrors?.error_code?.[0] === "email_not_verified") {
-          localeRouter.replace(`/verify-email?email=${encodeURIComponent(data.email)}`);
+          savePendingVerification({ email: data.email });
+          localeRouter.replace("/verify-email");
           return;
         }
+        // A 401 here means "wrong email or password", not "session expired".
         const message =
           error instanceof ApiError && error.code === "UNAUTHORIZED"
             ? t("auth.login.invalidCredentials")
-            : error instanceof ApiError
-              ? t(`errors.${error.code}`)
-              : t("errors.UNKNOWN");
+            : resolveApiError(error);
         toast({ title: message, variant: "error" });
       },
     });

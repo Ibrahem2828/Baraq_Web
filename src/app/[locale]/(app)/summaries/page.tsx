@@ -6,7 +6,7 @@ import { FileText } from "lucide-react";
 import { useSummaries } from "@/features/results/hooks/useResults";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 export default function SummariesPage() {
@@ -20,11 +20,7 @@ export default function SummariesPage() {
       {summaries.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : summaries.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => summaries.refetch()}
-        />
+        <ApiErrorState error={summaries.error} onRetry={() => summaries.refetch()} />
       ) : summaries.data.items.length === 0 ? (
         <EmptyState
           icon={<FileText className="size-6" aria-hidden="true" />}

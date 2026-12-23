@@ -1,35 +1,49 @@
 "use client";
 
+import { useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { errorMessageKey } from "./error-messages";
-import { ApiError, isApiError } from "./errors";
+import { describeApiError, type DescribedError } from "./error-messages";
+
+/** A described failure plus the already-translated student-facing text. */
+export interface ResolvedApiError extends DescribedError {
+  message: string;
+}
 
 /**
- * Resolves any thrown value to a user-facing message.
+ * The single error path for lists, forms and boundaries.
  *
- * Prefers the backend's stable domain code (`file_size_limit_exceeded`,
- * `character_not_allowed`, …) so a predictable, actionable failure tells the
- * user what to do, and falls back to the normalized class before finally
- * reaching "unexpected error". Pages previously hardcoded
- * `t("errors.UNKNOWN")` for every failure, which is how a plan-limit
- * rejection reached the user as "حدث خطأ غير متوقع".
+ * Resolves any thrown value to localized text chosen by status/backend code
+ * (`describeApiError`); the server's own words are never shown. A backend
+ * code we have not mapped yet degrades to the class-level message, and a
+ * non-ApiError degrades to "unexpected error" -- never to a crash and never to
+ * an exception message.
  */
-export function useApiErrorMessage() {
+export function useApiError() {
   const t = useTranslations();
 
-  return function resolve(error: unknown): string {
-    if (!isApiError(error)) return t("errors.UNKNOWN");
-    const key = errorMessageKey(error as ApiError);
-    // next-intl throws on a missing key; a backend code we have not mapped
-    // yet must degrade to the class-level message, never to a crash.
-    try {
-      return t(key);
-    } catch {
+  return useCallback(
+    (error: unknown): ResolvedApiError => {
+      const described = describeApiError(error);
+      let message: string;
       try {
-        return t(`errors.${(error as ApiError).code}`);
+        message = t(described.messageKey);
       } catch {
-        return t("errors.UNKNOWN");
+        try {
+          // next-intl throws on a missing key: fall back to the class message.
+          const classKey = `errors.${(error as { code?: string })?.code ?? "UNKNOWN"}`;
+          message = t(classKey);
+        } catch {
+          message = t("errors.UNKNOWN");
+        }
       }
-    }
-  };
+      return { ...described, message };
+    },
+    [t],
+  );
+}
+
+/** Back-compat: just the message string. */
+export function useApiErrorMessage() {
+  const resolve = useApiError();
+  return useCallback((error: unknown): string => resolve(error).message, [resolve]);
 }

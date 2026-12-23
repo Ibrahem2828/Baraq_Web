@@ -22,7 +22,7 @@ import type { CharacterDefinition, CharacterKey } from "@/config/characters";
 import { CharacterAvatar } from "@/components/brand/CharacterAvatar";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/feedback/Toast";
 import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
@@ -94,11 +94,7 @@ export function CharacterConversation({ character }: { character: CharacterDefin
           </li>
         ) : jobs.isError ? (
           <li>
-            <ErrorState
-              title={t("errors.UNKNOWN")}
-              retryLabel={t("common.retry")}
-              onRetry={() => jobs.refetch()}
-            />
+            <ApiErrorState error={jobs.error} onRetry={() => jobs.refetch()} />
           </li>
         ) : count === 0 && !sending ? (
           <li>

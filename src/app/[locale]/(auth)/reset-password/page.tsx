@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,8 +35,17 @@ export default function ResetPasswordPage() {
 function ResetPasswordForm() {
   const t = useTranslations();
   const searchParams = useSearchParams();
-  const uid = searchParams.get("uid") ?? "";
-  const token = searchParams.get("token") ?? "";
+  // Read once, then scrub the URL: the reset token must not linger in the
+  // address bar, browser history or a later `Referer`.
+  const [{ uid, token }] = useState(() => ({
+    uid: searchParams.get("uid") ?? "",
+    token: searchParams.get("token") ?? "",
+  }));
+  useEffect(() => {
+    if (window.location.search) {
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+    }
+  }, []);
   const isValidLink = TOKEN_PATTERN.test(uid) && TOKEN_PATTERN.test(token);
   const confirmReset = useConfirmPasswordReset();
 

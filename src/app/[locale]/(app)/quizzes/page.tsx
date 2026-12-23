@@ -6,12 +6,11 @@ import { CircleQuestionMark, Clock, FileQuestionMark, FolderKanban, Repeat } fro
 import { Link } from "@/i18n/navigation";
 import { CHARACTERS } from "@/config/characters";
 import { useQuizzes } from "@/features/quizzes/hooks/useQuizzes";
-import { isApiError } from "@/lib/api/errors";
 import type { DifficultyLevel, QuizStatus } from "@/types/domain";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { ListHero } from "@/components/lists/ListHero";
@@ -96,13 +95,7 @@ export default function QuizzesPage() {
       {quizzes.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : quizzes.isError ? (
-        <ErrorState
-          title={
-            isApiError(quizzes.error) ? t(`errors.${quizzes.error.code}`) : t("errors.UNKNOWN")
-          }
-          retryLabel={t("common.retry")}
-          onRetry={() => quizzes.refetch()}
-        />
+        <ApiErrorState error={quizzes.error} onRetry={() => quizzes.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<FileQuestionMark className="size-6" aria-hidden="true" />}

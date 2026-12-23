@@ -17,7 +17,6 @@ import {
   OpenSourceLink,
   OpenProjectLink,
 } from "@/features/results/components/RelatedArtifactLinks";
-import { isApiError } from "@/lib/api/errors";
 import type { QuizStatus } from "@/types/domain";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
@@ -26,9 +25,10 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { EditDetailsDialog } from "@/components/ui/EditDetailsDialog";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { detailHref } from "@/lib/routing/detail-href";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 const STATUS_BADGE_VARIANT: Record<QuizStatus, "neutral" | "success" | "warning"> = {
   draft: "neutral",
@@ -48,6 +48,7 @@ function QuizAiJobSourceLink({ aiRequestId }: { aiRequestId: string }) {
 
 export function QuizDetailPage({ id }: { id: string }) {
   const t = useTranslations();
+  const apiErrorMessage = useApiErrorMessage();
   const locale = useLocale();
   const router = useRouter();
 
@@ -66,11 +67,7 @@ export function QuizDetailPage({ id }: { id: string }) {
   if (quiz.isPending) return <LoadingState label={t("common.loading")} />;
   if (quiz.isError || !quiz.data) {
     return (
-      <ErrorState
-        title={isApiError(quiz.error) ? t(`errors.${quiz.error.code}`) : t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => quiz.refetch()}
-      />
+      <ApiErrorState error={quiz.error} onRetry={() => quiz.refetch()} />
     );
   }
 
@@ -83,7 +80,7 @@ export function QuizDetailPage({ id }: { id: string }) {
         router.push(detailHref("quizzes/attempts", result.attempt_id));
       },
       onError: (error) => {
-        setStartError(isApiError(error) ? t(`errors.${error.code}`) : t("errors.UNKNOWN"));
+        setStartError(apiErrorMessage(error));
       },
     });
   }

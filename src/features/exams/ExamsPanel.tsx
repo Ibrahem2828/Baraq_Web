@@ -11,7 +11,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { useToast } from "@/components/feedback/Toast";
 import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 import { useUserSubjects } from "@/features/subjects/hooks/useSubjects";
@@ -174,7 +174,7 @@ export function ExamsPanel() {
   if (exams.isPending) return <LoadingState />;
   if (exams.isError) {
     return (
-      <ErrorState title={t("loadError")} retryLabel={t("retry")} onRetry={() => exams.refetch()} />
+      <ApiErrorState title={t("loadError")} error={exams.error} onRetry={() => exams.refetch()} />
     );
   }
 
