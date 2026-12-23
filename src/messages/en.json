@@ -2,6 +2,7 @@
   "common": {
     "appName": "برّاق",
     "loading": "Loading...",
+    "loadingSlow": "This is taking longer than usual. Check your connection, or reload the page.",
     "retry": "Retry",
     "cancel": "Cancel",
     "save": "Save",
@@ -32,7 +33,15 @@
     "deleteConfirmTitle": "Delete permanently?",
     "deleteConfirmDescription": "This action cannot be undone.",
     "titleField": "Title",
-    "descriptionField": "Description"
+    "descriptionField": "Description",
+    "loadingScreen": {
+      "routeTitle": "Getting برّاق ready",
+      "routeDescription": "Setting up everything you need to start",
+      "sectionTitle": "Getting your workspace ready",
+      "sectionDescription": "This will only take a moment",
+      "reload": "Reload the page",
+      "a11y": "Loading"
+    }
   },
   "nav": {
     "home": "Home",
