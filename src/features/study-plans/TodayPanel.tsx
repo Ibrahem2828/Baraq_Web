@@ -5,6 +5,8 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TaskRow } from "@/features/study-plans/TaskRow";
+import { CharacterAvatar } from "@/components/brand/CharacterAvatar";
+import { CHARACTERS } from "@/config/characters";
 import type { TodayTask } from "@/types/domain";
 
 /**
@@ -66,7 +68,7 @@ export function TodayPanel({
         aria-label={t("home.todayTasks")}
       >
         <div
-          className="h-full rounded-full bg-[color:var(--color-accent-solid)] transition-[width] duration-[var(--duration-normal)]"
+          className="h-full rounded-full bg-[color:var(--color-accent-solid)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-accent-solid)_78%,white),var(--color-accent-solid))] transition-[width] duration-[var(--duration-normal)]"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -92,16 +94,18 @@ export function TodayPanel({
 export function TodayEmpty() {
   const t = useTranslations();
   return (
-    <Card className="flex flex-col items-start gap-3 p-6">
-      <h3 className="text-base font-semibold text-[color:var(--color-ink)]">
-        {t("home.noPlanTitle")}
-      </h3>
-      <p className="max-w-prose text-sm text-[color:var(--color-ink-soft)]">
-        {t("home.noPlanBody")}
-      </p>
-      <Button asChild className="mt-1">
-        <Link href="/characters/khota">{t("home.noPlanAction")}</Link>
-      </Button>
+    <Card className="flex flex-wrap items-center gap-x-6 gap-y-4 p-6">
+      {/* Khota is who builds the plan, so Khota is who is standing here. */}
+      <CharacterAvatar character={CHARACTERS.khota} size="xl" className="shrink-0" />
+      <div className="flex min-w-0 flex-1 basis-64 flex-col items-start gap-3">
+        <h3 className="text-lg font-bold text-[color:var(--color-ink)]">{t("home.noPlanTitle")}</h3>
+        <p className="max-w-prose text-sm text-[color:var(--color-ink-soft)]">
+          {t("home.noPlanBody")}
+        </p>
+        <Button asChild className="mt-1">
+          <Link href="/characters/khota">{t("home.noPlanAction")}</Link>
+        </Button>
+      </div>
     </Card>
   );
 }
