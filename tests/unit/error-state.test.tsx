@@ -19,6 +19,7 @@ describe("ErrorState", () => {
     const onRetry = vi.fn();
     render(<ErrorState title="خطأ" onRetry={onRetry} />);
 
+    expect(screen.getByRole("heading", { level: 2, name: "خطأ" })).toBeInTheDocument();
     const retry = screen.getByRole("button", { name: "إعادة المحاولة" });
     fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledOnce();

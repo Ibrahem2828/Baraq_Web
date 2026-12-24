@@ -142,12 +142,12 @@ export default function QuizzesPage() {
                       index={index}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <h3
+                        <h2
                           dir="auto"
                           className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
                         >
                           {quiz.title}
-                        </h3>
+                        </h2>
                         <StatusDot color={SPINE[quiz.status]}>
                           {t(`quizzes.status.${quiz.status}`)}
                         </StatusDot>

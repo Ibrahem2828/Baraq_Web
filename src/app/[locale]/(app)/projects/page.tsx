@@ -114,12 +114,12 @@ export default function ProjectsPage() {
                     index={index}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <h3
+                      <h2
                         dir="auto"
                         className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
                       >
                         {project.title}
-                      </h3>
+                      </h2>
                       <StatusDot color={spineColor(project)}>
                         {t(`projects.status.${project.status}`)}
                       </StatusDot>

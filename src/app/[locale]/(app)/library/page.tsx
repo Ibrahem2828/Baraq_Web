@@ -150,12 +150,12 @@ export default function LibraryPage() {
                       <TypeIcon className="size-5" aria-hidden="true" />
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <h3
+                      <h2
                         dir="auto"
                         className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
                       >
                         {source.title}
-                      </h3>
+                      </h2>
                       <p className="text-sm text-[color:var(--color-ink-soft)]">
                         {t(`lists.library.type.${source.source_type}`)}
                       </p>
@@ -211,12 +211,12 @@ export default function LibraryPage() {
                 <span className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[color:var(--color-bg-soft)] text-[color:var(--color-ink-soft)]">
                   <FolderOpen className="size-5" aria-hidden="true" />
                 </span>
-                <h3
+                <h2
                   dir="auto"
                   className="line-clamp-2 min-w-0 flex-1 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
                 >
                   {collection.name}
-                </h3>
+                </h2>
               </div>
               {collection.description ? (
                 <p dir="auto" className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]">

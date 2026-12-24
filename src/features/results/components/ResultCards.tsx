@@ -42,7 +42,7 @@ export function SummaryCards({ items }: { items: Summary[] }) {
     <ResultGrid items={items} href={(item) => detailHref("summaries", item.id)}>
       {(summary) => (
         <>
-          <h3 className="text-base font-bold text-[color:var(--color-ink)]">{summary.title}</h3>
+          <h2 className="text-base font-bold text-[color:var(--color-ink)]">{summary.title}</h2>
           <p className="line-clamp-4 text-sm text-[color:var(--color-ink-soft)]">{summary.short_summary}</p>
         </>
       )}
@@ -57,7 +57,7 @@ export function RecommendationCards({ items }: { items: StudentRecommendation[] 
       {(recommendation) => (
         <>
           <div className="flex items-start justify-between gap-3">
-            <h3 className="text-base font-bold text-[color:var(--color-ink)]">{recommendation.title}</h3>
+            <h2 className="text-base font-bold text-[color:var(--color-ink)]">{recommendation.title}</h2>
             {!recommendation.is_read ? (
               <span
                 className="mt-1.5 size-2 shrink-0 rounded-full bg-[color:var(--color-accent-solid)]"
@@ -84,7 +84,7 @@ export function TranscriptionCards({ items }: { items: Transcription[] }) {
     <ResultGrid items={items} href={(item) => detailHref("transcriptions", item.id)}>
       {(transcription) => (
         <>
-          <h3 className="text-base font-bold text-[color:var(--color-ink)]">{transcription.title}</h3>
+          <h2 className="text-base font-bold text-[color:var(--color-ink)]">{transcription.title}</h2>
           {transcription.duration_seconds > 0 ? (
             <p className="text-sm text-[color:var(--color-ink-soft)]">
               {t("transcriptions.duration", {

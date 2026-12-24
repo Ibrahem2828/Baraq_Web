@@ -31,7 +31,7 @@ export function ErrorState({
       <div className="flex size-12 items-center justify-center rounded-full bg-[color:var(--color-destructive)]/15 text-[color:var(--color-destructive)]">
         <AlertTriangle className="size-6" aria-hidden="true" />
       </div>
-      <h3 className="text-base font-semibold text-[color:var(--color-ink)]">{title}</h3>
+      <h2 className="text-base font-semibold text-[color:var(--color-ink)]">{title}</h2>
       {description ? (
         <p className="max-w-sm text-sm text-[color:var(--color-ink-soft)]">{description}</p>
       ) : null}

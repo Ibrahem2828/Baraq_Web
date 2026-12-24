@@ -14,6 +14,7 @@
     "next": "Next",
     "skip": "Skip",
     "seeAll": "See all",
+    "progressLabel": "Progress",
     "comingSoon": "Coming soon",
     "offline": "No internet connection. We'll retry automatically.",
     "requiredField": "This field is required",

@@ -61,10 +61,8 @@ export function AIJobFeedback({ publicId, kind = "generic", className }: AIJobFe
             <X className="size-4" aria-hidden="true" />
           </IconButton>
         </div>
-        <p
-          className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[color:var(--color-ink-soft)]"
-          aria-label={t("savedLabel", { value: shown.rating, label })}
-        >
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[color:var(--color-ink-soft)]">
+          <span className="sr-only">{t("savedLabel", { value: shown.rating, label })}</span>
           <span className="flex items-center gap-0.5" aria-hidden="true">
             {RATING_VALUES.map((value) => (
               <Star key={value} className={cn("size-4", starTone(value <= shown.rating))} />

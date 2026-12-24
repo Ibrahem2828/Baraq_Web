@@ -12,7 +12,7 @@ describe("EmptyState", () => {
       />,
     );
 
-    expect(screen.getByText("Your library is empty")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Your library is empty" })).toBeInTheDocument();
     expect(screen.getByText("Upload your first study source to get started")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Upload a source" })).toBeInTheDocument();
   });
