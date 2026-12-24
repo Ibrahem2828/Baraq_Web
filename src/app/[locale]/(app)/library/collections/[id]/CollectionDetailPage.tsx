@@ -6,6 +6,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { EditDetailsDialog } from "@/components/ui/EditDetailsDialog";
 import { useQuery } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query/keys";
 import { Button } from "@/components/ui/Button";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -40,7 +41,7 @@ export function CollectionDetailPage({ id }: { id: string }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const sources = useQuery({
-    queryKey: ["sourceCollections", "sources", id] as const,
+    queryKey: queryKeys.sources.collectionSources(id),
     queryFn: () => listCollectionSources(id),
     enabled: Boolean(id),
   });

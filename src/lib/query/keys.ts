@@ -24,6 +24,7 @@ function idKey(id: string | number): string {
 export const queryKeys = {
   auth: {
     me: () => ["auth", "me"] as const,
+    session: () => ["auth", "session"] as const,
     studentProfile: () => ["auth", "studentProfile"] as const,
   },
   subjects: {
@@ -51,6 +52,8 @@ export const queryKeys = {
     detail: (id: string | number) => ["quizzes", "detail", idKey(id)] as const,
     attempts: (filters?: Record<string, unknown>) => ["quizAttempts", "list", filters] as const,
     attempt: (id: string | number) => ["quizAttempts", "detail", idKey(id)] as const,
+    attemptResult: (id: string | number) =>
+      ["quizAttempts", "detail", idKey(id), "result"] as const,
     questionBank: (filters?: Record<string, unknown>) => ["questionBank", "list", filters] as const,
   },
   sources: {
@@ -61,6 +64,8 @@ export const queryKeys = {
     collections: (filters?: Record<string, unknown>) =>
       ["sourceCollections", "list", filters] as const,
     collection: (id: string | number) => ["sourceCollections", "detail", idKey(id)] as const,
+    collectionSources: (id: string | number) =>
+      ["sourceCollections", "sources", idKey(id)] as const,
   },
   wallet: {
     all: ["wallet"] as const,
@@ -72,10 +77,15 @@ export const queryKeys = {
     list: (filters?: Record<string, unknown>) => ["aiJobs", "list", filters] as const,
     detail: (publicId: string) => ["aiJobs", "detail", publicId] as const,
     feedback: (publicId: string) => ["aiJobs", "feedback", publicId] as const,
+    /** Positional lookup of the completed job behind a result (id stays numeric/undefined). */
+    resultRating: (character: string, resultType: string, id: number | undefined) =>
+      ["aiJobs", "result-rating", character, resultType, id] as const,
   },
   results: {
     recommendations: (filters?: Record<string, unknown>) =>
       ["recommendations", "list", filters] as const,
+    /** Prefix shared by every recommendation list query regardless of filters. */
+    recommendationLists: () => ["recommendations", "list"] as const,
     recommendation: (id: string | number) => ["recommendations", "detail", idKey(id)] as const,
     summaries: (filters?: Record<string, unknown>) => ["summaries", "list", filters] as const,
     summary: (id: string | number) => ["summaries", "detail", idKey(id)] as const,
@@ -89,10 +99,20 @@ export const queryKeys = {
   },
   notifications: {
     list: (filters?: Record<string, unknown>) => ["notifications", "list", filters] as const,
+    /** Prefix shared by every notification list query regardless of filters. */
+    lists: () => ["notifications", "list"] as const,
     unreadCount: () => ["notifications", "unreadCount"] as const,
   },
   support: {
     tickets: (filters?: Record<string, unknown>) => ["supportTickets", "list", filters] as const,
+    /** Prefix shared by every ticket list query regardless of filters. */
+    lists: () => ["supportTickets", "list"] as const,
     ticket: (id: string | number) => ["supportTickets", "detail", idKey(id)] as const,
+  },
+  memberships: {
+    list: () => ["memberships", "list"] as const,
+  },
+  join: {
+    linkPreview: () => ["join", "linkPreview"] as const,
   },
 } as const;

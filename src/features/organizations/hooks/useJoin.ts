@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query/keys";
 
 import {
   confirmInvitation,
@@ -11,7 +12,7 @@ import {
 
 export function useMyMemberships() {
   return useQuery({
-    queryKey: ["memberships", "list"] as const,
+    queryKey: queryKeys.memberships.list(),
     queryFn: listMyMemberships,
   });
 }
@@ -26,7 +27,7 @@ export function useMyMemberships() {
  */
 export function useInvitationLinkPreview(token: string | null) {
   return useQuery({
-    queryKey: ["join", "linkPreview"] as const,
+    queryKey: queryKeys.join.linkPreview(),
     queryFn: () => previewInvitation({ token: token as string }),
     enabled: Boolean(token),
     gcTime: 0,
@@ -52,7 +53,7 @@ export function useConfirmInvitation() {
     onSuccess: () => {
       // Confirming creates a pending request, not a membership -- but the
       // memberships view is where the learner watches for the decision.
-      queryClient.invalidateQueries({ queryKey: ["memberships", "list"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.memberships.list() });
     },
   });
 }

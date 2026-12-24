@@ -33,7 +33,7 @@ export function useMarkRecommendationRead() {
     mutationFn: markRecommendationRead,
     onSuccess: (data) => {
       queryClient.setQueryData(queryKeys.results.recommendation(data.id), data);
-      queryClient.invalidateQueries({ queryKey: ["recommendations", "list"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.results.recommendationLists() });
     },
   });
 }

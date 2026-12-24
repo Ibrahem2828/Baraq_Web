@@ -108,10 +108,7 @@ export function useSubmitAttempt(attemptId: number | string) {
       // submit returns the graded QuizResult, not a QuizAttemptDetail — cache it
       // under the same key useAttemptResult reads, and refetch the attempt detail
       // (separately shaped) so its `status` flips to "submitted".
-      queryClient.setQueryData(
-        [...queryKeys.quizzes.attempt(attemptId), "result"] as const,
-        result,
-      );
+      queryClient.setQueryData(queryKeys.quizzes.attemptResult(attemptId), result);
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.attempt(attemptId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.attempts() });
     },
@@ -120,7 +117,7 @@ export function useSubmitAttempt(attemptId: number | string) {
 
 export function useAttemptResult(attemptId: number | string, enabled = true) {
   return useQuery({
-    queryKey: [...queryKeys.quizzes.attempt(attemptId), "result"] as const,
+    queryKey: queryKeys.quizzes.attemptResult(attemptId),
     queryFn: () => getAttemptResult(attemptId),
     enabled,
   });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query/keys";
 import type { AIJobCharacter } from "@/types/domain";
 import { listAIJobs } from "../api/aiJobsApi";
 import { matchesResultJob } from "../rating";
@@ -23,7 +24,7 @@ export function useResultJobId(args: {
   const { character, resultType, resultId, enabled = true } = args;
   const id = typeof resultId === "number" && Number.isSafeInteger(resultId) && resultId > 0 ? resultId : undefined;
   const query = useQuery<string | undefined>({
-    queryKey: ["aiJobs", "result-rating", character, resultType, id],
+    queryKey: queryKeys.aiJobs.resultRating(character, resultType, id),
     enabled: Boolean(enabled && id),
     staleTime: 60_000,
     retry: false,

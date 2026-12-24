@@ -50,7 +50,7 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
 /** Whether there is a session: a cookie check through /api/auth/session. */
 export function useSession() {
   return useQuery({
-    queryKey: ["auth", "session"],
+    queryKey: queryKeys.auth.session(),
     queryFn: () =>
       fetch("/api/auth/session")
         .then((response) => response.json())
@@ -76,7 +76,7 @@ export function useLogin() {
       postJson<{ user: User }>("/api/auth/login", input),
     onSuccess: (data) => {
       queryClient.setQueryData(queryKeys.auth.me(), data.user);
-      queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.auth.session() });
     },
   });
 }
@@ -89,7 +89,7 @@ export function useVerifyEmail() {
       postJson<{ user: User }>("/api/auth/verify-email", input),
     onSuccess: (data) => {
       queryClient.setQueryData(queryKeys.auth.me(), data.user);
-      queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.auth.session() });
     },
   });
 }

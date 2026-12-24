@@ -32,7 +32,7 @@ export function useCreateTicket() {
     mutationFn: createTicket,
     onSuccess: (ticket) => {
       queryClient.setQueryData(queryKeys.support.ticket(ticket.id), ticket);
-      queryClient.invalidateQueries({ queryKey: ["supportTickets", "list"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.support.lists() });
     },
   });
 }
@@ -51,7 +51,7 @@ export function useReplyToTicket(id: string | number) {
             }
           : current,
       );
-      queryClient.invalidateQueries({ queryKey: ["supportTickets", "list"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.support.lists() });
     },
   });
 }
@@ -62,7 +62,7 @@ export function useCloseTicket() {
     mutationFn: closeTicket,
     onSuccess: (ticket) => {
       queryClient.setQueryData(queryKeys.support.ticket(ticket.id), ticket);
-      queryClient.invalidateQueries({ queryKey: ["supportTickets", "list"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.support.lists() });
     },
   });
 }
