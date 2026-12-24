@@ -4,8 +4,8 @@ import type { MySubscription, SubscriptionPlan } from "@/types/domain";
 
 /**
  * Read-only: subscription checkout/upgrade has no backend implementation yet
- * (see `src/config/feature-flags.ts`, `subscriptionsCheckout: false`) — only
- * fetch functions belong here, never a checkout/upgrade call.
+ * (no payment provider is integrated) — only fetch functions belong here,
+ * never a checkout/upgrade call.
  */
 
 export function getMySubscription() {
