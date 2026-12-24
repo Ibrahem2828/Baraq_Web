@@ -1,4 +1,4 @@
-import type { ApiError } from "./errors";
+import { isApiError, type ApiError } from "./errors";
 
 /**
  * Backend domain code → i18n key under the `errors.domain.*` namespace.
@@ -102,4 +102,27 @@ export function domainErrorMessageKey(code: string | null | undefined): string |
 export function errorMessageKey(error: ApiError): string {
   const domainKey = domainErrorMessageKey(error.backendCode);
   return domainKey ?? `errors.${error.code}`;
+}
+
+/** Minimal translator shape needed to resolve an error message. */
+export type ErrorMessageTranslator = (key: string) => string;
+
+/**
+ * Resolves any thrown value to a user-facing message: backend domain code
+ * first, then the normalized class, then "unexpected error".
+ *
+ * A missing message key must never throw — an unmapped backend code degrades
+ * to the class-level copy instead of crashing the screen reporting an error.
+ */
+export function resolveApiErrorMessage(error: unknown, t: ErrorMessageTranslator): string {
+  if (!isApiError(error)) return t("errors.UNKNOWN");
+  try {
+    return t(errorMessageKey(error));
+  } catch {
+    try {
+      return t(`errors.${error.code}`);
+    } catch {
+      return t("errors.UNKNOWN");
+    }
+  }
 }

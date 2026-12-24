@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { errorMessageKey } from "./error-messages";
-import { ApiError, isApiError } from "./errors";
+import { resolveApiErrorMessage } from "./error-messages";
 
 /**
  * Resolves any thrown value to a user-facing message.
@@ -13,23 +12,15 @@ import { ApiError, isApiError } from "./errors";
  * reaching "unexpected error". Pages previously hardcoded
  * `t("errors.UNKNOWN")` for every failure, which is how a plan-limit
  * rejection reached the user as "حدث خطأ غير متوقع".
+ *
+ * Every screen must go through this shared path (or `resolveApiErrorMessage`)
+ * rather than indexing `t(\`errors.${code}\`)` inline: an unmapped backend code
+ * or missing key would throw during render.
  */
 export function useApiErrorMessage() {
   const t = useTranslations();
 
   return function resolve(error: unknown): string {
-    if (!isApiError(error)) return t("errors.UNKNOWN");
-    const key = errorMessageKey(error as ApiError);
-    // next-intl throws on a missing key; a backend code we have not mapped
-    // yet must degrade to the class-level message, never to a crash.
-    try {
-      return t(key);
-    } catch {
-      try {
-        return t(`errors.${(error as ApiError).code}`);
-      } catch {
-        return t("errors.UNKNOWN");
-      }
-    }
+    return resolveApiErrorMessage(error, t);
   };
 }

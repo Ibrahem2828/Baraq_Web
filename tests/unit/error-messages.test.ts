@@ -5,6 +5,7 @@ import {
   DOMAIN_ERROR_MESSAGE_KEYS,
   domainErrorMessageKey,
   errorMessageKey,
+  resolveApiErrorMessage,
 } from "@/lib/api/error-messages";
 import { ApiError, fromErrorEnvelope } from "@/lib/api/errors";
 
@@ -151,5 +152,78 @@ describe("domain error message mapping", () => {
     );
     expect(error.code).toBe("FORBIDDEN");
     expect(errorMessageKey(error)).toBe("errors.FORBIDDEN");
+  });
+});
+
+/** Mimics next-intl's translator: throws when the key is absent. */
+function translatorFor(messages: unknown) {
+  return (key: string): string => {
+    const value = lookup(messages, key);
+    if (typeof value !== "string") throw new Error(`Missing message: ${key}`);
+    return value;
+  };
+}
+
+describe("resolveApiErrorMessage", () => {
+  it("resolves a mapped backend code to its domain copy in both locales", () => {
+    const error = new ApiError({
+      code: "SUBSCRIPTION_LIMIT",
+      message: "…",
+      status: 403,
+      backendCode: "file_size_limit_exceeded",
+    });
+
+    for (const [locale, messages] of [
+      ["ar", arMessages],
+      ["en", enMessages],
+    ] as const) {
+      const resolved = resolveApiErrorMessage(error, translatorFor(messages));
+      expect(resolved, locale).toBe(lookup(messages, "errors.domain.file_size_limit_exceeded"));
+      expect(resolved, locale).not.toBe(
+        (messages as { errors: { UNKNOWN: string } }).errors.UNKNOWN,
+      );
+    }
+  });
+
+  it("falls back to the class message when the backend code is unmapped", () => {
+    const error = new ApiError({
+      code: "SERVER",
+      message: "…",
+      status: 500,
+      backendCode: "some_future_code",
+    });
+    expect(resolveApiErrorMessage(error, translatorFor(enMessages))).toBe(enMessages.errors.SERVER);
+    expect(resolveApiErrorMessage(error, translatorFor(arMessages))).toBe(arMessages.errors.SERVER);
+  });
+
+  it("returns the UNKNOWN copy for non-ApiError values", () => {
+    const t = translatorFor(enMessages);
+    expect(resolveApiErrorMessage(new Error("boom"), t)).toBe(enMessages.errors.UNKNOWN);
+    expect(resolveApiErrorMessage("nope", t)).toBe(enMessages.errors.UNKNOWN);
+    expect(resolveApiErrorMessage(null, t)).toBe(enMessages.errors.UNKNOWN);
+  });
+
+  it("degrades to the class message when the domain key is missing instead of throwing", () => {
+    const t = (key: string) => {
+      if (key === "errors.SERVER") return "class copy";
+      if (key === "errors.UNKNOWN") return "unknown copy";
+      throw new Error(`Missing message: ${key}`);
+    };
+    const error = new ApiError({
+      code: "SERVER",
+      message: "…",
+      status: 500,
+      backendCode: "file_size_limit_exceeded",
+    });
+    expect(resolveApiErrorMessage(error, t)).toBe("class copy");
+  });
+
+  it("degrades to UNKNOWN when both the domain and class keys are missing", () => {
+    const t = (key: string) => {
+      if (key === "errors.UNKNOWN") return "unknown copy";
+      throw new Error(`Missing message: ${key}`);
+    };
+    const error = new ApiError({ code: "SERVER", message: "…", status: 500 });
+    expect(resolveApiErrorMessage(error, t)).toBe("unknown copy");
   });
 });

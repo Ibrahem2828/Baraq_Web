@@ -26,7 +26,7 @@ import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { isApiError } from "@/lib/api/errors";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 /** Tasks grouped by day, days and tasks in plan order. */
 function byDay(tasks: StudyTask[]): Array<[string, StudyTask[]]> {
@@ -42,6 +42,7 @@ function byDay(tasks: StudyTask[]): Array<[string, StudyTask[]]> {
 export function StudyPlanDetailPage({ id }: { id: string }) {
   const t = useTranslations();
   const locale = useLocale();
+  const resolveApiError = useApiErrorMessage();
   const plan = useStudyPlan(id);
   const router = useRouter();
   const updatePlan = useUpdateStudyPlan(id);
@@ -70,7 +71,7 @@ export function StudyPlanDetailPage({ id }: { id: string }) {
   if (plan.isError || !plan.data) {
     return (
       <ErrorState
-        title={isApiError(plan.error) ? t(`errors.${plan.error.code}`) : t("errors.UNKNOWN")}
+        title={resolveApiError(plan.error)}
         retryLabel={t("common.retry")}
         onRetry={() => plan.refetch()}
       />

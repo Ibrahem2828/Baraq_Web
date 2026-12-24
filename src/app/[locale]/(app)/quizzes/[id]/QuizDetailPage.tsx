@@ -17,7 +17,7 @@ import {
   OpenSourceLink,
   OpenProjectLink,
 } from "@/features/results/components/RelatedArtifactLinks";
-import { isApiError } from "@/lib/api/errors";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 import type { QuizStatus } from "@/types/domain";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
@@ -49,6 +49,7 @@ function QuizAiJobSourceLink({ aiRequestId }: { aiRequestId: string }) {
 export function QuizDetailPage({ id }: { id: string }) {
   const t = useTranslations();
   const locale = useLocale();
+  const resolveApiError = useApiErrorMessage();
   const router = useRouter();
 
   const quiz = useQuiz(id);
@@ -67,7 +68,7 @@ export function QuizDetailPage({ id }: { id: string }) {
   if (quiz.isError || !quiz.data) {
     return (
       <ErrorState
-        title={isApiError(quiz.error) ? t(`errors.${quiz.error.code}`) : t("errors.UNKNOWN")}
+        title={resolveApiError(quiz.error)}
         retryLabel={t("common.retry")}
         onRetry={() => quiz.refetch()}
       />
@@ -83,7 +84,7 @@ export function QuizDetailPage({ id }: { id: string }) {
         router.push(detailHref("quizzes/attempts", result.attempt_id));
       },
       onError: (error) => {
-        setStartError(isApiError(error) ? t(`errors.${error.code}`) : t("errors.UNKNOWN"));
+        setStartError(resolveApiError(error));
       },
     });
   }

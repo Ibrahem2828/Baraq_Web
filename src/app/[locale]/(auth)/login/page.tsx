@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/feedback/Toast";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { ApiError } from "@/lib/api/errors";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { isSafeRedirectPath } from "@/lib/utils/safe-redirect";
 import { syncNativeTextValues } from "@/lib/forms/sync-native-values";
@@ -32,6 +33,7 @@ export default function LoginPage() {
 
 function LoginForm() {
   const t = useTranslations();
+  const resolveApiError = useApiErrorMessage();
   // `next-intl`'s locale-aware router (from `@/i18n/navigation`) always
   // prepends the current locale to whatever path it's given — correct for
   // the internal, locale-free paths used elsewhere on this page (the
@@ -89,9 +91,7 @@ function LoginForm() {
         const message =
           error instanceof ApiError && error.code === "UNAUTHORIZED"
             ? t("auth.login.invalidCredentials")
-            : error instanceof ApiError
-              ? t(`errors.${error.code}`)
-              : t("errors.UNKNOWN");
+            : resolveApiError(error);
         toast({ title: message, variant: "error" });
       },
     });

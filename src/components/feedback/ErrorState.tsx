@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
@@ -15,6 +18,8 @@ export function ErrorState({
   onRetry?: () => void;
   className?: string;
 }) {
+  const t = useTranslations();
+
   return (
     <div
       role="alert"
@@ -32,7 +37,7 @@ export function ErrorState({
       ) : null}
       {onRetry ? (
         <Button variant="outline" size="sm" onClick={onRetry} className="mt-2">
-          {retryLabel ?? "Retry"}
+          {retryLabel ?? t("common.retry")}
         </Button>
       ) : null}
     </div>

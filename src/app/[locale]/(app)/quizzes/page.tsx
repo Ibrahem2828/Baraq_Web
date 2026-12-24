@@ -6,7 +6,7 @@ import { CircleQuestionMark, Clock, FileQuestionMark, FolderKanban, Repeat } fro
 import { Link } from "@/i18n/navigation";
 import { CHARACTERS } from "@/config/characters";
 import { useQuizzes } from "@/features/quizzes/hooks/useQuizzes";
-import { isApiError } from "@/lib/api/errors";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 import type { DifficultyLevel, QuizStatus } from "@/types/domain";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -55,6 +55,7 @@ const DIFFICULTY_OPTIONS: { value: DifficultyLevel; en: string; ar: string }[] =
 export default function QuizzesPage() {
   const t = useTranslations();
   const locale = useLocale();
+  const resolveApiError = useApiErrorMessage();
   const quizzes = useQuizzes();
   const [filter, setFilter] = useState<Filter>("all");
 
@@ -97,9 +98,7 @@ export default function QuizzesPage() {
         <LoadingState label={t("common.loading")} />
       ) : quizzes.isError ? (
         <ErrorState
-          title={
-            isApiError(quizzes.error) ? t(`errors.${quizzes.error.code}`) : t("errors.UNKNOWN")
-          }
+          title={resolveApiError(quizzes.error)}
           retryLabel={t("common.retry")}
           onRetry={() => quizzes.refetch()}
         />

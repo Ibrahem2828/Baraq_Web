@@ -9,7 +9,7 @@ import {
   useSubmitAttempt,
   useAttemptResult,
 } from "@/features/quizzes/hooks/useQuizzes";
-import { isApiError } from "@/lib/api/errors";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -63,6 +63,7 @@ function formatSeconds(totalSeconds: number): string {
 export function QuizAttemptPage({ id }: { id: string }) {
   const t = useTranslations();
   const locale = useLocale();
+  const resolveApiError = useApiErrorMessage();
   const router = useRouter();
 
   const attempt = useQuizAttempt(id);
@@ -124,7 +125,7 @@ export function QuizAttemptPage({ id }: { id: string }) {
   if (attempt.isError || !attempt.data) {
     return (
       <ErrorState
-        title={isApiError(attempt.error) ? t(`errors.${attempt.error.code}`) : t("errors.UNKNOWN")}
+        title={resolveApiError(attempt.error)}
         retryLabel={t("common.retry")}
         onRetry={() => attempt.refetch()}
       />
@@ -157,9 +158,7 @@ export function QuizAttemptPage({ id }: { id: string }) {
           <LoadingState label={t("common.loading")} />
         ) : result.isError || !result.data ? (
           <ErrorState
-            title={
-              isApiError(result.error) ? t(`errors.${result.error.code}`) : t("errors.UNKNOWN")
-            }
+            title={resolveApiError(result.error)}
             retryLabel={t("common.retry")}
             onRetry={() => result.refetch()}
           />
