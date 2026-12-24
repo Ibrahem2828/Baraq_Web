@@ -15,13 +15,14 @@ import { ratingKindForJob } from "@/features/ai-jobs/rating";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { domainErrorMessageKey } from "@/lib/api/error-messages";
+import { detailHref, type DetailRoute } from "@/lib/routing/detail-href";
 
-const RESULT_ROUTE: Record<string, string> = {
-  quiz: "/quizzes",
-  study_plan: "/study-plans",
-  recommendation: "/recommendations",
-  summary: "/summaries",
-  transcription: "/transcriptions",
+const RESULT_ROUTE: Record<string, DetailRoute> = {
+  quiz: "quizzes",
+  study_plan: "study-plans",
+  recommendation: "recommendations",
+  summary: "summaries",
+  transcription: "transcriptions",
 };
 
 export function AIJobProgressPage({ id }: { id: string }) {
@@ -45,6 +46,10 @@ export function AIJobProgressPage({ id }: { id: string }) {
   const isTerminal = isTerminalAIJobStatus(data.status);
   const isWorking = !isTerminal;
   const resultRoute = data.result_type ? RESULT_ROUTE[data.result_type] : undefined;
+  const resultHref =
+    data.status === "completed" && resultRoute && data.result_id
+      ? detailHref(resultRoute, data.result_id)
+      : undefined;
   const learnerRequest = data.input_payload?.instructions || data.input_payload?.learner_goal || "";
   // Prefer wording specific to what this character is actually doing
   // ("reading your source" reads very differently for Sada than for Fahes),
@@ -161,10 +166,8 @@ export function AIJobProgressPage({ id }: { id: string }) {
           </p>
         ) : null}
 
-        {data.status === "completed" && resultRoute && data.result_id ? (
-          <Button onClick={() => router.push(`${resultRoute}/${data.result_id}`)}>
-            {t("aiJobs.openResult")}
-          </Button>
+        {resultHref ? (
+          <Button onClick={() => router.push(resultHref)}>{t("aiJobs.openResult")}</Button>
         ) : null}
         {data.status === "completed" ? (
           <AIJobFeedback publicId={data.public_id} kind={ratingKindForJob(data)} />

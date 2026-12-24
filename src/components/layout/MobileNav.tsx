@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { PRIMARY_NAV_ITEMS } from "./nav-items";
 import { cn } from "@/lib/utils/cn";
+import { isNavActive } from "@/lib/routing/nav-active";
 
 /** Bottom tab bar, visible below the `lg` breakpoint — preserves the mobile app's native-app feel on small screens. */
 export function MobileNav() {
@@ -16,8 +17,7 @@ export function MobileNav() {
       className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-[color:var(--color-border)] bg-[color:var(--color-surface)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] lg:hidden"
     >
       {PRIMARY_NAV_ITEMS.map((item) => {
-        const isActive =
-          pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+        const isActive = isNavActive(pathname, item.href);
         const Icon = item.icon;
         return (
           <Link

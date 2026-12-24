@@ -5,6 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { NAV_ITEMS } from "./nav-items";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils/cn";
+import { isNavActive } from "@/lib/routing/nav-active";
 
 export function Sidebar() {
   const t = useTranslations();
@@ -17,8 +18,7 @@ export function Sidebar() {
       </Link>
       <nav className="flex flex-1 flex-col gap-1" aria-label={t("common.a11y.sidebarNav")}>
         {NAV_ITEMS.map((item) => {
-          const isActive =
-            pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+          const isActive = isNavActive(pathname, item.href);
           const Icon = item.icon;
           return (
             <Link

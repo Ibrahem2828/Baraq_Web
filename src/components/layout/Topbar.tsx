@@ -16,6 +16,7 @@ import { LocaleSwitcher } from "./LocaleSwitcher";
 import { NAV_ITEMS } from "./nav-items";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils/cn";
+import { isNavActive } from "@/lib/routing/nav-active";
 
 export function Topbar() {
   const t = useTranslations();
@@ -121,8 +122,7 @@ export function Topbar() {
         </div>
         <nav className="flex flex-col gap-1" aria-label={t("common.a11y.mainNav")}>
           {NAV_ITEMS.map((item) => {
-            const isActive =
-              pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+            const isActive = isNavActive(pathname, item.href);
             const Icon = item.icon;
             return (
               <Link
