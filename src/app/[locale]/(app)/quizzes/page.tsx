@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CircleQuestionMark, Clock, FileQuestionMark, FolderKanban, Repeat } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -9,17 +8,13 @@ import { useQuizzes } from "@/features/quizzes/hooks/useQuizzes";
 import type { DifficultyLevel, QuizStatus } from "@/types/domain";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { LoadingState } from "@/components/feedback/LoadingState";
-import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { ListHero } from "@/components/lists/ListHero";
-import { FilterChips, type FilterOption } from "@/components/lists/FilterChips";
+import { ListResults } from "@/components/lists/ListResults";
+import { useListFilter } from "@/components/lists/useListFilter";
 import { SpineCard } from "@/components/lists/SpineCard";
 import { MetaStat, StatusDot } from "@/components/lists/MetaStat";
 import { detailHref } from "@/lib/routing/detail-href";
-
-type Filter = "all" | QuizStatus;
 
 const STATUSES: QuizStatus[] = ["published", "draft", "archived"];
 
@@ -55,19 +50,15 @@ export default function QuizzesPage() {
   const t = useTranslations();
   const locale = useLocale();
   const quizzes = useQuizzes();
-  const [filter, setFilter] = useState<Filter>("all");
 
   const items = quizzes.data?.items ?? [];
-  const countOf = (status: QuizStatus) => items.filter((quiz) => quiz.status === status).length;
-  const options: FilterOption<Filter>[] = [
-    { value: "all", label: t("lists.all"), count: items.length },
-    ...STATUSES.filter((status) => countOf(status) > 0).map((status) => ({
-      value: status,
-      label: t(`quizzes.status.${status}`),
-      count: countOf(status),
-    })),
-  ];
-  const visible = filter === "all" ? items : items.filter((quiz) => quiz.status === filter);
+  const { filter, setFilter, options, visibleItems, countOf } = useListFilter({
+    items,
+    getStatus: (quiz) => quiz.status,
+    statuses: STATUSES,
+    getLabel: (status) => t(`quizzes.status.${status}`),
+    allLabel: t("lists.all"),
+  });
 
   const toProjects = (
     <Button asChild>
@@ -92,96 +83,78 @@ export default function QuizzesPage() {
         actions={toProjects}
       />
 
-      {quizzes.isPending ? (
-        <LoadingState label={t("common.loading")} />
-      ) : quizzes.isError ? (
-        <ApiErrorState error={quizzes.error} onRetry={() => quizzes.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          icon={<FileQuestionMark className="size-6" aria-hidden="true" />}
-          title={t("emptyStates.quizzes.title")}
-          description={t("emptyStates.quizzes.description")}
-          action={
-            <Button asChild>
-              <Link href="/projects">{t("quizzes.goToProject")}</Link>
-            </Button>
-          }
-        />
-      ) : (
-        <>
-          <FilterChips
-            label={t("lists.filterLabel")}
-            value={filter}
-            onChange={setFilter}
-            options={options}
+      <ListResults
+        isPending={quizzes.isPending}
+        isError={quizzes.isError}
+        error={quizzes.error}
+        onRetry={() => quizzes.refetch()}
+        items={items}
+        filter={filter}
+        onFilterChange={setFilter}
+        options={options}
+        visibleItems={visibleItems}
+        empty={
+          <EmptyState
+            icon={<FileQuestionMark className="size-6" aria-hidden="true" />}
+            title={t("emptyStates.quizzes.title")}
+            description={t("emptyStates.quizzes.description")}
+            action={
+              <Button asChild>
+                <Link href="/projects">{t("quizzes.goToProject")}</Link>
+              </Button>
+            }
           />
-          {visible.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[color:var(--color-ink-soft)]">
-              {t("lists.quizzes.noMatch")}
-            </p>
-          ) : (
-            <StaggerIn
-              key={filter}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        }
+        noMatchLabel={t("lists.quizzes.noMatch")}
+        getKey={(quiz) => quiz.id}
+        renderItem={(quiz, index) => {
+          const difficulty = DIFFICULTY_OPTIONS.find(
+            (option) => option.value === quiz.difficulty_level,
+          );
+          return (
+            <SpineCard
+              href={detailHref("quizzes", quiz.id)}
+              accent={SPINE[quiz.status]}
+              index={index}
             >
-              {visible.map((quiz, index) => {
-                const difficulty = DIFFICULTY_OPTIONS.find(
-                  (option) => option.value === quiz.difficulty_level,
-                );
-                return (
-                  <StaggerItem key={quiz.id} className="h-full">
-                    <SpineCard
-                      href={detailHref("quizzes", quiz.id)}
-                      accent={SPINE[quiz.status]}
-                      index={index}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <h2
-                          dir="auto"
-                          className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
-                        >
-                          {quiz.title}
-                        </h2>
-                        <StatusDot color={SPINE[quiz.status]}>
-                          {t(`quizzes.status.${quiz.status}`)}
-                        </StatusDot>
-                      </div>
-                      {quiz.description ? (
-                        <p
-                          dir="auto"
-                          className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]"
-                        >
-                          {quiz.description}
-                        </p>
-                      ) : null}
-                      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
-                        <MetaStat icon={CircleQuestionMark}>
-                          {t("quizzes.questionsCount", { count: quiz.questions_count })}
-                        </MetaStat>
-                        {quiz.time_limit_minutes ? (
-                          <MetaStat icon={Clock}>
-                            {t("quizzes.timeLimit", { minutes: quiz.time_limit_minutes })}
-                          </MetaStat>
-                        ) : null}
-                        {quiz.attempts_count ? (
-                          <MetaStat icon={Repeat}>
-                            {t("lists.quizzes.attempts", { count: quiz.attempts_count })}
-                          </MetaStat>
-                        ) : null}
-                        {difficulty ? (
-                          <Badge variant="accent">
-                            {localText(locale, difficulty.en, difficulty.ar)}
-                          </Badge>
-                        ) : null}
-                      </div>
-                    </SpineCard>
-                  </StaggerItem>
-                );
-              })}
-            </StaggerIn>
-          )}
-        </>
-      )}
+              <div className="flex items-start justify-between gap-3">
+                <h2
+                  dir="auto"
+                  className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
+                >
+                  {quiz.title}
+                </h2>
+                <StatusDot color={SPINE[quiz.status]}>
+                  {t(`quizzes.status.${quiz.status}`)}
+                </StatusDot>
+              </div>
+              {quiz.description ? (
+                <p dir="auto" className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]">
+                  {quiz.description}
+                </p>
+              ) : null}
+              <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+                <MetaStat icon={CircleQuestionMark}>
+                  {t("quizzes.questionsCount", { count: quiz.questions_count })}
+                </MetaStat>
+                {quiz.time_limit_minutes ? (
+                  <MetaStat icon={Clock}>
+                    {t("quizzes.timeLimit", { minutes: quiz.time_limit_minutes })}
+                  </MetaStat>
+                ) : null}
+                {quiz.attempts_count ? (
+                  <MetaStat icon={Repeat}>
+                    {t("lists.quizzes.attempts", { count: quiz.attempts_count })}
+                  </MetaStat>
+                ) : null}
+                {difficulty ? (
+                  <Badge variant="accent">{localText(locale, difficulty.en, difficulty.ar)}</Badge>
+                ) : null}
+              </div>
+            </SpineCard>
+          );
+        }}
+      />
     </div>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { CalendarDays, FolderKanban } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -9,17 +8,13 @@ import { useStudyPlans } from "@/features/study-plans/hooks/useStudyPlans";
 import type { StudyPlan, StudyPlanStatus } from "@/types/domain";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
-import { LoadingState } from "@/components/feedback/LoadingState";
-import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { ListHero } from "@/components/lists/ListHero";
-import { FilterChips, type FilterOption } from "@/components/lists/FilterChips";
+import { ListResults } from "@/components/lists/ListResults";
+import { useListFilter } from "@/components/lists/useListFilter";
 import { SpineCard } from "@/components/lists/SpineCard";
 import { MetaStat, StatusDot } from "@/components/lists/MetaStat";
 import { detailHref } from "@/lib/routing/detail-href";
-
-type Filter = "all" | StudyPlanStatus;
 
 const STATUSES: StudyPlanStatus[] = ["active", "draft", "completed", "cancelled"];
 
@@ -52,20 +47,15 @@ export default function StudyPlansPage() {
   const t = useTranslations();
   const format = useFormatter();
   const plans = useStudyPlans();
-  const [filter, setFilter] = useState<Filter>("all");
 
   const items = plans.data?.items ?? [];
-  const countOf = (status: StudyPlanStatus) =>
-    items.filter((plan) => plan.status === status).length;
-  const options: FilterOption<Filter>[] = [
-    { value: "all", label: t("lists.all"), count: items.length },
-    ...STATUSES.filter((status) => countOf(status) > 0).map((status) => ({
-      value: status,
-      label: t(`studyPlans.status.${status}`),
-      count: countOf(status),
-    })),
-  ];
-  const visible = filter === "all" ? items : items.filter((plan) => plan.status === filter);
+  const { filter, setFilter, options, visibleItems, countOf } = useListFilter({
+    items,
+    getStatus: (plan) => plan.status,
+    statuses: STATUSES,
+    getLabel: (status) => t(`studyPlans.status.${status}`),
+    allLabel: t("lists.all"),
+  });
 
   const dayLabel = (plan: StudyPlan): string | null => {
     if (plan.status !== "active") return null;
@@ -97,93 +87,80 @@ export default function StudyPlansPage() {
         actions={toProjects}
       />
 
-      {plans.isPending ? (
-        <LoadingState label={t("common.loading")} />
-      ) : plans.isError ? (
-        <ApiErrorState error={plans.error} onRetry={() => plans.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title={t("emptyStates.studyPlans.title")}
-          description={t("emptyStates.studyPlans.description")}
-          action={
-            <Button asChild>
-              <Link href="/projects">{t("studyPlans.goToProject")}</Link>
-            </Button>
-          }
-        />
-      ) : (
-        <>
-          <FilterChips
-            label={t("lists.filterLabel")}
-            value={filter}
-            onChange={setFilter}
-            options={options}
+      <ListResults
+        isPending={plans.isPending}
+        isError={plans.isError}
+        error={plans.error}
+        onRetry={() => plans.refetch()}
+        items={items}
+        filter={filter}
+        onFilterChange={setFilter}
+        options={options}
+        visibleItems={visibleItems}
+        empty={
+          <EmptyState
+            title={t("emptyStates.studyPlans.title")}
+            description={t("emptyStates.studyPlans.description")}
+            action={
+              <Button asChild>
+                <Link href="/projects">{t("studyPlans.goToProject")}</Link>
+              </Button>
+            }
           />
-          {visible.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[color:var(--color-ink-soft)]">
-              {t("lists.plans.noMatch")}
-            </p>
-          ) : (
-            <StaggerIn
-              key={filter}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        }
+        noMatchLabel={t("lists.plans.noMatch")}
+        getKey={(plan) => plan.id}
+        renderItem={(plan, index) => {
+          const remaining = dayLabel(plan);
+          return (
+            <SpineCard
+              href={detailHref("study-plans", plan.id)}
+              accent={SPINE[plan.status]}
+              index={index}
             >
-              {visible.map((plan, index) => {
-                const remaining = dayLabel(plan);
-                return (
-                  <StaggerItem key={plan.id} className="h-full">
-                    <SpineCard
-                      href={detailHref("study-plans", plan.id)}
-                      accent={SPINE[plan.status]}
-                      index={index}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <h2
-                          dir="auto"
-                          className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
-                        >
-                          {plan.title}
-                        </h2>
-                        <StatusDot color={SPINE[plan.status]}>
-                          {t(`studyPlans.status.${plan.status}`)}
-                        </StatusDot>
-                      </div>
-                      <Progress
-                        className="mt-auto pt-2"
-                        value={plan.completed_tasks}
-                        max={Math.max(plan.total_tasks, 1)}
-                        label={t("lists.plans.tasksDone", {
-                          completed: plan.completed_tasks,
-                          total: plan.total_tasks,
-                        })}
-                      />
-                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                        <MetaStat icon={CalendarDays}>
-                          {t("lists.plans.range", {
-                            start: format.dateTime(new Date(`${plan.start_date}T00:00:00`), {
-                              month: "short",
-                              day: "numeric",
-                            }),
-                            end: format.dateTime(new Date(`${plan.end_date}T00:00:00`), {
-                              month: "short",
-                              day: "numeric",
-                            }),
-                          })}
-                        </MetaStat>
-                        {remaining ? (
-                          <span className="text-sm font-semibold text-[color:var(--color-ink)]">
-                            {remaining}
-                          </span>
-                        ) : null}
-                      </div>
-                    </SpineCard>
-                  </StaggerItem>
-                );
-              })}
-            </StaggerIn>
-          )}
-        </>
-      )}
+              <div className="flex items-start justify-between gap-3">
+                <h2
+                  dir="auto"
+                  className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
+                >
+                  {plan.title}
+                </h2>
+                <StatusDot color={SPINE[plan.status]}>
+                  {t(`studyPlans.status.${plan.status}`)}
+                </StatusDot>
+              </div>
+              <Progress
+                className="mt-auto pt-2"
+                value={plan.completed_tasks}
+                max={Math.max(plan.total_tasks, 1)}
+                label={t("lists.plans.tasksDone", {
+                  completed: plan.completed_tasks,
+                  total: plan.total_tasks,
+                })}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <MetaStat icon={CalendarDays}>
+                  {t("lists.plans.range", {
+                    start: format.dateTime(new Date(`${plan.start_date}T00:00:00`), {
+                      month: "short",
+                      day: "numeric",
+                    }),
+                    end: format.dateTime(new Date(`${plan.end_date}T00:00:00`), {
+                      month: "short",
+                      day: "numeric",
+                    }),
+                  })}
+                </MetaStat>
+                {remaining ? (
+                  <span className="text-sm font-semibold text-[color:var(--color-ink)]">
+                    {remaining}
+                  </span>
+                ) : null}
+              </div>
+            </SpineCard>
+          );
+        }}
+      />
     </div>
   );
 }

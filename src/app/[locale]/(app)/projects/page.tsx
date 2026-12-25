@@ -7,17 +7,15 @@ import { useProjects } from "@/features/projects/hooks/useProjects";
 import { CreateProjectDialog } from "@/features/projects/components/CreateProjectDialog";
 import type { Project, ProjectStatus } from "@/types/domain";
 import { Button } from "@/components/ui/Button";
-import { LoadingState } from "@/components/feedback/LoadingState";
-import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { ListHero } from "@/components/lists/ListHero";
-import { FilterChips, type FilterOption } from "@/components/lists/FilterChips";
+import { ListResults } from "@/components/lists/ListResults";
+import { useListFilter } from "@/components/lists/useListFilter";
 import { SpineCard } from "@/components/lists/SpineCard";
 import { MetaStat, StatusDot } from "@/components/lists/MetaStat";
 import { detailHref } from "@/lib/routing/detail-href";
 
-type Filter = "all" | ProjectStatus;
+const PROJECT_STATUSES: ProjectStatus[] = ["active", "archived"];
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
@@ -39,21 +37,16 @@ export default function ProjectsPage() {
   const now = useNow({ updateInterval: 60_000 });
   const projects = useProjects();
   const [open, setOpen] = useState(false);
-  const [filter, setFilter] = useState<Filter>("all");
 
   const items = projects.data?.items ?? [];
-  const active = items.filter((project) => project.status === "active").length;
-  const archived = items.length - active;
-  const options: FilterOption<Filter>[] = [
-    { value: "all", label: t("lists.all"), count: items.length },
-    ...(active > 0
-      ? [{ value: "active" as const, label: t("projects.status.active"), count: active }]
-      : []),
-    ...(archived > 0
-      ? [{ value: "archived" as const, label: t("projects.status.archived"), count: archived }]
-      : []),
-  ];
-  const visible = filter === "all" ? items : items.filter((project) => project.status === filter);
+  const { filter, setFilter, options, visibleItems, countOf } = useListFilter({
+    items,
+    getStatus: (project) => project.status,
+    statuses: PROJECT_STATUSES,
+    getLabel: (status) => t(`projects.status.${status}`),
+    allLabel: t("lists.all"),
+  });
+  const active = countOf("active");
 
   const newProject = (
     <Button onClick={() => setOpen(true)}>
@@ -75,84 +68,68 @@ export default function ProjectsPage() {
         actions={newProject}
       />
 
-      {projects.isPending ? (
-        <LoadingState label={t("common.loading")} />
-      ) : projects.isError ? (
-        <ApiErrorState error={projects.error} onRetry={() => projects.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title={t("projects.emptyTitle")}
-          description={t("projects.emptyDescription")}
-          action={newProject}
-        />
-      ) : (
-        <>
-          <FilterChips
-            label={t("lists.filterLabel")}
-            value={filter}
-            onChange={setFilter}
-            options={options}
+      <ListResults
+        isPending={projects.isPending}
+        isError={projects.isError}
+        error={projects.error}
+        onRetry={() => projects.refetch()}
+        items={items}
+        filter={filter}
+        onFilterChange={setFilter}
+        options={options}
+        visibleItems={visibleItems}
+        empty={
+          <EmptyState
+            title={t("projects.emptyTitle")}
+            description={t("projects.emptyDescription")}
+            action={newProject}
           />
-          {visible.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[color:var(--color-ink-soft)]">
-              {t("lists.projects.noMatch")}
-            </p>
-          ) : (
-            <StaggerIn
-              key={filter}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              {visible.map((project, index) => (
-                <StaggerItem key={project.public_id} className="h-full">
-                  <SpineCard
-                    href={detailHref("projects", project.public_id)}
-                    accent={spineColor(project)}
-                    index={index}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <h2
-                        dir="auto"
-                        className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
-                      >
-                        {project.title}
-                      </h2>
-                      <StatusDot color={spineColor(project)}>
-                        {t(`projects.status.${project.status}`)}
-                      </StatusDot>
-                    </div>
-                    {project.goal ? (
-                      <p
-                        dir="auto"
-                        className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]"
-                      >
-                        {project.goal}
-                      </p>
-                    ) : null}
-                    <div className="mt-auto flex flex-col gap-2 pt-2">
-                      <div className="flex flex-wrap gap-x-4 gap-y-1">
-                        <MetaStat icon={FileText}>
-                          {t("lists.projects.sources", { count: project.source_count })}
-                        </MetaStat>
-                        <MetaStat icon={Sparkles}>
-                          {t("lists.projects.tasks", { count: project.ai_job_count })}
-                        </MetaStat>
-                      </div>
-                      <time
-                        dateTime={project.updated_at}
-                        className="text-xs text-[color:var(--color-ink-faint)]"
-                      >
-                        {t("lists.updated", {
-                          when: format.relativeTime(new Date(project.updated_at), now),
-                        })}
-                      </time>
-                    </div>
-                  </SpineCard>
-                </StaggerItem>
-              ))}
-            </StaggerIn>
-          )}
-        </>
-      )}
+        }
+        noMatchLabel={t("lists.projects.noMatch")}
+        getKey={(project) => project.public_id}
+        renderItem={(project, index) => (
+          <SpineCard
+            href={detailHref("projects", project.public_id)}
+            accent={spineColor(project)}
+            index={index}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <h2
+                dir="auto"
+                className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
+              >
+                {project.title}
+              </h2>
+              <StatusDot color={spineColor(project)}>
+                {t(`projects.status.${project.status}`)}
+              </StatusDot>
+            </div>
+            {project.goal ? (
+              <p dir="auto" className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]">
+                {project.goal}
+              </p>
+            ) : null}
+            <div className="mt-auto flex flex-col gap-2 pt-2">
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <MetaStat icon={FileText}>
+                  {t("lists.projects.sources", { count: project.source_count })}
+                </MetaStat>
+                <MetaStat icon={Sparkles}>
+                  {t("lists.projects.tasks", { count: project.ai_job_count })}
+                </MetaStat>
+              </div>
+              <time
+                dateTime={project.updated_at}
+                className="text-xs text-[color:var(--color-ink-faint)]"
+              >
+                {t("lists.updated", {
+                  when: format.relativeTime(new Date(project.updated_at), now),
+                })}
+              </time>
+            </div>
+          </SpineCard>
+        )}
+      />
 
       <CreateProjectDialog open={open} onOpenChange={setOpen} />
     </div>

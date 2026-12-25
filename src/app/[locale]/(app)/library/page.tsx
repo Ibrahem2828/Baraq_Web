@@ -28,17 +28,13 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
-import { LoadingState } from "@/components/feedback/LoadingState";
-import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { ListHero } from "@/components/lists/ListHero";
-import { FilterChips, type FilterOption } from "@/components/lists/FilterChips";
+import { ListGrid, ListResults, ListState } from "@/components/lists/ListResults";
+import { useListFilter } from "@/components/lists/useListFilter";
 import { SpineCard } from "@/components/lists/SpineCard";
 import { StatusDot } from "@/components/lists/MetaStat";
 import { detailHref } from "@/lib/routing/detail-href";
-
-type SourceFilter = "all" | SourceStatus;
 
 const SOURCE_STATUSES: SourceStatus[] = ["ready", "processing", "uploaded", "failed"];
 
@@ -73,7 +69,6 @@ export default function LibraryPage() {
   const createCollection = useCreateCollection();
   const errorMessage = useApiErrorMessage();
 
-  const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [collectionOpen, setCollectionOpen] = useState(false);
   const collectionForm = useForm<CollectionFormValues>({ resolver: zodResolver(collectionSchema) });
@@ -91,109 +86,99 @@ export default function LibraryPage() {
   });
 
   const sourceItems = sources.data?.items ?? [];
-  const sourceCount = (status: SourceStatus) =>
-    sourceItems.filter((source) => source.status === status).length;
-  const sourceOptions: FilterOption<SourceFilter>[] = [
-    { value: "all", label: t("lists.all"), count: sourceItems.length },
-    ...SOURCE_STATUSES.filter((status) => sourceCount(status) > 0).map((status) => ({
-      value: status,
-      label: t(`library.status.${status}`),
-      count: sourceCount(status),
-    })),
-  ];
-  const visibleSources =
-    sourceFilter === "all"
-      ? sourceItems
-      : sourceItems.filter((source) => source.status === sourceFilter);
+  const {
+    filter: sourceFilter,
+    setFilter: setSourceFilter,
+    options: sourceOptions,
+    visibleItems: visibleSources,
+  } = useListFilter({
+    items: sourceItems,
+    getStatus: (source) => source.status,
+    statuses: SOURCE_STATUSES,
+    getLabel: (status) => t(`library.status.${status}`),
+    allLabel: t("lists.all"),
+  });
 
-  const sourcesContent = sources.isPending ? (
-    <LoadingState label={t("common.loading")} />
-  ) : sources.isError ? (
-    <ApiErrorState error={sources.error} onRetry={() => sources.refetch()} />
-  ) : sourceItems.length === 0 ? (
-    <EmptyState
-      title={t("emptyStates.generic.title")}
-      description={t("emptyStates.generic.description")}
-    />
-  ) : (
-    <>
-      <FilterChips
-        label={t("lists.filterLabel")}
-        value={sourceFilter}
-        onChange={setSourceFilter}
-        options={sourceOptions}
-      />
-      {visibleSources.length === 0 ? (
-        <p className="py-10 text-center text-sm text-[color:var(--color-ink-soft)]">
-          {t("lists.library.noMatch")}
-        </p>
-      ) : (
-        <StaggerIn
-          key={sourceFilter}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {visibleSources.map((source, index) => {
-            const TypeIcon = TYPE_ICON[source.source_type] ?? FileText;
-            return (
-              <StaggerItem key={source.id} className="h-full">
-                <SpineCard
-                  href={detailHref("library", source.id)}
-                  accent={STATUS_SPINE[source.status]}
-                  index={index}
+  const sourcesContent = (
+    <ListResults
+      isPending={sources.isPending}
+      isError={sources.isError}
+      error={sources.error}
+      onRetry={() => sources.refetch()}
+      items={sourceItems}
+      filter={sourceFilter}
+      onFilterChange={setSourceFilter}
+      options={sourceOptions}
+      visibleItems={visibleSources}
+      empty={
+        <EmptyState
+          title={t("emptyStates.generic.title")}
+          description={t("emptyStates.generic.description")}
+        />
+      }
+      noMatchLabel={t("lists.library.noMatch")}
+      getKey={(source) => source.id}
+      renderItem={(source, index) => {
+        const TypeIcon = TYPE_ICON[source.source_type] ?? FileText;
+        return (
+          <SpineCard
+            href={detailHref("library", source.id)}
+            accent={STATUS_SPINE[source.status]}
+            index={index}
+          >
+            <div className="flex items-start gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[color:var(--color-bg-soft)] text-[color:var(--color-ink-soft)]">
+                <TypeIcon className="size-5" aria-hidden="true" />
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <h2
+                  dir="auto"
+                  className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
                 >
-                  <div className="flex items-start gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[color:var(--color-bg-soft)] text-[color:var(--color-ink-soft)]">
-                      <TypeIcon className="size-5" aria-hidden="true" />
-                    </span>
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <h2
-                        dir="auto"
-                        className="line-clamp-2 text-lg leading-snug font-bold text-[color:var(--color-ink)]"
-                      >
-                        {source.title}
-                      </h2>
-                      <p className="text-sm text-[color:var(--color-ink-soft)]">
-                        {t(`lists.library.type.${source.source_type}`)}
-                      </p>
-                    </div>
-                  </div>
-                  {source.description ? (
-                    <p
-                      dir="auto"
-                      className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]"
-                    >
-                      {source.description}
-                    </p>
-                  ) : null}
-                  <div className="mt-auto pt-2">
-                    <StatusDot color={STATUS_SPINE[source.status]}>
-                      {t(`library.status.${source.status}`)}
-                    </StatusDot>
-                  </div>
-                </SpineCard>
-              </StaggerItem>
-            );
-          })}
-        </StaggerIn>
-      )}
-    </>
+                  {source.title}
+                </h2>
+                <p className="text-sm text-[color:var(--color-ink-soft)]">
+                  {t(`lists.library.type.${source.source_type}`)}
+                </p>
+              </div>
+            </div>
+            {source.description ? (
+              <p dir="auto" className="line-clamp-2 text-sm text-[color:var(--color-ink-soft)]">
+                {source.description}
+              </p>
+            ) : null}
+            <div className="mt-auto pt-2">
+              <StatusDot color={STATUS_SPINE[source.status]}>
+                {t(`library.status.${source.status}`)}
+              </StatusDot>
+            </div>
+          </SpineCard>
+        );
+      }}
+    />
   );
 
-  const collectionsContent = collections.isPending ? (
-    <LoadingState label={t("common.loading")} />
-  ) : collections.isError ? (
-    <ApiErrorState error={collections.error} onRetry={() => collections.refetch()} />
-  ) : collections.data.items.length === 0 ? (
-    <EmptyState
-      title={t("emptyStates.generic.title")}
-      description={t("emptyStates.generic.description")}
-    />
-  ) : (
-    <StaggerIn className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {collections.data.items.map((collection, index) => {
-        const active = collection.status === "active";
-        return (
-          <StaggerItem key={collection.id} className="h-full">
+  const collectionItems = collections.data?.items ?? [];
+  const collectionsContent = (
+    <ListState
+      isPending={collections.isPending}
+      isError={collections.isError}
+      error={collections.error}
+      onRetry={() => collections.refetch()}
+      isEmpty={collectionItems.length === 0}
+      empty={
+        <EmptyState
+          title={t("emptyStates.generic.title")}
+          description={t("emptyStates.generic.description")}
+        />
+      }
+    >
+      <ListGrid
+        items={collectionItems}
+        getKey={(collection) => collection.id}
+        renderItem={(collection, index) => {
+          const active = collection.status === "active";
+          return (
             <SpineCard
               href={detailHref("library/collections", collection.id)}
               accent={active ? "var(--color-ink)" : "var(--color-ink-faint)"}
@@ -221,10 +206,10 @@ export default function LibraryPage() {
                 </StatusDot>
               </div>
             </SpineCard>
-          </StaggerItem>
-        );
-      })}
-    </StaggerIn>
+          );
+        }}
+      />
+    </ListState>
   );
 
   return (
