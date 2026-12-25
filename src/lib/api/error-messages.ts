@@ -22,6 +22,9 @@ export const DOMAIN_ERROR_MESSAGE_KEYS: Record<string, string> = {
   character_limit_reached: "errors.domain.character_limit_reached",
   character_not_allowed: "errors.domain.character_not_allowed",
   ai_request_limit_reached: "errors.domain.ai_request_limit_reached",
+  // Token wallet: a request can only start while the balance covers the hold.
+  insufficient_tokens: "errors.domain.insufficient_tokens",
+  wallet_not_configured: "errors.domain.wallet_not_configured",
   subscription_limit_exceeded: "errors.domain.subscription_limit_exceeded",
   subscription_feature_not_allowed: "errors.domain.subscription_feature_not_allowed",
   // Transport / throttling.
