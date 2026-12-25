@@ -216,6 +216,8 @@
       "character_limit_reached": "You have used this character's quota for the month.",
       "character_not_allowed": "This character is not included in your current plan.",
       "ai_request_limit_reached": "You have used your monthly AI request quota.",
+      "insufficient_tokens": "You don't have enough tokens to start a new request. Top up your wallet from the subscription page.",
+      "wallet_not_configured": "Tokens can't be charged right now because the wallet isn't fully set up. Please try again later.",
       "subscription_limit_exceeded": "You have reached one of your plan's limits.",
       "subscription_feature_not_allowed": "This feature is not included in your current plan.",
       "rate_limited": "Too many attempts. Please wait a moment and try again.",

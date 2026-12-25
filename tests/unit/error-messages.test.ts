@@ -66,6 +66,9 @@ const BACKEND_AI_JOB_CODES = [
   "transcription_failed",
 ];
 
+/** Wallet failures that carry a stable domain code (apps/subscriptions/wallet.py). */
+const BACKEND_WALLET_CODES = ["insufficient_tokens", "wallet_not_configured"];
+
 function lookup(messages: unknown, dottedKey: string): unknown {
   return dottedKey
     .split(".")
@@ -86,6 +89,10 @@ describe("domain error message mapping", () => {
   });
 
   it.each(BACKEND_JOIN_CODES)("maps join failure %s to a dedicated message", (code) => {
+    expect(domainErrorMessageKey(code)).toBe(`errors.domain.${code}`);
+  });
+
+  it.each(BACKEND_WALLET_CODES)("maps wallet failure %s to a dedicated message", (code) => {
     expect(domainErrorMessageKey(code)).toBe(`errors.domain.${code}`);
   });
 
