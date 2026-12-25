@@ -12,6 +12,9 @@ import { subjectIdFromValue } from "@/features/projects/components/ProjectSubjec
 const { mutate } = vi.hoisted(() => ({ mutate: vi.fn() }));
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("@/features/projects/hooks/useProjects", () => ({
   useCreateProject: () => ({ mutate, isPending: false }),
 }));

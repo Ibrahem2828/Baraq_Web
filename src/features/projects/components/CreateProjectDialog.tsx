@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useCreateProject } from "@/features/projects/hooks/useProjects";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -37,6 +38,7 @@ export function CreateProjectDialog({
   onCreated?: (project: Project) => void;
 }) {
   const t = useTranslations();
+  const router = useRouter();
   const createProject = useCreateProject();
   const form = useForm<CreateProjectFormValues>({ resolver: zodResolver(createProjectSchema) });
 
@@ -48,6 +50,9 @@ export function CreateProjectDialog({
           onOpenChange(false);
           form.reset();
           onCreated?.(project);
+          // Open the new project so a matching Damascus University subject
+          // suggestion (if any) is shown right away.
+          router.push(`/projects/${project.public_id}`);
         },
       },
     );

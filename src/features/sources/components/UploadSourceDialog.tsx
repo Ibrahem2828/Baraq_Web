@@ -44,11 +44,16 @@ export function UploadSourceDialog({
   open,
   onOpenChange,
   projectId,
+  catalogResourceId,
+  initialTitle,
   onUploaded,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projectId?: string;
+  /** When uploading the student's own copy of a university catalogue resource. */
+  catalogResourceId?: number;
+  initialTitle?: string;
   onUploaded?: (source: StudentSource) => void;
 }) {
   const t = useTranslations();
@@ -74,6 +79,13 @@ export function UploadSourceDialog({
       form.setValue("project", projectItems[0]!.public_id);
     }
   }, [needsProjectChoice, projectItems, form]);
+
+  // Pre-fill the title when uploading a copy tied to a university catalogue resource.
+  useEffect(() => {
+    if (open && initialTitle && !form.getValues("title")) {
+      form.setValue("title", initialTitle);
+    }
+  }, [open, initialTitle, form]);
 
   function reset() {
     form.reset();
@@ -109,6 +121,7 @@ export function UploadSourceDialog({
     formData.set("title", values.title);
     if (values.description) formData.set("description", values.description);
     formData.set("project", targetProject);
+    if (catalogResourceId) formData.set("catalog_resource", String(catalogResourceId));
     formData.set("file", file);
 
     uploadSource.mutate(formData, {
@@ -146,6 +159,11 @@ export function UploadSourceDialog({
       }
     >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        {catalogResourceId ? (
+          <p className="rounded-[var(--radius-lg)] bg-[color:var(--color-bg-soft)] p-3 text-xs leading-6 text-[color:var(--color-ink-soft)]">
+            {t("catalog.uploadCopyHint")}
+          </p>
+        ) : null}
         <Input
           label={t("library.upload.titleField")}
           disabled={uploading}

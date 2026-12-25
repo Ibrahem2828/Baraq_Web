@@ -10,3 +10,4 @@ export * from "./notifications";
 export * from "./support";
 export * from "./health";
 export * from "./mistakes";
+export * from "./catalog";

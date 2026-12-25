@@ -63,7 +63,8 @@
     "join": "Join a school",
     "exams": "Exams",
     "reference": "Study reference",
-    "mistakes": "Mistakes notebook"
+    "mistakes": "Mistakes notebook",
+    "curriculum": "Curriculum"
   },
   "auth": {
     "login": {
@@ -1095,7 +1096,11 @@
       "school": "School",
       "medicine": "Medicine",
       "pharmacy": "Pharmacy",
-      "dentistry": "Dentistry"
+      "dentistry": "Dentistry",
+      "other": "Not a student",
+      "otherButton": "Not a school or university student?",
+      "otherHint": "Your account keeps the general experience. No content from any school or university category will be shown to you.",
+      "noYearHint": "We won't ask for your study year — every subject of your faculty appears on one live curriculum map with search and prerequisites."
     },
     "studyYear": {
       "label": "Study year",
@@ -1105,6 +1110,19 @@
     "healthNotice": {
       "title": "A study aid, not clinical advice",
       "body": "AI output is a study aid and can contain errors. Check it against your textbook or instructor. Never use it for decisions about patients."
+    },
+    "grade": {
+      "label": "Grade",
+      "placeholder": "Choose your grade",
+      "10": "Grade 10",
+      "11": "Grade 11",
+      "baccalaureate": "Baccalaureate"
+    },
+    "branch": {
+      "label": "Branch",
+      "placeholder": "Choose your branch",
+      "scientific": "Scientific",
+      "literary": "Literary"
     }
   },
   "exams": {
@@ -1383,5 +1401,97 @@
         "description": "Terms of using برّاق."
       }
     }
+  },
+  "curriculum": {
+    "title": "Damascus University curriculum",
+    "subtitle": "The subject map for Damascus University's Medicine, Pharmacy and Dentistry faculties: study years and prerequisite links, with search inside the same map.",
+    "subjectPageTitle": "Damascus University subject",
+    "subjectPageDescription": "Subject details, prerequisites and official resources from the Damascus University curriculum.",
+    "trackTitle": "{track} curriculum — Damascus University",
+    "legend": "Each card shows the study year and the prerequisites it builds on.",
+    "hint": "Search for any subject on the map below.",
+    "searchLabel": "Search for a subject",
+    "searchPlaceholder": "e.g. Physiology, Pathology, Anatomy…",
+    "resultCount": "Results: {count}",
+    "clearSearch": "Clear search",
+    "searchEmptyTitle": "No matching subject",
+    "searchEmptyDescription": "We couldn't find a subject matching “{query}” in your faculty's curriculum.",
+    "lockedTitle": "The university curriculum isn't available for your account",
+    "lockedDescription": "The curriculum map is for Medicine, Pharmacy and Dentistry students at Damascus University. You can change your category from your study profile settings.",
+    "updateProfile": "Edit study profile",
+    "schoolTitle": "The school curriculum is coming soon",
+    "schoolDescription": "Sources for grades 10 and 11 and the Baccalaureate (scientific and literary branches) will be added soon.",
+    "yearUnspecified": "Other subjects",
+    "yearNumber": "Year {year}",
+    "year_1": "First year",
+    "year_2": "Second year",
+    "year_3": "Third year",
+    "year_4": "Fourth year",
+    "year_5": "Fifth year",
+    "year_6": "Sixth year",
+    "subjectCount": "Subjects: {count}",
+    "resourcesCount": "Resources: {count}",
+    "resourceCount": "Resources: {count}",
+    "summariesCount": "Ready summaries: {count}",
+    "prerequisites": "Prerequisites",
+    "openSubject": "Open subject",
+    "backToMap": "Back to the curriculum map",
+    "prerequisitesTitle": "Prerequisites (promotion)",
+    "unlocksTitle": "Subjects built on this one",
+    "officialRecord": "Official course record",
+    "resourcesTitle": "Subject resources",
+    "noResourcesTitle": "No resources yet",
+    "noResourcesDescription": "No resources have been added to this subject yet. You can upload your own source to summarize it with the characters.",
+    "hostedBadge": "File available",
+    "linkOnlyBadge": "Official link",
+    "download": "Download file",
+    "downloadError": "Couldn't download the file. Please try again.",
+    "officialLink": "Official link",
+    "addToProject": "Add to a project",
+    "uploadYourCopy": "Upload your copy",
+    "approvedSummaries": "Ready summaries from fellow students — free",
+    "noApprovedSummaries": "No approved summaries for this resource yet. Generate one with Kholasa on the source; a reviewer approves it before it becomes free for your classmates.",
+    "readSummary": "Read summary"
+  },
+  "catalog": {
+    "freeFromPeers": "Free from fellow students",
+    "freeSummary": "Approved summary from a fellow student",
+    "summaryFrom": "On: {resource}",
+    "limitations": "Summary limitations",
+    "officialLink": "Official link",
+    "suggestionTitle": "Add {subject} — Damascus University?",
+    "suggestionDescription": "Your project name matches a subject in the Damascus University curriculum. Browse the curated sources for the subject and add what you want to your project.",
+    "suggestionSource": "Damascus University curriculum — curated subjects and official resources",
+    "suggestionAccept": "Yes, show sources",
+    "suggestionDecline": "No, I'll upload my own",
+    "acceptedBanner": "This project follows {subject} — Damascus University",
+    "openSubject": "Open the subject page",
+    "attachDialogTitle": "Add {subject} sources",
+    "attachDialogDescription": "Choose which sources to add to your project. Available files are added by reference without copying; you can upload your own copy of official link-only sources.",
+    "hostedResources": "Curated files ready to add",
+    "officialOnlyResources": "Official sources available as links",
+    "uploadCopyNote": "Upload your copy to use with the characters",
+    "noHostedResources": "No curated files are available to add directly yet. Upload your own copy of an official source and it will be linked to the subject automatically.",
+    "uploadCopy": "Upload your copy",
+    "uploadCopyHint": "This file will be linked to the official subject resource. Only summaries you generate and a reviewer approves become visible to others.",
+    "ownCopyUploaded": "Your copy was uploaded and linked to your project.",
+    "submitAttach": "Add selected ({count})",
+    "attachSuccess": "Sources added to the project: {count}",
+    "addResourceToProject": "Add resource to a project",
+    "addToProjectSubmit": "Add to project",
+    "projectLabel": "Project",
+    "projectPlaceholder": "Choose a project",
+    "projectRequired": "Choose a project first",
+    "noProjects": "You have no active project. Create one from the Projects page first.",
+    "kind": {
+      "book": "Book",
+      "lecture": "Lecture",
+      "notes": "Notes",
+      "link": "Official link",
+      "other": "Resource"
+    },
+    "sourceLinkedBadge": "Damascus University curriculum source",
+    "sourceLinkedLink": "Open the curriculum map",
+    "sourceLinkedNote": "This source is linked to a Damascus University curriculum resource. If you generate a Kholasa summary on it, the summary is stored for review and, once a reviewer approves it, becomes free for classmates in the same faculty."
   }
 }

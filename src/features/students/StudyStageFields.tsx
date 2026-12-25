@@ -5,53 +5,48 @@ import {
   useWatch,
   type Control,
   type FieldErrors,
-  type UseFormRegister,
   type UseFormSetValue,
 } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Select } from "@/components/ui/Select";
-import { Input } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import type { EducationStage } from "@/types/domain";
 import {
-  availableTypes,
-  schoolStages,
-  studyYearsFor,
+  SCHOOL_BRANCHES,
+  SCHOOL_GRADES,
+  STUDENT_TYPES,
   type ProfileFormValues,
   type StudentType,
 } from "@/features/health/faculty";
 
 /**
  * The "who are you" part of the study profile, shared by onboarding and
- * settings: student type first, then either the school stage + grade (as
- * before) or a single study-year select for a health faculty.
+ * settings:
+ *  - school: grade 10 / 11 / baccalaureate (+ branch for baccalaureate)
+ *  - medicine / pharmacy / dentistry: just the faculty — no study year is
+ *    forced; the whole curriculum is shown on one live map
+ *  - other (a separate button): nothing else; no catalogue content
  */
 export function StudyStageFields({
-  stages,
   control,
-  register,
   setValue,
   errors,
 }: {
-  stages: readonly EducationStage[];
   control: Control<ProfileFormValues>;
-  register: UseFormRegister<ProfileFormValues>;
   setValue: UseFormSetValue<ProfileFormValues>;
   errors: FieldErrors<ProfileFormValues>;
 }) {
   const t = useTranslations();
-  const type = useWatch({ control, name: "student_type" }) ?? "school";
-  const types = availableTypes(stages);
+  const category = useWatch({ control, name: "student_category" }) ?? "school";
+  const grade = useWatch({ control, name: "grade_level" });
+  const type: StudentType = category;
 
   const select = (next: StudentType) => {
-    setValue("student_type", next, { shouldDirty: true, shouldValidate: false });
-    // The two branches use different fields; clear the other branch's values
-    // so a stale stage or year can never be submitted.
+    setValue("student_category", next, { shouldDirty: true, shouldValidate: false });
     if (next === "school") {
-      setValue("study_year", undefined, { shouldDirty: true });
+      setValue("grade_level", grade ?? "10", { shouldDirty: true, shouldValidate: false });
     } else {
-      setValue("education_stage", undefined, { shouldDirty: true });
-      setValue("grade_level", undefined, { shouldDirty: true });
+      setValue("grade_level", undefined, { shouldDirty: true, shouldValidate: false });
+      setValue("school_branch", "", { shouldDirty: true, shouldValidate: false });
     }
   };
 
@@ -61,60 +56,83 @@ export function StudyStageFields({
         label={t("health.studentType.label")}
         value={type}
         onChange={select}
-        options={types.map((value) => ({ value, label: t(`health.studentType.${value}`) }))}
+        options={STUDENT_TYPES.map((value) => ({
+          value,
+          label: t(`health.studentType.${value}`),
+        }))}
       />
 
       {type === "school" ? (
         <>
           <Controller
-            name="education_stage"
+            name="grade_level"
             control={control}
             render={({ field }) => (
               <Select
-                label={t("onboarding.profileSetup.educationStage")}
-                placeholder={t("onboarding.profileSetup.educationStage")}
-                value={field.value === undefined ? "" : String(field.value)}
-                onChange={(event) =>
-                  field.onChange(event.target.value === "" ? undefined : Number(event.target.value))
-                }
-                error={errors.education_stage ? t("common.requiredField") : undefined}
-                options={schoolStages(stages).map((stage) => ({
-                  value: String(stage.id),
-                  label: stage.name,
+                label={t("health.grade.label")}
+                placeholder={t("health.grade.placeholder")}
+                value={field.value ?? ""}
+                onChange={(event) => {
+                  const next = event.target.value === "" ? undefined : event.target.value;
+                  field.onChange(next);
+                  if (next !== "baccalaureate") {
+                    setValue("school_branch", "", { shouldDirty: true });
+                  }
+                }}
+                error={errors.grade_level ? t("common.requiredField") : undefined}
+                options={SCHOOL_GRADES.map((value) => ({
+                  value,
+                  label: t(`health.grade.${value}`),
                 }))}
               />
             )}
           />
-          <Input
-            label={t("onboarding.profileSetup.gradeLevel")}
-            type="number"
-            min={1}
-            error={errors.grade_level ? t("common.requiredField") : undefined}
-            {...register("grade_level", {
-              setValueAs: (value) => (value === "" || value == null ? undefined : Number(value)),
-            })}
-          />
-        </>
-      ) : (
-        <Controller
-          name="study_year"
-          control={control}
-          render={({ field }) => (
-            <Select
-              label={t("health.studyYear.label")}
-              placeholder={t("health.studyYear.placeholder")}
-              value={field.value === undefined ? "" : String(field.value)}
-              onChange={(event) =>
-                field.onChange(event.target.value === "" ? undefined : Number(event.target.value))
-              }
-              error={errors.study_year ? t("common.requiredField") : undefined}
-              options={studyYearsFor(stages, type).map((year) => ({
-                value: String(year),
-                label: t("health.studyYear.option", { year: String(year) }),
-              }))}
+          {grade === "baccalaureate" ? (
+            <Controller
+              name="school_branch"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  label={t("health.branch.label")}
+                  placeholder={t("health.branch.placeholder")}
+                  value={field.value ?? ""}
+                  onChange={(event) => field.onChange(event.target.value)}
+                  error={errors.school_branch ? t("common.requiredField") : undefined}
+                  options={SCHOOL_BRANCHES.map((value) => ({
+                    value,
+                    label: t(`health.branch.${value}`),
+                  }))}
+                />
+              )}
             />
-          )}
-        />
+          ) : null}
+        </>
+      ) : null}
+
+      {type !== "school" && type !== "other" ? (
+        <p
+          role="note"
+          className="rounded-[var(--radius-lg)] bg-[color:var(--color-bg-soft)] p-3 text-sm text-[color:var(--color-ink-soft)]"
+        >
+          {t("health.studentType.noYearHint")}
+        </p>
+      ) : null}
+
+      {type !== "other" ? (
+        <button
+          type="button"
+          onClick={() => select("other")}
+          className="self-start text-sm font-semibold text-[color:var(--color-accent)] underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent-solid)] focus-visible:outline-none"
+        >
+          {t("health.studentType.otherButton")}
+        </button>
+      ) : (
+        <p
+          role="note"
+          className="rounded-[var(--radius-lg)] bg-[color:var(--color-bg-soft)] p-3 text-sm text-[color:var(--color-ink-soft)]"
+        >
+          {t("health.studentType.otherHint")}
+        </p>
       )}
     </>
   );
