@@ -88,7 +88,7 @@ export function ExamPressure({ plan }: { plan: StudyPlan }) {
 
       {!range.days ? (
         <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
-          {range.error}
+          {t(`errors.${range.error}`)}
         </p>
       ) : !result ? (
         <p className="text-sm text-[color:var(--color-ink-soft)]">{t("recheck")}</p>

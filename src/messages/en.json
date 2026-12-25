@@ -645,6 +645,8 @@
     "subtitle": "Test your understanding and track progress",
     "newQuiz": "New quiz",
     "goToProject": "Go to a project to create a quiz",
+    "publish": "Publish",
+    "archive": "Archive",
     "start": "Start quiz",
     "submit": "Submit answers",
     "timeLimit": "{minutes} minutes",
@@ -811,6 +813,7 @@
     "theme": "Theme",
     "language": "Language",
     "about": "About برّاق",
+    "aboutBody": "برّاق is an Arabic-first educational companion that helps students plan their studies, practice with quizzes, and get AI-assisted recommendations. This is placeholder copy, and the final About content will be supplied by the product team.",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
     "logout": "Log out",
@@ -1022,7 +1025,14 @@
       "postpone": "Postpone to next free day",
       "save": "Save date",
       "pickValid": "Pick a day inside the plan, not excluded, with room for the task.",
-      "saved": "New date saved: {date}"
+      "saved": "New date saved: {date}",
+      "errors": {
+        "invalidExam": "Enter an exam date after the first available day and no later than the day after the plan ends, as YYYY-MM-DD.",
+        "periodTooLong": "Choose a shorter period of no more than 181 days.",
+        "restDays": "Check the rest days. They must fall within the study period and before the exam.",
+        "allRest": "Every day is a rest day. Choose at least one study day.",
+        "subjectOrDaily": "Choose a subject and a daily time between 20 and 720 minutes."
+      }
     }
   },
   "lists": {

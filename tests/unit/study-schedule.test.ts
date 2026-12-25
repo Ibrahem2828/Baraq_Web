@@ -26,6 +26,16 @@ test("reject invalid exam and zero study days", () => {
   expect(Boolean(planInput(start, 7, 721, end, "").error)).toBe(true);
   expect(Boolean(planInput(start, 7, 20, end, end).error)).toBe(true);
 });
+test("validation refusals are stable i18n codes, not hardcoded sentences", () => {
+  // The time-machine card translates these (`study.pressure.errors.<code>`);
+  // they used to be Arabic-only strings that leaked into the English UI.
+  expect(constraints(start, end, next, start).error).toBe("allRest");
+  expect(constraints(start, "2027-12-31", "", "").error).toBe("periodTooLong");
+  expect(constraints(start, end, start, "").error).toBe("invalidExam");
+  expect(planInput(start, 7, 19, end, "").error).toBe("subjectOrDaily");
+  expect(planInput(start, 7, 60, end, end).error).toBe("restDays");
+});
+
 test("exam is exclusive, duplicate rest days and Arabic digits", () => {
   expect(planInput(start, 7, 60, "٢٠٢٦-١٢-٢٢", next + "، " + next).input).toEqual({
     start_date: start, end_date: next, daily_available_minutes: 60, excluded_dates: [next], exam_dates: { "7": end },

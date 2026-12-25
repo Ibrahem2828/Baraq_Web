@@ -20,6 +20,7 @@ export function CharacterGrid({ projectId }: { projectId?: string }) {
         <StaggerItem key={character.key} className="h-full">
           <CharacterCard
             character={character}
+            name={t(`characters.${character.key}.name`)}
             role={t(`characters.${character.key}.role`)}
             comingSoonLabel={t("common.comingSoon")}
             onSelect={() =>

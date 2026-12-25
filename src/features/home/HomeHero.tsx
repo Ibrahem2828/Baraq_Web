@@ -60,8 +60,8 @@ export function HomeHero({ name }: { name?: string }) {
             <li key={character.key}>
               <Link
                 href={`/characters/${character.key}`}
-                aria-label={character.name}
-                title={character.name}
+                aria-label={t(`characters.${character.key}.name`)}
+                title={t(`characters.${character.key}.name`)}
                 prefetch={false}
                 className="block rounded-[var(--radius-md)] shadow-[var(--shadow-sm)] transition-transform duration-[var(--duration-normal)] ease-[var(--ease-brand)] hover:-translate-y-1.5"
               >

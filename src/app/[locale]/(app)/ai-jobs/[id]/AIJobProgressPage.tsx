@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Clock3, RefreshCw, Sparkles } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { useAIJob, useCancelAIJob } from "@/features/ai-jobs/hooks/useAIJob";
@@ -27,6 +27,7 @@ const RESULT_ROUTE: Record<string, DetailRoute> = {
 
 export function AIJobProgressPage({ id }: { id: string }) {
   const t = useTranslations();
+  const locale = useLocale();
   const router = useRouter();
   const job = useAIJob(id);
   const cancel = useCancelAIJob();
@@ -62,7 +63,9 @@ export function AIJobProgressPage({ id }: { id: string }) {
     ? t(failureKey)
       : data.error_message ?? t("errors.SERVER");
 
-  const updatedAt = new Intl.DateTimeFormat(undefined, {
+  // Follow the app's locale, not the browser's: an English page on an Arabic
+  // phone must not switch the timestamp to Arabic-Indic digits.
+  const updatedAt = new Intl.DateTimeFormat(locale, {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(data.updated_at));

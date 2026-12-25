@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Gift, Lock, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { CountUp } from "@/components/motion/CountUp";
@@ -21,6 +21,8 @@ export function TokenCard({
   claiming: boolean;
 }) {
   const t = useTranslations("wallet");
+  const locale = useLocale();
+  const number = new Intl.NumberFormat(locale);
 
   return (
     <section
@@ -47,14 +49,14 @@ export function TokenCard({
         <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
           <div>
             <dt className="text-white/60">{t("balance")}</dt>
-            <dd className="font-semibold tabular-nums">{wallet.balance.toLocaleString()}</dd>
+            <dd className="font-semibold tabular-nums">{number.format(wallet.balance)}</dd>
           </div>
           <div>
             <dt className="flex items-center gap-1 text-white/60">
               <Lock className="size-3" aria-hidden="true" />
               {t("reserved")}
             </dt>
-            <dd className="font-semibold tabular-nums">{wallet.reserved.toLocaleString()}</dd>
+            <dd className="font-semibold tabular-nums">{number.format(wallet.reserved)}</dd>
           </div>
         </dl>
         {!wallet.claimed ? (
