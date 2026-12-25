@@ -171,7 +171,7 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
                 href={link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="press inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-accent-solid)] px-4 py-2.5 text-sm font-bold text-white"
+                className="press inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[color:var(--color-accent-solid)] px-4 py-2.5 text-sm font-bold text-[color:var(--color-accent-contrast)]"
               >
                 <ExternalLink className="size-4" aria-hidden="true" />
                 {t("payOpen")}

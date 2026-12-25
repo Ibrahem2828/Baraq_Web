@@ -50,7 +50,7 @@ export function PricingCard({
       )}
     >
       {offer.featured ? (
-        <span className="absolute -top-3 start-5 inline-flex items-center gap-1 rounded-full bg-[color:var(--color-accent-solid)] px-3 py-1 text-xs font-bold text-white">
+        <span className="absolute -top-3 start-5 inline-flex items-center gap-1 rounded-full bg-[color:var(--color-accent-solid)] px-3 py-1 text-xs font-bold text-[color:var(--color-accent-contrast)]">
           <Sparkles className="size-3" aria-hidden="true" />
           {t("featured")}
         </span>
@@ -63,7 +63,7 @@ export function PricingCard({
           className={cn(
             "flex size-6 items-center justify-center rounded-full border-2 transition-colors",
             selected
-              ? "border-[color:var(--color-accent-solid)] bg-[color:var(--color-accent-solid)] text-white"
+              ? "border-[color:var(--color-accent-solid)] bg-[color:var(--color-accent-solid)] text-[color:var(--color-accent-contrast)]"
               : "border-[color:var(--color-border-strong)]",
           )}
         >
