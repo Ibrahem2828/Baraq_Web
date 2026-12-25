@@ -3,7 +3,17 @@ import { APP_DEFAULTS } from "@/config/constants";
 import { ApiError } from "@/lib/api/errors";
 import { redirectToLoginOnce } from "@/lib/api/session-expiry";
 
-/** Failures a second identical request cannot fix: never retry these. */
+/**
+ * Failures a second identical request cannot fix: never retry these.
+ *
+ * TIMEOUT is the expensive one: the request already spent the full
+ * `requestTimeoutMs` (20s) waiting, so retrying doubles the stare at an
+ * unchanged spinner to ~41s before the error state finally appears --
+ * measured against a backend that accepts the connection and never answers,
+ * which is what a stalled mobile connection looks like from here. A refused
+ * or dropped connection (NETWORK) fails in milliseconds and is still worth
+ * one retry.
+ */
 const NON_RETRYABLE_CODES = new Set([
   "UNAUTHORIZED",
   "FORBIDDEN",
@@ -13,6 +23,7 @@ const NON_RETRYABLE_CODES = new Set([
   "PAYLOAD_TOO_LARGE",
   "RATE_LIMIT",
   "SUBSCRIPTION_LIMIT",
+  "TIMEOUT",
 ]);
 
 export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
@@ -38,6 +49,8 @@ function makeQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         staleTime: APP_DEFAULTS.queryStaleTimeMs,
+        // One retry, except where a second attempt cannot help or costs the
+        // reader real time (see NON_RETRYABLE_CODES).
         retry: shouldRetryQuery,
         refetchOnWindowFocus: false,
       },

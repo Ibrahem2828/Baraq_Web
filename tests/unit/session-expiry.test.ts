@@ -67,6 +67,7 @@ describe("query retry policy", () => {
       "CONFLICT",
       "RATE_LIMIT",
       "SUBSCRIPTION_LIMIT",
+      "TIMEOUT",
     ] as const) {
       expect(shouldRetryQuery(0, error(code))).toBe(false);
     }

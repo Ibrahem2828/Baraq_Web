@@ -2,6 +2,7 @@
   "common": {
     "appName": "برّاق",
     "loading": "جارٍ التحميل...",
+    "loadingSlow": "التحميل يطول أكثر من المعتاد. تحقّق من اتصالك، أو أعِد تحميل الصفحة.",
     "retry": "إعادة المحاولة",
     "cancel": "إلغاء",
     "save": "حفظ",
@@ -33,7 +34,15 @@
     "deleteConfirmTitle": "حذف نهائي؟",
     "deleteConfirmDescription": "لا يمكن التراجع عن هذا الإجراء.",
     "titleField": "العنوان",
-    "descriptionField": "الوصف"
+    "descriptionField": "الوصف",
+    "loadingScreen": {
+      "routeTitle": "جارٍ تجهيز برّاق",
+      "routeDescription": "نرتّب كل ما تحتاجه لتبدأ",
+      "sectionTitle": "جارٍ تجهيز تجربتك",
+      "sectionDescription": "لحظات ونكون جاهزين",
+      "reload": "إعادة تحميل الصفحة",
+      "a11y": "جارٍ التحميل"
+    }
   },
   "nav": {
     "home": "الرئيسية",
