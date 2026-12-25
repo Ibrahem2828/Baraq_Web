@@ -55,16 +55,22 @@ export interface UserSubject {
   created_at: string;
 }
 
+export type StudentCategory = "school" | "medicine" | "pharmacy" | "dentistry" | "other";
+export type SchoolBranch = "scientific" | "literary";
+
 export interface StudentProfile {
   id: number;
   education_stage: number | null;
   education_stage_name: string;
   grade_level: string;
+  /** Simplified onboarding choice; "" on profiles created before it existed. */
+  student_category?: StudentCategory | "" | null;
+  school_branch?: SchoolBranch | "" | null;
   specialization: string | null;
   study_goal: string | null;
   daily_study_hours: number | null;
   is_setup_completed: boolean;
-  /** Read-only, derived from the chosen education stage. */
+  /** The chosen health faculty (or the legacy stage's faculty); "" otherwise. */
   faculty: Faculty;
   study_year: number | null;
   created_at: string;

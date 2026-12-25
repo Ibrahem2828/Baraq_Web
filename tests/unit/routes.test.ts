@@ -194,6 +194,7 @@ describe("navigation registry reuse", () => {
       "/mistakes",
       "/exams",
       "/reference",
+      "/curriculum",
       "/projects",
       "/recommendations",
       "/summaries",
@@ -215,9 +216,10 @@ describe("navigation registry reuse", () => {
     }
   });
 
-  it("marks only the faculty-only reference entry as conditional", () => {
+  it("marks the faculty-only entries (reference and curriculum) as conditional", () => {
     expect(NAV_ITEMS.filter((item) => item.facultyOnly).map((item) => item.href)).toEqual([
       "/reference",
+      "/curriculum",
     ]);
   });
 

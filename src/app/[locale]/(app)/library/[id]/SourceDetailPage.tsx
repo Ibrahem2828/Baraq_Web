@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Pencil, Trash2 } from "lucide-react";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { EditDetailsDialog } from "@/components/ui/EditDetailsDialog";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   useSource,
   useProcessSource,
@@ -88,6 +88,23 @@ export function SourceDetailPage({ id }: { id: string }) {
           </>
         }
       />
+
+      {data.catalog_resource ? (
+        <Card className="mb-6 flex flex-col gap-2 border-[color:var(--color-accent-solid)]/30">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="accent">{t("catalog.sourceLinkedBadge")}</Badge>
+            <Link
+              href="/curriculum"
+              className="text-sm font-semibold text-[color:var(--color-accent)] underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent-solid)] focus-visible:outline-none rounded-[var(--radius-sm)]"
+            >
+              {t("catalog.sourceLinkedLink")}
+            </Link>
+          </div>
+          <p className="text-sm leading-6 text-[color:var(--color-ink-soft)]">
+            {t("catalog.sourceLinkedNote")}
+          </p>
+        </Card>
+      ) : null}
 
       <Card className="mb-6 flex flex-col items-start gap-3">
         <h2 className="text-sm font-bold text-[color:var(--color-ink)]">

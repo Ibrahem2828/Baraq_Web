@@ -17,6 +17,8 @@ export interface StudentSource {
   collection: number | null;
   collection_id: number | null;
   collection_name: string;
+  /** Shared catalogue resource this source references, when attached from the university curriculum. */
+  catalog_resource?: number | null;
   original_filename?: string;
   file_size?: number;
   mime_type?: string;

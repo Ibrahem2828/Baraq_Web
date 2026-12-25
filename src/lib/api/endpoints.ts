@@ -67,6 +67,15 @@ export const endpoints = {
     archive: (publicId: string) => `/projects/${publicId}/archive/`,
     restore: (publicId: string) => `/projects/${publicId}/restore/`,
     activity: (publicId: string) => `/projects/${publicId}/activity/`,
+    catalogSuggestion: (publicId: string) => `/projects/${publicId}/catalog-suggestion/`,
+    catalogAttach: (publicId: string) => `/projects/${publicId}/catalog-attach/`,
+    catalogDismiss: (publicId: string) => `/projects/${publicId}/catalog-dismiss/`,
+  },
+  catalog: {
+    curriculum: "/catalog/curriculum/",
+    subject: (id: string | number) => withId("/catalog/subjects/", id),
+    summary: (id: string | number) => withId("/catalog/summaries/", id),
+    resourceDownload: (id: string | number) => `/catalog/resources/${id}/download/`,
   },
   studyPlans: {
     list: "/study-plans/",

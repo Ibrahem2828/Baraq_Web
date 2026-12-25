@@ -11,7 +11,6 @@ import {
   type ProfileFormValues,
 } from "@/features/health/faculty";
 import { StudyStageFields } from "./StudyStageFields";
-import { useEducationStages } from "@/features/subjects/hooks/useSubjects";
 import { useStudentProfile, useUpdateStudentProfile } from "./hooks/useStudentProfile";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -21,13 +20,12 @@ import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { useToast } from "@/components/feedback/Toast";
 import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
-/** Edit the study profile after onboarding: student type, stage or study year, focus, goal and daily hours (same fields as the mobile app). */
+/** Edit the study profile after onboarding: category, school grade/branch (or faculty), focus, goal and daily hours. */
 export function StudyProfileCard() {
   const t = useTranslations();
   const apiErrorMessage = useApiErrorMessage();
   const { toast } = useToast();
   const profile = useStudentProfile();
-  const stages = useEducationStages();
   const update = useUpdateStudentProfile();
 
   const {
@@ -39,7 +37,7 @@ export function StudyProfileCard() {
     formState: { errors, isDirty },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: { student_type: "school" },
+    defaultValues: { student_category: "school", grade_level: "10", school_branch: "" },
   });
 
   useEffect(() => {
@@ -48,28 +46,16 @@ export function StudyProfileCard() {
   }, [profile.data, reset]);
 
   const onSubmit = handleSubmit((values) => {
-    const payload = stages.data ? toProfilePayload(values, stages.data.items) : null;
-    if (!payload) {
-      toast({ title: t("errors.UNKNOWN"), variant: "error" });
-      return;
-    }
+    const payload = toProfilePayload(values);
     update.mutate(payload, {
       onSuccess: () => toast({ title: t("common.save"), variant: "success" }),
       onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
     });
   });
 
-  if (profile.isPending || stages.isPending) return <LoadingState />;
-  if (profile.isError || stages.isError) {
-    return (
-      <ApiErrorState
-        error={profile.error ?? stages.error}
-        onRetry={() => {
-          void profile.refetch();
-          void stages.refetch();
-        }}
-      />
-    );
+  if (profile.isPending) return <LoadingState />;
+  if (profile.isError) {
+    return <ApiErrorState error={profile.error} onRetry={() => void profile.refetch()} />;
   }
 
   return (
@@ -79,9 +65,7 @@ export function StudyProfileCard() {
       </h2>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <StudyStageFields
-          stages={stages.data.items}
           control={control}
-          register={register}
           setValue={setValue}
           errors={errors}
         />

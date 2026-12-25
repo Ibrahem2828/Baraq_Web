@@ -10,6 +10,7 @@ import {
   Library,
   LifeBuoy,
   ListChecks,
+  Map,
   Mic,
   NotebookPen,
   School,
@@ -181,6 +182,19 @@ export const APP_ROUTES = [
     },
   },
   {
+    id: "curriculum",
+    path: "/curriculum",
+    titleKey: "curriculum.title",
+    descriptionKey: "curriculum.subtitle",
+    access: "protected",
+    nav: {
+      labelKey: "nav.curriculum",
+      icon: Map,
+      group: "secondary",
+      facultyOnly: true,
+    },
+  },
+  {
     id: "projects",
     path: "/projects",
     titleKey: "projects.title",
@@ -323,6 +337,13 @@ export const APP_ROUTES = [
     path: "/library/[id]",
     titleKey: "meta.routes.source.title",
     descriptionKey: "meta.routes.source.description",
+    access: "protected",
+  },
+  {
+    id: "curriculumSubject",
+    path: "/curriculum/[id]",
+    titleKey: "curriculum.subjectPageTitle",
+    descriptionKey: "curriculum.subjectPageDescription",
     access: "protected",
   },
   {

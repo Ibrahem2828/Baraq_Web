@@ -49,6 +49,13 @@ export const queryKeys = {
     list: (filters?: Record<string, unknown>) => ["projects", "list", filters] as const,
     detail: (publicId: string) => ["projects", "detail", publicId] as const,
     activity: (publicId: string) => ["projects", "activity", publicId] as const,
+    catalogSuggestion: (publicId: string) => ["projects", "catalogSuggestion", publicId] as const,
+  },
+  catalog: {
+    all: ["catalog"] as const,
+    curriculum: () => ["catalog", "curriculum"] as const,
+    subject: (id: string | number) => ["catalog", "subject", idKey(id)] as const,
+    summary: (id: string | number) => ["catalog", "summary", idKey(id)] as const,
   },
   studyPlans: {
     all: ["studyPlans"] as const,

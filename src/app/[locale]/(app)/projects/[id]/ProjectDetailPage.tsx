@@ -18,6 +18,7 @@ import {
   ProjectSubjectSelect,
   subjectIdFromValue,
 } from "@/features/projects/components/ProjectSubjectSelect";
+import { ProjectCatalogSuggestion } from "@/features/catalog/components/ProjectCatalogSuggestion";
 import { ProjectSourcesPanel } from "@/features/projects/components/ProjectSourcesPanel";
 import { ProjectCharactersPanel } from "@/features/projects/components/ProjectCharactersPanel";
 import { ProjectArtifactsPanel } from "@/features/projects/components/ProjectArtifactsPanel";
@@ -123,6 +124,8 @@ export function ProjectDetailPage({ id }: { id: string }) {
           </>
         }
       />
+
+      <ProjectCatalogSuggestion projectId={data.public_id} />
 
       <div className="mb-6 sm:max-w-sm">
         <ProjectSubjectSelect
