@@ -1,9 +1,8 @@
 "use client";
 
-import { CSRF_COOKIE } from "@/lib/auth/cookie-names";
-import { readClientCookie } from "@/lib/utils/cookies-client";
 import { createRequestId } from "@/lib/utils/request-id";
 import { APP_DEFAULTS } from "@/config/constants";
+import { ensureCsrfToken, withCsrfToken } from "./csrf";
 import type { ErrorEnvelope, SuccessEnvelope } from "./envelope";
 import { ApiError, fromErrorEnvelope, fromNetworkError } from "./errors";
 
@@ -15,22 +14,8 @@ import { ApiError, fromErrorEnvelope, fromNetworkError } from "./errors";
  * request-id correlation) adapted to the BFF architecture.
  */
 
-let csrfTokenPromise: Promise<string> | null = null;
-
-export async function ensureCsrfToken(): Promise<string> {
-  const existing = readClientCookie(CSRF_COOKIE);
-  if (existing) return existing;
-
-  if (!csrfTokenPromise) {
-    csrfTokenPromise = fetch("/api/auth/csrf", { credentials: "same-origin" })
-      .then((response) => response.json())
-      .then((json: SuccessEnvelope<{ csrfToken: string }>) => json.data.csrfToken)
-      .finally(() => {
-        csrfTokenPromise = null;
-      });
-  }
-  return csrfTokenPromise;
-}
+/** Re-exported for callers that only need the token (e.g. `uploadWithProgress`). */
+export { ensureCsrfToken };
 
 const MUTATING_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
 
@@ -70,7 +55,7 @@ async function send(
   init: { headers: Headers; body?: BodyInit; signal?: AbortSignal },
 ): Promise<Response> {
   if (MUTATING_METHODS.has(method)) {
-    init.headers.set("X-CSRF-Token", await ensureCsrfToken());
+    await withCsrfToken(init.headers);
   }
   return fetch(`/api/bff/${normalizedPath}${query}`, {
     method,
@@ -140,6 +125,35 @@ async function request<T>(
 
   if (response.status === 204) {
     return undefined as T;
+  }
+
+  const envelope = (await response.json()) as SuccessEnvelope<T>;
+  return envelope.data;
+}
+
+/**
+ * JSON POST to a same-origin Next route handler (the `/api/auth/*` routes,
+ * which live outside the `/api/bff/*` proxy). Uses the same CSRF proof and
+ * the same `ApiError` normalization as `apiClient`, so auth forms branch on
+ * real `code` / `fieldErrors` / `backendCode` values instead of bare Errors.
+ */
+export async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const headers = await withCsrfToken(new Headers({ "Content-Type": "application/json" }));
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers,
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    throw fromNetworkError(error);
+  }
+
+  if (!response.ok) {
+    const envelope = (await response.json().catch(() => null)) as ErrorEnvelope | null;
+    throw fromErrorEnvelope(envelope, response.status, response.headers);
   }
 
   const envelope = (await response.json()) as SuccessEnvelope<T>;
