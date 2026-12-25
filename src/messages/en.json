@@ -665,6 +665,9 @@
       "noAnswer": "Not answered",
       "explanation": "Explanation",
       "questionN": "Question {n}"
+    },
+    "attempt": {
+      "abandonedTitle": "This attempt was abandoned"
     }
   },
   "recommendations": {

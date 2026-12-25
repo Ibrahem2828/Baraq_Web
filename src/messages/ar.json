@@ -665,6 +665,9 @@
       "noAnswer": "لم تُجب",
       "explanation": "الشرح",
       "questionN": "السؤال {n}"
+    },
+    "attempt": {
+      "abandonedTitle": "تم التخلي عن هذه المحاولة"
     }
   },
   "recommendations": {
