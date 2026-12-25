@@ -28,12 +28,15 @@ import { cn } from "@/lib/utils/cn";
  */
 export function CharacterCard({
   character,
+  name,
   role,
   comingSoonLabel,
   onSelect,
   className,
 }: {
   character: CharacterDefinition;
+  /** Localized display name (`characters.<key>.name`); `character.name` is Arabic only. */
+  name: string;
   role: string;
   comingSoonLabel: string;
   onSelect?: () => void;
@@ -74,7 +77,7 @@ export function CharacterCard({
       <span className="flex flex-1 flex-col items-center gap-3 px-5 pb-5 pt-4">
         <span className="block">
           <span className="block text-base font-bold text-[color:var(--color-ink)]">
-            {character.name}
+            {name}
           </span>
           <span className="mt-1 block text-sm text-[color:var(--color-ink-soft)]">{role}</span>
         </span>

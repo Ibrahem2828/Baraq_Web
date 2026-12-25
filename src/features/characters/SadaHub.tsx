@@ -41,7 +41,7 @@ export function SadaHub({ character }: { character: CharacterDefinition }) {
   return (
     <div>
       <PageHeader
-        title={character.name}
+        title={t(`characters.${character.key}.name`)}
         description={t("sada.hubSubtitle")}
         actions={
           <>

@@ -42,6 +42,9 @@ const COMPOSER: Partial<Record<CharacterKey, AIRequestFieldsConfig>> = {
 
 export function CharacterConversation({ character }: { character: CharacterDefinition }) {
   const t = useTranslations();
+  // The character's name is content, not a brand constant: English shows
+  // "Khota", Arabic "خُطى". `character.name` is the canonical Arabic name.
+  const characterName = t(`characters.${character.key}.name`);
   const { toast } = useToast();
   const errorMessage = useApiErrorMessage();
   const queryClient = useQueryClient();
@@ -84,7 +87,7 @@ export function CharacterConversation({ character }: { character: CharacterDefin
       <ol
         role="log"
         aria-live="polite"
-        aria-label={t("conversation.threadLabel", { name: character.name })}
+        aria-label={t("conversation.threadLabel", { name: characterName })}
         className="flex flex-1 flex-col gap-4 pb-6"
       >
         {jobs.isPending ? (
@@ -100,7 +103,7 @@ export function CharacterConversation({ character }: { character: CharacterDefin
           <li>
             <EmptyState
               icon={<CharacterAvatar character={character} size="md" />}
-              title={t("conversation.emptyTitle", { name: character.name })}
+              title={t("conversation.emptyTitle", { name: characterName })}
               description={t(`conversation.emptyDescription.${character.key}`)}
             />
           </li>
@@ -125,7 +128,7 @@ export function CharacterConversation({ character }: { character: CharacterDefin
           >
             <MessageSquarePlus className="size-5" aria-hidden="true" />
             {busy && !createJob.isPending
-              ? t("conversation.waiting", { name: character.name })
+              ? t("conversation.waiting", { name: characterName })
               : t(`conversation.compose.${character.key}`)}
           </Button>
         ) : (

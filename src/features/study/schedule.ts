@@ -30,15 +30,20 @@ export function shift(value: string, amount: number) {
     : "";
 }
 
+/**
+ * Validation refusals are stable codes, not sentences: the views translate
+ * them (`study.pressure.errors.<code>`), so an English learner never meets an
+ * Arabic-only validation message (and an Arabic learner never an English one).
+ */
+export type ScheduleError = "invalidExam" | "periodTooLong" | "restDays" | "allRest" | "subjectOrDaily";
+
 export function constraints(start: string, end: string, examText: string, restText: string) {
   const exam = ascii(examText);
   const last = exam ? shift(exam, -1) : end;
   const length = ordinal(last) - ordinal(start) + 1;
   if (!Number.isInteger(length) || length <= 0 || last > end || !Number.isFinite(ordinal(end)))
-    return {
-      error: "أدخل امتحانًا بعد أول يوم متاح وحتى اليوم التالي لنهاية الخطة بصيغة YYYY-MM-DD.",
-    };
-  if (length > 181) return { error: "اختر فترة أقصر لا تتجاوز 181 يومًا." };
+    return { error: "invalidExam" as const };
+  if (length > 181) return { error: "periodTooLong" as const };
   const rests = Array.from(
     new Set(
       ascii(restText)
@@ -47,9 +52,9 @@ export function constraints(start: string, end: string, examText: string, restTe
     ),
   ).sort();
   if (rests.length > 60 || rests.some((d) => !Number.isFinite(ordinal(d)) || d < start || d > last))
-    return { error: "راجع أيام الراحة. يجب أن تكون ضمن فترة الدراسة وقبل الامتحان." };
+    return { error: "restDays" as const };
   const days = Array.from({ length }, (_, i) => shift(start, i)).filter((d) => !rests.includes(d));
-  if (!days.length) return { error: "كل الأيام راحة. اختر يوم دراسة واحدًا على الأقل." };
+  if (!days.length) return { error: "allRest" as const };
   return { days, rests, exam, start, last };
 }
 
@@ -67,7 +72,7 @@ export function planInput(
     daily < 20 ||
     daily > 720
   )
-    return { error: "اختر مادة ووقتًا من 20 إلى 720 دقيقة يوميًا." };
+    return { error: "subjectOrDaily" as const };
   const range = constraints(today, shift(today, examText.trim() ? 180 : 6), examText, restText);
   if (!range.days) return { error: range.error };
   return {

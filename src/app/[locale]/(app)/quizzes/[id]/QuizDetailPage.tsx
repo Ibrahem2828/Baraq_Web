@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Archive, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -49,7 +49,6 @@ function QuizAiJobSourceLink({ aiRequestId }: { aiRequestId: string }) {
 export function QuizDetailPage({ id }: { id: string }) {
   const t = useTranslations();
   const apiErrorMessage = useApiErrorMessage();
-  const locale = useLocale();
   const router = useRouter();
 
   const quiz = useQuiz(id);
@@ -108,10 +107,9 @@ export function QuizDetailPage({ id }: { id: string }) {
               {t("common.delete")}
             </Button>
             {data.status !== "archived" ? (
-              // No dedicated "Archive" action label in `quizzes.*` yet (see final report).
               <Button variant="outline" size="sm" onClick={() => setArchiveConfirmOpen(true)}>
                 <Archive className="size-4" aria-hidden="true" />
-                {locale === "ar" ? "أرشفة" : "Archive"}
+                {t("quizzes.archive")}
               </Button>
             ) : null}
           </>
@@ -146,10 +144,8 @@ export function QuizDetailPage({ id }: { id: string }) {
 
           <div className="flex gap-3">
             {data.status === "draft" ? (
-              // "Publish" has no dedicated key in the `quizzes.*` message namespace yet
-              // (see final report) — falls back to a small inline bilingual label.
               <Button onClick={() => publishQuiz.mutate(id)} loading={publishQuiz.isPending}>
-                {locale === "ar" ? "نشر" : "Publish"}
+                {t("quizzes.publish")}
               </Button>
             ) : null}
             {data.status === "published" ? (
@@ -189,7 +185,7 @@ export function QuizDetailPage({ id }: { id: string }) {
       <ConfirmationDialog
         open={archiveConfirmOpen}
         onOpenChange={setArchiveConfirmOpen}
-        title={locale === "ar" ? "أرشفة" : "Archive"}
+        title={t("quizzes.archive")}
         description={data.title}
         confirmLabel={t("common.confirm")}
         cancelLabel={t("common.cancel")}

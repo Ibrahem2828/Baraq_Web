@@ -56,6 +56,11 @@ describe("HomeHero", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual(
       CHARACTER_LIST.map((character) => `/characters/${character.key}`),
     );
+    // Names come from the message catalogue (`characters.<key>.name`), so the
+    // English page labels the shortcuts Khota/Fahes/... instead of Arabic.
+    expect(links.map((link) => link.getAttribute("aria-label"))).toEqual(
+      CHARACTER_LIST.map((character) => `characters.${character.key}.name`),
+    );
   });
 
   it("keeps the avatar strip fitting a 320px phone and the brand size from 360px up", () => {

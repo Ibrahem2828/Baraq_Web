@@ -36,7 +36,7 @@ export function KholasaHub({ character }: { character: CharacterDefinition }) {
   return (
     <div>
       <PageHeader
-        title={character.name}
+        title={t(`characters.${character.key}.name`)}
         description={t("kholasa.hubSubtitle")}
         actions={
           <>

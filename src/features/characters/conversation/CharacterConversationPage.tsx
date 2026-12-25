@@ -15,7 +15,7 @@ export function CharacterConversationPage({ character }: { character: CharacterD
   return (
     <div>
       <PageHeader
-        title={character.name}
+        title={t(`characters.${character.key}.name`)}
         description={t(`characters.${character.key}.role`)}
         actions={<CharacterAvatar character={character} size="lg" />}
       />
