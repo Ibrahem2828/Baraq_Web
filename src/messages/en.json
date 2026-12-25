@@ -1251,5 +1251,105 @@
       "nothingBody": "You're all caught up. Come back tomorrow.",
       "backToNotebook": "Back to the notebook"
     }
+  },
+  "meta": {
+    "defaultDescription": "برّاق — your smart companion on your learning journey",
+    "routes": {
+      "verifyEmail": {
+        "description": "Enter the 6-digit verification code to finish activating your account."
+      },
+      "resetPassword": {
+        "description": "Choose a new password for your برّاق account."
+      },
+      "notifications": {
+        "description": "Follow your notifications, plans and quizzes in one place."
+      },
+      "settings": {
+        "description": "Manage your profile, subjects, theme and language preferences."
+      },
+      "character": {
+        "title": "Character",
+        "description": "Talk to برّاق's smart characters and follow your results."
+      },
+      "characterConversation": {
+        "title": "Conversation",
+        "description": "Your ongoing conversation with برّاق's characters."
+      },
+      "khotaToday": {
+        "description": "Today's tasks in your study plan."
+      },
+      "khotaWeek": {
+        "description": "This week's plan from Khota."
+      },
+      "source": {
+        "title": "Source",
+        "description": "Details and contents of a source in your library."
+      },
+      "collection": {
+        "title": "Folder",
+        "description": "The sources in one library folder."
+      },
+      "project": {
+        "title": "Project",
+        "description": "Project details, its sources and plans."
+      },
+      "quiz": {
+        "title": "Quiz",
+        "description": "Quiz details and questions."
+      },
+      "quizAttempt": {
+        "title": "Quiz attempt",
+        "description": "Answer the quiz questions, then review your result."
+      },
+      "recommendation": {
+        "title": "Recommendation",
+        "description": "Details and steps of Rasheed's recommendation."
+      },
+      "summary": {
+        "title": "Summary",
+        "description": "The lesson summary, key points and review flashcards."
+      },
+      "studyPlan": {
+        "title": "Study plan",
+        "description": "The tasks in your study plan and your progress."
+      },
+      "transcription": {
+        "title": "Transcription",
+        "description": "The full transcript of an audio file and its detected topics."
+      },
+      "supportTicket": {
+        "title": "Support ticket",
+        "description": "Ticket details and your conversation with the team."
+      },
+      "aiJob": {
+        "title": "AI request",
+        "description": "Progress and result of your request."
+      },
+      "onboardingWelcome": {
+        "title": "Welcome to برّاق",
+        "description": "Meet your smart companions and start your learning journey."
+      },
+      "onboardingProfileSetup": {
+        "description": "Tell us your education stage and goal so we can tailor your experience."
+      },
+      "settingsProfile": {
+        "description": "Edit your name and study details."
+      },
+      "settingsSubjects": {
+        "description": "Choose the subjects you study."
+      },
+      "settingsChangePassword": {
+        "description": "Update your account password."
+      },
+      "settingsAbout": {
+        "description": "Learn about برّاق."
+      },
+      "settingsPrivacy": {
+        "description": "How برّاق handles your data."
+      },
+      "settingsTerms": {
+        "description": "Terms of using برّاق."
+      }
+    }
   }
 }

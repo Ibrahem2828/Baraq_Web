@@ -1,8 +1,9 @@
 import createMiddleware from "next-intl/middleware";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/auth/cookie-names";
 import { resolveAuthRedirectTarget } from "@/lib/auth/resolve-auth-redirect";
+import { withPathnameHeader } from "@/lib/routing/pathname-header";
 
 /**
  * Next.js 16 renamed `middleware.ts` to `proxy.ts` (Node.js runtime only —
@@ -30,7 +31,11 @@ import { resolveAuthRedirectTarget } from "@/lib/auth/resolve-auth-redirect";
 const handleI18nRouting = createMiddleware(routing);
 
 export default function proxy(request: NextRequest) {
-  const response = handleI18nRouting(request);
+  // Forward the current pathname to the render tree (the `[locale]` layout's
+  // `generateMetadata` reads it to resolve per-route title/description). Set
+  // it on a copy of the request headers before next-intl builds the headers it
+  // forwards, so a client can never spoof the value.
+  const response = handleI18nRouting(new NextRequest(request, { headers: withPathnameHeader(request) }));
 
   // The intl middleware may already be issuing a redirect (e.g. adding the
   // locale prefix) — let that happen first and run the auth check on the

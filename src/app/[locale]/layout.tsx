@@ -1,26 +1,71 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, localeDirection, type AppLocale } from "@/i18n/routing";
+import { resolveRouteMetadata, type ResolvedRouteMetadata } from "@/config/routes";
+import { PATHNAME_HEADER } from "@/lib/routing/pathname-header";
 import { fontVariables } from "@/design-system/fonts";
 import { ThemeScript } from "@/design-system/ThemeScript";
 import { publicEnv } from "@/config/env.public";
 import { Providers } from "../providers";
 import "../globals.css";
 
+/** Existing site-wide description, kept as the fallback when no route matches. */
+const FALLBACK_DESCRIPTION = "برّاق — رفيقك الذكي في رحلتك التعليمية";
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+/**
+ * Per-route document metadata. The proxy forwards the locale-prefixed
+ * pathname in `x-pathname`; the typed route registry (`src/config/routes.ts`)
+ * maps it to the route's localized title/description. Without the header, an
+ * unknown path, or missing messages it degrades to the previous site-wide
+ * defaults. Reading request headers opts the locale layout into dynamic
+ * rendering, which is what lets one layout title every page accurately.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const appName = publicEnv.NEXT_PUBLIC_APP_NAME;
+  const requestHeaders = await headers();
+  const pathname = requestHeaders.get(PATHNAME_HEADER);
+
+  let resolved: ResolvedRouteMetadata = {
+    routeId: null,
+    title: appName,
+    description: FALLBACK_DESCRIPTION,
+  };
+
+  if (hasLocale(routing.locales, locale)) {
+    try {
+      const t = await getTranslations({ locale });
+      const localizedAppName = t("common.appName");
+      resolved = resolveRouteMetadata({
+        pathname,
+        locales: routing.locales,
+        translate: (key) => t(key as Parameters<typeof t>[0]),
+        appName: localizedAppName,
+        fallbackTitle: localizedAppName,
+        fallbackDescription: t("meta.defaultDescription"),
+      });
+    } catch {
+      // Missing messages or an unexpected request context: keep the defaults.
+    }
+  }
+
   return {
     metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
-    title: {
-      default: publicEnv.NEXT_PUBLIC_APP_NAME,
-      template: `%s · ${publicEnv.NEXT_PUBLIC_APP_NAME}`,
-    },
-    description: "برّاق — رفيقك الذكي في رحلتك التعليمية",
+    title: resolved.routeId
+      ? { absolute: resolved.title }
+      : { default: appName, template: `%s · ${appName}` },
+    description: resolved.description,
     icons: { icon: "/favicon.ico" },
   };
 }

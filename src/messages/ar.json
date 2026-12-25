@@ -1251,5 +1251,105 @@
       "nothingBody": "أنت على اطلاع بكل شيء. عد غدًا.",
       "backToNotebook": "العودة إلى الدفتر"
     }
+  },
+  "meta": {
+    "defaultDescription": "برّاق — رفيقك الذكي في رحلتك التعليمية",
+    "routes": {
+      "verifyEmail": {
+        "description": "أدخل رمز التحقق المكوّن من ٦ أرقام لإكمال تفعيل حسابك."
+      },
+      "resetPassword": {
+        "description": "اختر كلمة مرور جديدة لحسابك في برّاق."
+      },
+      "notifications": {
+        "description": "تابع إشعاراتك وتحديثات خططك واختباراتك في مكان واحد."
+      },
+      "settings": {
+        "description": "تحكّم في ملفك الشخصي وموادك وتفضيلات المظهر واللغة."
+      },
+      "character": {
+        "title": "الشخصية",
+        "description": "تحدّث مع شخصيات برّاق الذكية وتابع نتائجك."
+      },
+      "characterConversation": {
+        "title": "المحادثة",
+        "description": "محادثتك الجارية مع شخصيات برّاق."
+      },
+      "khotaToday": {
+        "description": "مهام اليوم في خطتك الدراسية."
+      },
+      "khotaWeek": {
+        "description": "خطة الأسبوع القادمة من خُطة."
+      },
+      "source": {
+        "title": "المصدر",
+        "description": "تفاصيل المصدر ومحتواه في مكتبتك."
+      },
+      "collection": {
+        "title": "المجلد",
+        "description": "مصادر المجلد الواحد في مكتبتك."
+      },
+      "project": {
+        "title": "المشروع",
+        "description": "تفاصيل المشروع ومصادره وخططه."
+      },
+      "quiz": {
+        "title": "الاختبار",
+        "description": "تفاصيل الاختبار وأسئلته."
+      },
+      "quizAttempt": {
+        "title": "محاولة الاختبار",
+        "description": "أجب عن أسئلة الاختبار ثم راجع نتيجتك."
+      },
+      "recommendation": {
+        "title": "التوصية",
+        "description": "تفاصيل توصية رشيد وخطواتها."
+      },
+      "summary": {
+        "title": "الملخص",
+        "description": "ملخص الدرس ونقاطه الرئيسية وبطاقات المراجعة."
+      },
+      "studyPlan": {
+        "title": "خطة الدراسة",
+        "description": "مهام خطتك الدراسية وتقدّمك فيها."
+      },
+      "transcription": {
+        "title": "النص الصوتي",
+        "description": "النص الكامل للملف الصوتي والمواضيع المستخرجة منه."
+      },
+      "supportTicket": {
+        "title": "تذكرة الدعم",
+        "description": "تفاصيل تذكرة الدعم ومحادثتك مع الفريق."
+      },
+      "aiJob": {
+        "title": "طلب الذكاء الاصطناعي",
+        "description": "تقدّم طلبك ونتيجته."
+      },
+      "onboardingWelcome": {
+        "title": "مرحبًا بك في برّاق",
+        "description": "تعرّف على رفاقك الذكيين وابدأ رحلتك التعليمية."
+      },
+      "onboardingProfileSetup": {
+        "description": "أخبرنا عن مرحلتك الدراسية وهدفك لتخصيص تجربتك."
+      },
+      "settingsProfile": {
+        "description": "عدّل اسمك وبياناتك الدراسية."
+      },
+      "settingsSubjects": {
+        "description": "اختر المواد التي تدرسها."
+      },
+      "settingsChangePassword": {
+        "description": "حدّث كلمة مرور حسابك."
+      },
+      "settingsAbout": {
+        "description": "تعرّف على برّاق."
+      },
+      "settingsPrivacy": {
+        "description": "كيف يتعامل برّاق مع بياناتك."
+      },
+      "settingsTerms": {
+        "description": "شروط استخدام برّاق."
+      }
+    }
   }
 }

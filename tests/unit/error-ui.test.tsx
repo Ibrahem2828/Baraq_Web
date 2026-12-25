@@ -11,6 +11,7 @@ import enMessages from "@/messages/en.json";
 import arMessages from "@/messages/ar.json";
 import AppSectionError from "@/app/[locale]/(app)/error";
 import AuthSectionError from "@/app/[locale]/(auth)/error";
+import LocaleError from "@/app/[locale]/error";
 import GlobalError from "@/app/global-error";
 
 vi.mock("@/i18n/navigation", () => ({
@@ -169,8 +170,8 @@ describe("route and global error boundaries", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("don't have access");
   });
 
-  it("the (app) and (auth) route groups both have boundaries that use it", () => {
-    for (const Boundary of [AppSectionError, AuthSectionError]) {
+  it("the locale, (app) and (auth) route groups all have boundaries that use the shared error UI", () => {
+    for (const Boundary of [AppSectionError, AuthSectionError, LocaleError]) {
       const { container, unmount } = renderEn(<Boundary error={boom} reset={() => undefined} />);
       expect(screen.getByRole("alert")).toBeInTheDocument();
       expect(container.textContent).not.toContain("IntegrityError");

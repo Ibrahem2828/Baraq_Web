@@ -10,13 +10,9 @@
  * This module imports neither, on purpose.
  */
 
-const PUBLIC_SEGMENTS = new Set([
-  "login",
-  "register",
-  "verify-email",
-  "forgot-password",
-  "reset-password",
-]);
+import { PUBLIC_ROUTE_SEGMENTS } from "@/config/routes";
+
+const PUBLIC_SEGMENTS = PUBLIC_ROUTE_SEGMENTS;
 
 /**
  * Returns the redirect target (a relative URL) when `pathname` must be
