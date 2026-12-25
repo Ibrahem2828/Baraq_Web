@@ -1,4 +1,4 @@
-import { isApiError, type ApiError } from "./errors";
+import { fieldErrorNames, isApiError, type ApiError } from "./errors";
 
 /**
  * Backend domain code → i18n key under the `errors.domain.*` namespace.
@@ -104,25 +104,88 @@ export function errorMessageKey(error: ApiError): string {
   return domainKey ?? `errors.${error.code}`;
 }
 
+/** What the student can do about a failure; drives which buttons an error UI shows. */
+export type ErrorAction =
+  /** Transient: try the same thing again. */
+  | "retry"
+  /** The session is gone: sign in again. */
+  | "login"
+  /** Throttled: retry becomes available after `retryAfterSeconds`. */
+  | "wait"
+  /** Nothing the retry button could change (403, 404, validation, plan limits). */
+  | "none";
+
+export interface DescribedError {
+  /** i18n key (full path, e.g. `errors.NETWORK`) of the student-facing message. */
+  messageKey: string;
+  action: ErrorAction;
+  /** A retry button makes sense (after the wait, for `wait`). */
+  retryable: boolean;
+  /** Only for `wait`: how long the student has to wait. */
+  retryAfterSeconds?: number;
+  /** A reference to quote to support; present for failures that are our fault. */
+  requestId?: string;
+  /** Names of rejected form fields (validation / conflict); never server text. */
+  fieldNames: string[];
+}
+
+/** Used when a 429 arrives without a usable Retry-After. */
+export const DEFAULT_RATE_LIMIT_WAIT_SECONDS = 10;
+
+/**
+ * The single place that turns any thrown value into "what do we say and what
+ * can the student do". Pure (no React, no i18n) so every status class is
+ * unit-tested. The message is ALWAYS chosen by status/code from our own
+ * catalogue; nothing the server wrote is ever echoed.
+ */
+export function describeApiError(error: unknown): DescribedError {
+  if (!isApiError(error)) {
+    return { messageKey: "errors.UNKNOWN", action: "retry", retryable: true, fieldNames: [] };
+  }
+  const messageKey = errorMessageKey(error);
+  const base = { messageKey, fieldNames: fieldErrorNames(error) };
+  switch (error.code) {
+    case "NETWORK":
+    case "TIMEOUT":
+      return { ...base, action: "retry", retryable: true };
+    case "UNAUTHORIZED":
+      return { ...base, messageKey: "errors.UNAUTHORIZED", action: "login", retryable: false };
+    case "RATE_LIMIT": {
+      const wait = error.retryAfterSeconds ?? DEFAULT_RATE_LIMIT_WAIT_SECONDS;
+      return { ...base, action: "wait", retryable: true, retryAfterSeconds: wait, requestId: error.requestId };
+    }
+    case "SERVER":
+    case "UNKNOWN":
+      return { ...base, action: "retry", retryable: true, requestId: error.requestId };
+    default:
+      // FORBIDDEN, NOT_FOUND, VALIDATION, CONFLICT, PAYLOAD_TOO_LARGE, SUBSCRIPTION_LIMIT
+      return { ...base, action: "none", retryable: false };
+  }
+}
+
 /** Minimal translator shape needed to resolve an error message. */
 export type ErrorMessageTranslator = (key: string) => string;
 
 /**
- * Resolves any thrown value to a user-facing message: backend domain code
- * first, then the normalized class, then "unexpected error".
+ * Resolves any thrown value to a user-facing message. The i18n key comes from
+ * `describeApiError` (backend domain code → normalized class → UNKNOWN), so
+ * the pure mapper and the React hook can never disagree on what to say.
  *
  * A missing message key must never throw — an unmapped backend code degrades
  * to the class-level copy instead of crashing the screen reporting an error.
  */
 export function resolveApiErrorMessage(error: unknown, t: ErrorMessageTranslator): string {
-  if (!isApiError(error)) return t("errors.UNKNOWN");
+  const { messageKey } = describeApiError(error);
   try {
-    return t(errorMessageKey(error));
+    return t(messageKey);
   } catch {
-    try {
-      return t(`errors.${error.code}`);
-    } catch {
-      return t("errors.UNKNOWN");
+    if (isApiError(error)) {
+      try {
+        return t(`errors.${error.code}`);
+      } catch {
+        // Fall through to the generic copy below.
+      }
     }
+    return t("errors.UNKNOWN");
   }
 }

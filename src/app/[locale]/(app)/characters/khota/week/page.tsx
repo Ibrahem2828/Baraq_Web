@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { enumerateDates, formatWeekdayLabel, formatDayLabel, isToday } from "@/lib/utils/date";
 import { cn } from "@/lib/utils/cn";
 
@@ -19,11 +19,7 @@ export default function KhotaWeekPage() {
   if (week.isPending) return <LoadingState label={t("common.loading")} />;
   if (week.isError || !week.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => week.refetch()}
-      />
+      <ApiErrorState error={week.error} onRetry={() => week.refetch()} />
     );
   }
 

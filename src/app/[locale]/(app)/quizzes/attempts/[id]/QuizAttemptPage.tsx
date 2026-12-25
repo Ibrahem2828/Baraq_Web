@@ -9,7 +9,6 @@ import {
   useSubmitAttempt,
   useAttemptResult,
 } from "@/features/quizzes/hooks/useQuizzes";
-import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -17,11 +16,14 @@ import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { Textarea } from "@/components/ui/Textarea";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { cn } from "@/lib/utils/cn";
+import { HealthNotice } from "@/features/health/HealthNotice";
 import { detailHref } from "@/lib/routing/detail-href";
+import { ImportMistakesButton } from "@/features/mistakes/ImportMistakesButton";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
+import { ApiErrorText } from "@/components/feedback/ApiErrorText";
 
 interface LocalAnswer {
   selectedChoice?: number;
@@ -63,7 +65,6 @@ function formatSeconds(totalSeconds: number): string {
 export function QuizAttemptPage({ id }: { id: string }) {
   const t = useTranslations();
   const locale = useLocale();
-  const resolveApiError = useApiErrorMessage();
   const router = useRouter();
 
   const attempt = useQuizAttempt(id);
@@ -124,11 +125,7 @@ export function QuizAttemptPage({ id }: { id: string }) {
   if (attempt.isPending) return <LoadingState label={t("common.loading")} />;
   if (attempt.isError || !attempt.data) {
     return (
-      <ErrorState
-        title={resolveApiError(attempt.error)}
-        retryLabel={t("common.retry")}
-        onRetry={() => attempt.refetch()}
-      />
+      <ApiErrorState error={attempt.error} onRetry={() => attempt.refetch()} />
     );
   }
 
@@ -154,14 +151,11 @@ export function QuizAttemptPage({ id }: { id: string }) {
     return (
       <div>
         <PageHeader title={t("quizzes.result.title")} description={data.quiz.title} />
+        <HealthNotice className="mb-6" />
         {result.isPending ? (
           <LoadingState label={t("common.loading")} />
         ) : result.isError || !result.data ? (
-          <ErrorState
-            title={resolveApiError(result.error)}
-            retryLabel={t("common.retry")}
-            onRetry={() => result.refetch()}
-          />
+          <ApiErrorState error={result.error} onRetry={() => result.refetch()} />
         ) : (
           <FadeIn preset="slide-up">
             <Card className="flex flex-col gap-5">
@@ -197,6 +191,9 @@ export function QuizAttemptPage({ id }: { id: string }) {
                     ))}
                   </ul>
                 </div>
+              ) : null}
+              {result.data.wrong_answers_count > 0 ? (
+                <ImportMistakesButton attemptId={data.id} />
               ) : null}
               <Button variant="outline" onClick={() => router.push(detailHref("quizzes", data.quiz.id))}>
                 {t("common.back")}
@@ -369,6 +366,7 @@ export function QuizAttemptPage({ id }: { id: string }) {
             </div>
           )}
 
+          {submitAttempt.isError ? <ApiErrorText error={submitAttempt.error} /> : null}
           <div className="flex items-center justify-between gap-3">
             <Button
               variant="outline"

@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { AIJobFeedback } from "@/features/ai-jobs/components/AIJobFeedback";
 import { ratingKindForJob } from "@/features/ai-jobs/rating";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { domainErrorMessageKey } from "@/lib/api/error-messages";
 import { detailHref, type DetailRoute } from "@/lib/routing/detail-href";
 
@@ -34,11 +34,7 @@ export function AIJobProgressPage({ id }: { id: string }) {
   if (job.isPending) return <LoadingState label={t("common.loading")} />;
   if (job.isError || !job.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => job.refetch()}
-      />
+      <ApiErrorState error={job.error} onRetry={() => job.refetch()} />
     );
   }
 

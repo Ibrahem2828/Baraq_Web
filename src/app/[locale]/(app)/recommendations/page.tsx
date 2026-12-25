@@ -6,7 +6,7 @@ import { TrendingUp } from "lucide-react";
 import { useRecommendations } from "@/features/results/hooks/useResults";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 export default function RecommendationsPage() {
@@ -20,11 +20,7 @@ export default function RecommendationsPage() {
       {recommendations.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : recommendations.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => recommendations.refetch()}
-        />
+        <ApiErrorState error={recommendations.error} onRetry={() => recommendations.refetch()} />
       ) : recommendations.data.items.length === 0 ? (
         <EmptyState
           icon={<TrendingUp className="size-6" aria-hidden="true" />}

@@ -20,7 +20,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 const STATUS_VARIANT: Record<SourceStatus, "neutral" | "info" | "success" | "destructive"> = {
@@ -44,11 +44,7 @@ export function SourceDetailPage({ id }: { id: string }) {
   if (source.isPending) return <LoadingState label={t("common.loading")} />;
   if (source.isError || !source.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => source.refetch()}
-      />
+      <ApiErrorState error={source.error} onRetry={() => source.refetch()} />
     );
   }
 
@@ -128,11 +124,7 @@ export function SourceDetailPage({ id }: { id: string }) {
         ) : capabilities.isPending ? (
           <LoadingState label={t("common.loading")} />
         ) : capabilities.isError || !capabilities.data ? (
-          <ErrorState
-            title={t("errors.UNKNOWN")}
-            retryLabel={t("common.retry")}
-            onRetry={() => capabilities.refetch()}
-          />
+          <ApiErrorState error={capabilities.error} onRetry={() => capabilities.refetch()} />
         ) : (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-3">

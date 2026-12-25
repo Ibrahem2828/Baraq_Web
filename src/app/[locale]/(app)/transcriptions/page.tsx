@@ -6,7 +6,7 @@ import { Mic } from "lucide-react";
 import { useTranscriptions } from "@/features/results/hooks/useResults";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 export default function TranscriptionsPage() {
@@ -20,11 +20,7 @@ export default function TranscriptionsPage() {
       {transcriptions.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : transcriptions.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => transcriptions.refetch()}
-        />
+        <ApiErrorState error={transcriptions.error} onRetry={() => transcriptions.refetch()} />
       ) : transcriptions.data.items.length === 0 ? (
         <EmptyState
           icon={<Mic className="size-6" aria-hidden="true" />}

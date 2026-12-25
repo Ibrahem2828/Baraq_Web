@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -10,12 +11,24 @@ export function ErrorState({
   description,
   retryLabel,
   onRetry,
+  retryDisabled,
+  reference,
+  referenceLabel,
+  actions,
   className,
 }: {
   title: string;
   description?: string;
   retryLabel?: string;
   onRetry?: () => void;
+  /** Keeps the retry button visible but inert (e.g. while a 429 wait elapses). */
+  retryDisabled?: boolean;
+  /** A support reference (request id). Rendered LTR so it can be read out and quoted. */
+  reference?: string;
+  /** The localized "Reference:" label that precedes `reference`. */
+  referenceLabel?: string;
+  /** Extra actions rendered after the retry button (sign in, back home, ...). */
+  actions?: ReactNode;
   className?: string;
 }) {
   const t = useTranslations();
@@ -35,10 +48,23 @@ export function ErrorState({
       {description ? (
         <p className="max-w-sm text-sm text-[color:var(--color-ink-soft)]">{description}</p>
       ) : null}
-      {onRetry ? (
-        <Button variant="outline" size="sm" onClick={onRetry} className="mt-2">
-          {retryLabel ?? t("common.retry")}
-        </Button>
+      {reference ? (
+        <p className="text-xs text-[color:var(--color-ink-faint)]">
+          {referenceLabel ? `${referenceLabel} ` : ""}
+          <bdi dir="ltr" className="font-mono select-all">
+            {reference}
+          </bdi>
+        </p>
+      ) : null}
+      {onRetry || actions ? (
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+          {onRetry ? (
+            <Button variant="outline" size="sm" onClick={onRetry} disabled={retryDisabled}>
+              {retryLabel ?? t("common.retry")}
+            </Button>
+          ) : null}
+          {actions}
+        </div>
       ) : null}
     </div>
   );

@@ -1,5 +1,6 @@
 import "server-only";
 import { serverEnv } from "@/config/env";
+import { safeErrorInfo } from "@/lib/logging/safe-log";
 import { CLIENT_IP_HEADER, incomingClientIp } from "./client-ip";
 
 const backendHost = new URL(serverEnv.BACKEND_API_URL).host;
@@ -130,14 +131,16 @@ export function logBackendFailure(
   requestId?: string | null,
 ): { status: number; code: string } {
   const classified = classifyBackendError(error);
+  // The error text and stack are redacted (emails, tokens, query strings)
+  // before they reach the log: a failed login/verify call must not leave the
+  // student's address or code in server logs.
   console.error(`[backend:${operation}] request failed`, {
     code: classified.code,
     status: classified.status,
     upstreamHost: backendHost,
     durationMs: Date.now() - startedAt,
     requestId: requestId || undefined,
-    message: error instanceof Error ? error.message : String(error),
-    stack: error instanceof Error ? error.stack : undefined,
+    error: safeErrorInfo(error),
   });
   return classified;
 }

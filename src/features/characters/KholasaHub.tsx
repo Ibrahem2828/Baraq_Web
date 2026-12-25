@@ -15,7 +15,7 @@ import { CharacterAvatar } from "@/components/brand/CharacterAvatar";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 /** Kholasa's project-scoped hub: every summary produced from this project's sources. */
@@ -52,11 +52,7 @@ export function KholasaHub({ character }: { character: CharacterDefinition }) {
       {summaries.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : summaries.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => summaries.refetch()}
-        />
+        <ApiErrorState error={summaries.error} onRetry={() => summaries.refetch()} />
       ) : summaries.data.items.length === 0 ? (
         <EmptyState
           title={t("kholasa.emptyTitle")}

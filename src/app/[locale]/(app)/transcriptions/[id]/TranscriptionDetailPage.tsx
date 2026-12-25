@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 
 export function TranscriptionDetailPage({ id }: { id: string }) {
   const t = useTranslations();
@@ -16,11 +16,7 @@ export function TranscriptionDetailPage({ id }: { id: string }) {
   if (transcription.isPending) return <LoadingState label={t("common.loading")} />;
   if (transcription.isError || !transcription.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => transcription.refetch()}
-      />
+      <ApiErrorState error={transcription.error} onRetry={() => transcription.refetch()} />
     );
   }
 

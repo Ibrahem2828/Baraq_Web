@@ -78,9 +78,8 @@ test.describe("pending registration and email OTP", () => {
     await page.getByLabel("Confirm password").fill("SafePassword123!");
     await page.getByRole("button", { name: "Create account" }).click();
 
-    await expect(page).toHaveURL(
-      /\/en\/verify-email\?email=new.student%40example.com&expires_in=600&resend_after=0$/,
-    );
+    // The address is carried in sessionStorage, never in the URL.
+    await expect(page).toHaveURL(/\/en\/verify-email$/);
     expect(registration).toMatchObject({
       full_name: "New Student",
       email: "New.Student@Example.COM",

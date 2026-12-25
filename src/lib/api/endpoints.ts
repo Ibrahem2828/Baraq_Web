@@ -43,6 +43,17 @@ export const endpoints = {
   students: {
     setupProfile: "/students/setup-profile/",
     profile: "/students/profile/",
+    exams: "/students/exams/",
+    exam: (id: string | number) => withId("/students/exams/", id),
+    healthReference: "/students/health-reference/",
+  },
+  mistakes: {
+    list: "/mistakes/",
+    detail: (id: string | number) => withId("/mistakes/", id),
+    review: (id: string | number) => `/mistakes/${id}/review/`,
+    importFromAttempt: "/mistakes/import-from-attempt/",
+    reviewQueue: "/mistakes/review-queue/",
+    flashcardReview: "/mistakes/flashcards/review/",
   },
   subjects: {
     educationStages: "/education-stages/",

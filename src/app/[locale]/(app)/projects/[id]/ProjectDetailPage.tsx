@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 export function ProjectDetailPage({ id }: { id: string }) {
@@ -50,11 +50,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
   if (project.isPending) return <LoadingState label={t("common.loading")} />;
   if (project.isError || !project.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => project.refetch()}
-      />
+      <ApiErrorState error={project.error} onRetry={() => project.refetch()} />
     );
   }
 
@@ -64,11 +60,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
   const timelineContent = activity.isPending ? (
     <LoadingState label={t("common.loading")} />
   ) : activity.isError ? (
-    <ErrorState
-      title={t("errors.UNKNOWN")}
-      retryLabel={t("common.retry")}
-      onRetry={() => activity.refetch()}
-    />
+    <ApiErrorState error={activity.error} onRetry={() => activity.refetch()} />
   ) : activity.data.items.length === 0 ? (
     <EmptyState
       title={t("emptyStates.generic.title")}

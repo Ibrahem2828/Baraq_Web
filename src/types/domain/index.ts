@@ -8,3 +8,5 @@ export * from "./results";
 export * from "./subscriptions";
 export * from "./notifications";
 export * from "./support";
+export * from "./health";
+export * from "./mistakes";

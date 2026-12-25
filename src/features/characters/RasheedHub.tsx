@@ -14,7 +14,7 @@ import { CharacterAvatar } from "@/components/brand/CharacterAvatar";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 /** Rasheed's project-scoped hub: performance recommendations derived from this project's sources. */
@@ -51,11 +51,7 @@ export function RasheedHub({ character }: { character: CharacterDefinition }) {
       {recommendations.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : recommendations.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => recommendations.refetch()}
-        />
+        <ApiErrorState error={recommendations.error} onRetry={() => recommendations.refetch()} />
       ) : recommendations.data.items.length === 0 ? (
         <EmptyState
           title={t("rasheed.emptyTitle")}

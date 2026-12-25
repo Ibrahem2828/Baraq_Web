@@ -7,6 +7,7 @@ import {
   OpenProjectLink,
 } from "@/features/results/components/RelatedArtifactLinks";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { HealthNotice } from "@/features/health/HealthNotice";
 import { FlashcardDeck } from "@/features/study/FlashcardDeck";
 import { AIJobFeedback } from "@/features/ai-jobs/components/AIJobFeedback";
 import { useResultJobId } from "@/features/ai-jobs/hooks/useResultJobId";
@@ -14,7 +15,7 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { StructuredText } from "@/components/content/StructuredText";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 
 export function SummaryDetailPage({ id }: { id: string }) {
   const t = useTranslations();
@@ -29,11 +30,7 @@ export function SummaryDetailPage({ id }: { id: string }) {
   if (summary.isPending) return <LoadingState label={t("common.loading")} />;
   if (summary.isError || !summary.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => summary.refetch()}
-      />
+      <ApiErrorState error={summary.error} onRetry={() => summary.refetch()} />
     );
   }
 
@@ -53,6 +50,7 @@ export function SummaryDetailPage({ id }: { id: string }) {
       />
 
       <div className="flex flex-col gap-6">
+        <HealthNotice />
         {data.covered_topics.length > 0 ? (
           <div
             className="flex flex-wrap items-center gap-2"

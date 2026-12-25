@@ -1,5 +1,7 @@
 "use client";
 
+import { savePendingVerification } from "@/lib/auth/pending-verification";
+
 import type { FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,9 +38,13 @@ export default function RegisterPage() {
     registerMutation.mutate(data, {
       onSuccess: (pending) => {
         toast({ title: t("auth.register.otpSent"), variant: "success" });
-        router.replace(
-          `/verify-email?email=${encodeURIComponent(pending.email)}&expires_in=${pending.expires_in}&resend_after=${pending.resend_after_seconds}`,
-        );
+        // The address travels in sessionStorage, never in the URL (history, logs, Referer).
+        savePendingVerification({
+          email: pending.email,
+          expiresInSeconds: pending.expires_in,
+          resendAfterSeconds: pending.resend_after_seconds,
+        });
+        router.replace("/verify-email");
       },
       onError: (error) => {
         if (error instanceof ApiError && error.backendCode === "email_already_registered") {

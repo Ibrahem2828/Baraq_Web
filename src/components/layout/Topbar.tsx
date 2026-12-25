@@ -13,7 +13,7 @@ import { Dropdown } from "@/components/ui/Dropdown";
 import { Drawer } from "@/components/ui/Drawer";
 import { ThemeToggle } from "./ThemeToggle";
 import { LocaleSwitcher } from "./LocaleSwitcher";
-import { NAV_ITEMS } from "./nav-items";
+import { useNavItems } from "./nav-items";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils/cn";
 import { isNavActive } from "@/lib/routing/nav-active";
@@ -22,6 +22,7 @@ export function Topbar() {
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
+  const navItems = useNavItems();
   const { data: user } = useCurrentUser();
   const { data: unreadCount } = useUnreadNotificationCount();
   const logout = useLogout();
@@ -121,7 +122,7 @@ export function Topbar() {
           </div>
         </div>
         <nav className="flex flex-col gap-1" aria-label={t("common.a11y.mainNav")}>
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = isNavActive(pathname, item.href);
             const Icon = item.icon;
             return (

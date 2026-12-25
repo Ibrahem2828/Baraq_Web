@@ -10,11 +10,9 @@ export default async function NotFound() {
       <p className="text-6xl font-[var(--font-display)] font-extrabold text-[color:var(--color-accent-solid)]">
         404
       </p>
-      <h1 className="text-xl font-bold text-[color:var(--color-ink)]">
-        {t("emptyStates.search.title")}
-      </h1>
+      <h1 className="text-xl font-bold text-[color:var(--color-ink)]">{t("errors.notFoundTitle")}</h1>
       <p className="max-w-sm text-sm text-[color:var(--color-ink-soft)]">
-        {t("emptyStates.generic.description")}
+        {t("errors.notFoundBody")}
       </p>
       <Button asChild className="mt-2">
         <Link href="/">{t("nav.home")}</Link>

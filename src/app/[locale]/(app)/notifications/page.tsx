@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { cn } from "@/lib/utils/cn";
@@ -44,11 +44,7 @@ export default function NotificationsPage() {
       {notifications.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : notifications.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => notifications.refetch()}
-        />
+        <ApiErrorState error={notifications.error} onRetry={() => notifications.refetch()} />
       ) : notifications.data.items.length === 0 ? (
         <EmptyState
           icon={<Bell className="size-6" aria-hidden="true" />}

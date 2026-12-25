@@ -1,26 +1,42 @@
 "use client";
 
+import { useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { resolveApiErrorMessage } from "./error-messages";
+import {
+  describeApiError,
+  resolveApiErrorMessage,
+  type DescribedError,
+} from "./error-messages";
+
+/** A described failure plus the already-translated student-facing text. */
+export interface ResolvedApiError extends DescribedError {
+  message: string;
+}
 
 /**
- * Resolves any thrown value to a user-facing message.
+ * The single error path for lists, forms and boundaries.
  *
- * Prefers the backend's stable domain code (`file_size_limit_exceeded`,
- * `character_not_allowed`, …) so a predictable, actionable failure tells the
- * user what to do, and falls back to the normalized class before finally
- * reaching "unexpected error". Pages previously hardcoded
- * `t("errors.UNKNOWN")` for every failure, which is how a plan-limit
- * rejection reached the user as "حدث خطأ غير متوقع".
- *
- * Every screen must go through this shared path (or `resolveApiErrorMessage`)
- * rather than indexing `t(\`errors.${code}\`)` inline: an unmapped backend code
- * or missing key would throw during render.
+ * Resolves any thrown value to localized text chosen by status/backend code
+ * (`describeApiError` + `resolveApiErrorMessage`); the server's own words are
+ * never shown. A backend code we have not mapped yet degrades to the
+ * class-level message, and a non-ApiError degrades to "unexpected error" --
+ * never to a crash and never to an exception message.
  */
-export function useApiErrorMessage() {
+export function useApiError() {
   const t = useTranslations();
 
-  return function resolve(error: unknown): string {
-    return resolveApiErrorMessage(error, t);
-  };
+  return useCallback(
+    (error: unknown): ResolvedApiError => {
+      const described = describeApiError(error);
+      const message = resolveApiErrorMessage(error, t);
+      return { ...described, message };
+    },
+    [t],
+  );
+}
+
+/** Back-compat: just the message string. */
+export function useApiErrorMessage() {
+  const resolve = useApiError();
+  return useCallback((error: unknown): string => resolve(error).message, [resolve]);
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import { savePendingVerification } from "@/lib/auth/pending-verification";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
+
 import { Suspense, type FormEvent } from "react";
 import { useSearchParams, useRouter as useNativeRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -15,7 +18,6 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/feedback/Toast";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { ApiError } from "@/lib/api/errors";
-import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { isSafeRedirectPath } from "@/lib/utils/safe-redirect";
 import { syncNativeTextValues } from "@/lib/forms/sync-native-values";
@@ -85,9 +87,11 @@ function LoginForm() {
       },
       onError: (error) => {
         if (error instanceof ApiError && error.fieldErrors?.error_code?.[0] === "email_not_verified") {
-          localeRouter.replace(`/verify-email?email=${encodeURIComponent(data.email)}`);
+          savePendingVerification({ email: data.email });
+          localeRouter.replace("/verify-email");
           return;
         }
+        // A 401 here means "wrong email or password", not "session expired".
         const message =
           error instanceof ApiError && error.code === "UNAUTHORIZED"
             ? t("auth.login.invalidCredentials")

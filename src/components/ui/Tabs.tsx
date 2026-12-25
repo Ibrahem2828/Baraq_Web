@@ -16,18 +16,22 @@ export function Tabs({
   value,
   onValueChange,
   className,
+  dir,
 }: {
   items: TabItem[];
   defaultValue?: string;
   value?: string;
   onValueChange?: (value: string) => void;
   className?: string;
+  /** Radix defaults to ltr; pass the page direction so tab order and content follow RTL. */
+  dir?: "ltr" | "rtl";
 }) {
   return (
     <RadixTabs.Root
       defaultValue={defaultValue ?? items[0]?.value}
       value={value}
       onValueChange={onValueChange}
+      dir={dir}
       className={cn("flex flex-col gap-4", className)}
     >
       {/* Four labels do not fit a 320px phone: the row scrolls sideways

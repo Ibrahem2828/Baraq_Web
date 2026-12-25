@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 
 const PRIORITY_VARIANT: Record<RecommendationPriority, "destructive" | "warning" | "neutral"> = {
   now: "destructive",
@@ -44,11 +44,7 @@ export function RecommendationDetailPage({ id }: { id: string }) {
   if (recommendation.isPending) return <LoadingState label={t("common.loading")} />;
   if (recommendation.isError || !recommendation.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => recommendation.refetch()}
-      />
+      <ApiErrorState error={recommendation.error} onRetry={() => recommendation.refetch()} />
     );
   }
 

@@ -1,3 +1,4 @@
+import { readPendingVerification } from "@/lib/auth/pending-verification";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import RegisterPage from "@/app/[locale]/(auth)/register/page";
@@ -88,8 +89,9 @@ describe("registration browser autofill contract", () => {
     fireEvent.submit(container.querySelector("form")!);
 
     await waitFor(() => expect(replace).toHaveBeenCalledOnce());
-    expect(replace).toHaveBeenCalledWith(
-      "/verify-email?email=normalized.student%40example.com&expires_in=600&resend_after=60",
-    );
+    // The address must NOT travel in the URL (history, logs, Referer)...
+    expect(replace).toHaveBeenCalledWith("/verify-email");
+    // ...it is handed over in sessionStorage instead.
+    expect(readPendingVerification()?.email).toBe("normalized.student@example.com");
   });
 });

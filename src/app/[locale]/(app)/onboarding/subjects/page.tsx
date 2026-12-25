@@ -14,14 +14,16 @@ import {
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useToast } from "@/components/feedback/Toast";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { cn } from "@/lib/utils/cn";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 export default function OnboardingSubjectsPage() {
   const t = useTranslations();
+  const apiErrorMessage = useApiErrorMessage();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -53,11 +55,11 @@ export default function OnboardingSubjectsPage() {
     const existingUserSubjectId = addedBySubjectId.get(subjectId);
     if (existingUserSubjectId) {
       removeUserSubject.mutate(existingUserSubjectId, {
-        onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
+        onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
       });
     } else {
       addUserSubject.mutate(subjectId, {
-        onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
+        onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
       });
     }
   }
@@ -75,9 +77,8 @@ export default function OnboardingSubjectsPage() {
       {isLoading ? (
         <LoadingState />
       ) : isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
+        <ApiErrorState
+          error={subjectsList.error ?? userSubjects.error}
           onRetry={() => {
             subjectsList.refetch();
             userSubjects.refetch();

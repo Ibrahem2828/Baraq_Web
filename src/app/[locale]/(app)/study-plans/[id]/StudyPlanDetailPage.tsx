@@ -24,9 +24,8 @@ import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { EditDetailsDialog } from "@/components/ui/EditDetailsDialog";
 import { Progress } from "@/components/ui/Progress";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 /** Tasks grouped by day, days and tasks in plan order. */
 function byDay(tasks: StudyTask[]): Array<[string, StudyTask[]]> {
@@ -42,7 +41,6 @@ function byDay(tasks: StudyTask[]): Array<[string, StudyTask[]]> {
 export function StudyPlanDetailPage({ id }: { id: string }) {
   const t = useTranslations();
   const locale = useLocale();
-  const resolveApiError = useApiErrorMessage();
   const plan = useStudyPlan(id);
   const router = useRouter();
   const updatePlan = useUpdateStudyPlan(id);
@@ -70,11 +68,7 @@ export function StudyPlanDetailPage({ id }: { id: string }) {
   if (plan.isPending) return <LoadingState label={t("common.loading")} />;
   if (plan.isError || !plan.data) {
     return (
-      <ErrorState
-        title={resolveApiError(plan.error)}
-        retryLabel={t("common.retry")}
-        onRetry={() => plan.refetch()}
-      />
+      <ApiErrorState error={plan.error} onRetry={() => plan.refetch()} />
     );
   }
 

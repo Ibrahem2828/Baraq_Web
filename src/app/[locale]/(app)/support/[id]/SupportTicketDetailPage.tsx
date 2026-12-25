@@ -14,9 +14,10 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { useToast } from "@/components/feedback/Toast";
 import { cn } from "@/lib/utils/cn";
+import { useApiErrorMessage } from "@/lib/api/useApiErrorMessage";
 
 const STATUS_BADGE: Record<
   SupportTicketStatus,
@@ -35,6 +36,7 @@ function humanize(value: string): string {
 
 export function SupportTicketDetailPage({ id }: { id: string }) {
   const t = useTranslations();
+  const apiErrorMessage = useApiErrorMessage();
   const locale = useLocale();
   const { toast } = useToast();
   const ticket = useTicket(id);
@@ -53,11 +55,7 @@ export function SupportTicketDetailPage({ id }: { id: string }) {
   if (ticket.isPending) return <LoadingState label={t("common.loading")} />;
   if (ticket.isError || !ticket.data) {
     return (
-      <ErrorState
-        title={t("errors.UNKNOWN")}
-        retryLabel={t("common.retry")}
-        onRetry={() => ticket.refetch()}
-      />
+      <ApiErrorState error={ticket.error} onRetry={() => ticket.refetch()} />
     );
   }
 
@@ -67,7 +65,7 @@ export function SupportTicketDetailPage({ id }: { id: string }) {
   const onSubmit = handleSubmit((values) => {
     reply.mutate(values, {
       onSuccess: () => reset({ body: "" }),
-      onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
+      onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
     });
   });
 
@@ -87,7 +85,7 @@ export function SupportTicketDetailPage({ id }: { id: string }) {
                   return;
                 }
                 closeTicket.mutate(data.id, {
-                  onError: () => toast({ title: t("errors.UNKNOWN"), variant: "error" }),
+                  onError: (error) => toast({ title: apiErrorMessage(error), variant: "error" }),
                   onSettled: () => setConfirmingClose(false),
                 });
               }}

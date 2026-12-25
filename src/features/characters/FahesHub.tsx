@@ -18,7 +18,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { StaggerIn, StaggerItem } from "@/components/motion/FadeIn";
 import { detailHref } from "@/lib/routing/detail-href";
@@ -64,11 +64,7 @@ export function FahesHub({ character }: { character: CharacterDefinition }) {
       {quizzes.isPending ? (
         <LoadingState label={t("common.loading")} />
       ) : quizzes.isError ? (
-        <ErrorState
-          title={t("errors.UNKNOWN")}
-          retryLabel={t("common.retry")}
-          onRetry={() => quizzes.refetch()}
-        />
+        <ApiErrorState error={quizzes.error} onRetry={() => quizzes.refetch()} />
       ) : quizzes.data.items.length === 0 ? (
         <EmptyState
           title={t("fahes.emptyTitle")}

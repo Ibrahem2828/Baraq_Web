@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { ApiErrorState } from "@/components/feedback/ApiErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -147,11 +147,7 @@ export function SourceScopePicker({
         {sources.isPending ? (
           <LoadingState label={t("common.loading")} />
         ) : sources.isError ? (
-          <ErrorState
-            title={t("errors.UNKNOWN")}
-            retryLabel={t("common.retry")}
-            onRetry={() => sources.refetch()}
-          />
+          <ApiErrorState error={sources.error} onRetry={() => sources.refetch()} />
         ) : total === 0 ? (
           <EmptyState
             title={t("sourceScope.emptyTitle")}
