@@ -7,6 +7,8 @@ export interface RegistrationPendingResponse {
   email: string;
   expires_in: number;
   resend_after_seconds: number;
+  verification_channel?: "email" | "sms";
+  phone_last_digits?: string;
 }
 
 export interface ResendOtpResponse {

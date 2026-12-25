@@ -65,6 +65,14 @@ describe("wallet validation", () => {
   it("needs somewhere to pay whenever something is on sale", () => {
     expect(() => checkedWallet({ ...base, payment: { link: "", instructions: " " }, instructions: "" })).toThrow();
     expect(checkedWallet({ ...base, payment: { link: "https://pay.example.test", instructions: "" } })).toBeTruthy();
+    expect(
+      checkedWallet({
+        ...base,
+        payment: { link: "", instructions: "" },
+        instructions: "",
+        sham_cash_account: "a".repeat(32),
+      }),
+    ).toBeTruthy();
     // An older backend sends only `instructions`.
     const legacy: Partial<Wallet> = { ...base };
     delete legacy.payment;

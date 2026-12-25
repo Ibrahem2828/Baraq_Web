@@ -11,7 +11,8 @@ const emailSchema = z.string().trim().min(1, REQUIRED).email({ message: "auth.in
 const phoneSchema = z
   .string()
   .trim()
-  .regex(/^\+?[0-9\s()-]{7,20}$/, { message: "auth.invalidPhone" })
+  .transform((value) => value.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15)))
+  .pipe(z.string().regex(/^\+?[0-9\s()-]{7,20}$/, { message: "auth.invalidPhone" }))
   .optional()
   .or(z.literal(""));
 

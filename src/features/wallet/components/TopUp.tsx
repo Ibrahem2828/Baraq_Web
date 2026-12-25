@@ -12,6 +12,7 @@ import { useSubmitReceipt } from "../hooks/useWallet";
 import type { Wallet } from "../types";
 import { currencyLabel, isValidReference, receiptProblem } from "../validate";
 import { PricingCard } from "./PricingCard";
+import { SHAM_CASH_ACCOUNT, ShamCashTransfer } from "./ShamCashTransfer";
 
 function Step({ n, title, done }: { n: number; title: string; done: boolean }) {
   return (
@@ -32,7 +33,7 @@ function Step({ n, title, done }: { n: number; title: string; done: boolean }) {
   );
 }
 
-/** Sham Cash top-up in three steps: pick a package, transfer, send the receipt for review. */
+/** Submit a Sham Cash receipt against the server's current package quote. */
 export function TopUp({ wallet }: { wallet: Wallet }) {
   const t = useTranslations("wallet");
   const locale = useLocale();
@@ -55,8 +56,10 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
     [preview],
   );
 
+  const offer = wallet.packages.find((candidate) => candidate.quote === quote);
+  const hasQr = wallet.sham_cash_account === SHAM_CASH_ACCOUNT;
   const refValid = isValidReference(reference);
-  const canSend = Boolean(quote && file && refValid) && !submit.isPending;
+  const canSend = Boolean(offer && file && refValid) && !submit.isPending;
 
   function pick(event: React.ChangeEvent<HTMLInputElement>) {
     const next = event.target.files?.[0] ?? null;
@@ -82,7 +85,6 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
     );
   }
 
-  const chosen = wallet.packages.find((offer) => offer.quote === quote);
   const link = wallet.payment?.link ?? "";
   const words = (wallet.payment?.instructions ?? wallet.instructions).trim();
 
@@ -112,7 +114,7 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
       </div>
 
       <div className="flex flex-col gap-3">
-        <Step n={1} title={t("step1")} done={Boolean(quote)} />
+        <Step n={1} title={t("step1")} done={Boolean(offer)} />
         <div
           role="radiogroup"
           aria-labelledby={groupId}
@@ -126,7 +128,14 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
               key={offer.quote}
               offer={offer}
               selected={offer.quote === quote}
+              disabled={submit.isPending}
               onSelect={() => {
+                if (offer.quote !== quote) {
+                  setReference("");
+                  setFile(null);
+                  setFileError(null);
+                  submit.reset();
+                }
                 setQuote(offer.quote);
                 setSent(false);
               }}
@@ -135,15 +144,25 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
         </div>
       </div>
 
-      {quote ? (
+      {offer ? (
         <div className="message-in flex flex-col gap-4">
-          <Step n={2} title={t("step2")} done={refValid} />
-          {chosen ? (
-            <p className="text-sm font-semibold text-[color:var(--color-ink)]">
-              {t("amountDue", {
-                amount: new Intl.NumberFormat(locale).format(Number(chosen.amount)),
-                currency: currencyLabel(chosen.currency, locale),
-              })}
+          <Step n={2} title={t("paymentMethod")} done />
+          <div className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] p-3 font-semibold">
+            <Landmark className="size-4 text-[color:var(--color-accent)]" aria-hidden="true" />
+            {t("shamCash")}
+          </div>
+          <Step n={3} title={t("step2")} done={refValid} />
+          <p className="text-sm font-semibold text-[color:var(--color-ink)]">
+            {t("amountDue", {
+              amount: new Intl.NumberFormat(locale).format(Number(offer.amount)),
+              currency: currencyLabel(offer.currency, locale),
+            })}
+          </p>
+          {hasQr ? (
+            <ShamCashTransfer amount={offer.amount} currency={currencyLabel(offer.currency, locale)} />
+          ) : words ? (
+            <p className="rounded-[var(--radius-md)] bg-[color:var(--color-bg-soft)] p-4 text-sm leading-7 whitespace-pre-wrap text-[color:var(--color-ink)]">
+              {words}
             </p>
           ) : null}
           {link ? (
@@ -163,24 +182,7 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
               </Button>
             </div>
           ) : null}
-          {words ? (
-            <p className="rounded-[var(--radius-md)] bg-[color:var(--color-bg-soft)] p-4 text-sm leading-7 whitespace-pre-wrap text-[color:var(--color-ink)]">
-              {words}
-            </p>
-          ) : null}
-          <Input
-            label={t("reference")}
-            dir="ltr"
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={90}
-            value={reference}
-            onChange={(event) => setReference(event.target.value)}
-            error={reference && !refValid ? t("referenceInvalid") : undefined}
-          />
-
-          <Step n={3} title={t("step3")} done={Boolean(file)} />
+          <Step n={4} title={t("step3")} done={Boolean(file) && refValid} />
           <p className="text-xs text-[color:var(--color-ink-soft)]">{t("receipt.hint")}</p>
           <input
             ref={fileRef}
@@ -192,7 +194,7 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
             aria-hidden="true"
           />
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
+            <Button type="button" variant="outline" disabled={submit.isPending} onClick={() => fileRef.current?.click()}>
               <ImagePlus className="size-4" aria-hidden="true" />
               {file ? t("receipt.change") : t("receipt.choose")}
             </Button>
@@ -210,6 +212,18 @@ export function TopUp({ wallet }: { wallet: Wallet }) {
               {fileError}
             </p>
           ) : null}
+          <Input
+            label={t("reference")}
+            dir="ltr"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={90}
+            value={reference}
+            disabled={submit.isPending}
+            onChange={(event) => setReference(event.target.value)}
+            error={reference && !refValid ? t("referenceInvalid") : undefined}
+          />
 
           {submit.isError ? (
             <p role="alert" className="text-xs text-[color:var(--color-destructive)]">

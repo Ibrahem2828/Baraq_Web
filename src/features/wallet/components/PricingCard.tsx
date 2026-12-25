@@ -17,10 +17,12 @@ import type { WalletOffer } from "../types";
 export function PricingCard({
   offer,
   selected,
+  disabled = false,
   onSelect,
 }: {
   offer: WalletOffer;
   selected: boolean;
+  disabled?: boolean;
   onSelect: () => void;
 }) {
   const t = useTranslations("wallet");
@@ -36,9 +38,10 @@ export function PricingCard({
       type="button"
       role="radio"
       aria-checked={selected}
+      disabled={disabled}
       onClick={onSelect}
       className={cn(
-        "press group relative flex flex-col gap-4 rounded-[var(--radius-lg)] border-2 p-5 text-start transition-[border-color,background-color,box-shadow,transform] duration-[var(--duration-fast)]",
+        "press group relative flex flex-col gap-4 rounded-[var(--radius-lg)] border-2 p-5 text-start transition-[border-color,background-color,box-shadow,transform] duration-[var(--duration-fast)] disabled:cursor-not-allowed disabled:opacity-60",
         selected
           ? "border-[color:var(--color-accent-solid)] bg-[color:var(--color-accent-solid)]/10 shadow-[var(--shadow-md)]"
           : offer.featured

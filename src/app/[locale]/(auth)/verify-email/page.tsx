@@ -51,6 +51,8 @@ function VerifyEmailForm() {
   const router = useRouter();
   const [pending] = useState(readPendingVerification);
   const email = pending?.email ?? "";
+  const isSms = pending?.channel === "sms";
+  const phoneLastDigits = pending?.phoneLastDigits ?? "";
   const verifyEmail = useVerifyEmail();
   const resendOtp = useResendOtp();
   const { toast } = useToast();
@@ -114,16 +116,27 @@ function VerifyEmailForm() {
   function handleResend() {
     resendOtp.mutate(email, {
       onSuccess: (sent) => {
-        toast({ title: t("auth.verifyEmail.resendSuccess"), variant: "success" });
+        toast({
+          title: t(isSms ? "auth.verifyEmail.smsResendSuccess" : "auth.verifyEmail.resendSuccess"),
+          variant: "success",
+        });
         setCooldown(sent.resend_after_seconds);
         setExpiresIn(sent.expires_in);
         savePendingVerification({
           email,
+          channel: isSms ? "sms" : "email",
+          phoneLastDigits: isSms ? phoneLastDigits : undefined,
           expiresInSeconds: sent.expires_in,
           resendAfterSeconds: sent.resend_after_seconds,
         });
       },
       onError: (error) => {
+        if (error instanceof ApiError && error.backendCode === "otp_restart_required") {
+          clearPendingVerification();
+          toast({ title: t("auth.verifyEmail.restart"), variant: "error" });
+          router.replace("/register");
+          return;
+        }
         const retryAfter =
           error instanceof ApiError ? Number(error.fieldErrors?.retry_after_seconds?.[0]) : NaN;
         if (Number.isFinite(retryAfter)) {
@@ -158,10 +171,14 @@ function VerifyEmailForm() {
   return (
     <FadeIn preset="slide-up" className="surface-card p-8">
       <h1 className="text-2xl font-bold text-[color:var(--color-ink)]">
-        {t("auth.verifyEmail.title")}
+        {t(isSms ? "auth.verifyEmail.smsTitle" : "auth.verifyEmail.title")}
       </h1>
       <p className="mt-1 text-sm text-[color:var(--color-ink-soft)]">
-        {t("auth.verifyEmail.subtitle", { email: maskEmail(email) })}
+        {isSms
+          ? (/^[0-9]{4}$/.test(phoneLastDigits)
+            ? t("auth.verifyEmail.smsSubtitleWithNumber", { digits: phoneLastDigits })
+            : t("auth.verifyEmail.smsSubtitle"))
+          : t("auth.verifyEmail.subtitle", { email: maskEmail(email) })}
       </p>
 
       <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-4">

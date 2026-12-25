@@ -38,9 +38,12 @@ export default function RegisterPage() {
     registerMutation.mutate(data, {
       onSuccess: (pending) => {
         toast({ title: t("auth.register.otpSent"), variant: "success" });
-        // The address travels in sessionStorage, never in the URL (history, logs, Referer).
+        // The address and channel travel in sessionStorage, never in the URL
+        // (history, logs, Referer).
         savePendingVerification({
           email: pending.email,
+          channel: pending.verification_channel,
+          phoneLastDigits: pending.phone_last_digits,
           expiresInSeconds: pending.expires_in,
           resendAfterSeconds: pending.resend_after_seconds,
         });
@@ -49,6 +52,14 @@ export default function RegisterPage() {
       onError: (error) => {
         if (error instanceof ApiError && error.backendCode === "email_already_registered") {
           setError("email", { message: t("auth.register.emailTaken") });
+          return;
+        }
+        if (error instanceof ApiError && error.backendCode === "otp_phone_required") {
+          setError("phone_number", { message: t("auth.register.smsPhoneRequired") });
+          return;
+        }
+        if (error instanceof ApiError && error.backendCode === "otp_resend_cooldown") {
+          toast({ title: t("auth.verifyEmail.resendCooldownToast"), variant: "error" });
           return;
         }
         toast({

@@ -46,6 +46,7 @@ export function checkedWallet(w: Wallet): Wallet {
   // An older backend sends only `instructions`; read the new block when it is there.
   const link = w.payment?.link ?? "";
   const words = w.payment?.instructions ?? w.instructions ?? "";
+  const hasAccount = typeof w.sham_cash_account === "string" && w.sham_cash_account.trim().length > 0;
   const countsOk = [w.balance, w.available, w.reserved, w.welcome].every(isCount);
   const packagesOk =
     Array.isArray(w.packages) &&
@@ -66,8 +67,8 @@ export function checkedWallet(w: Wallet): Wallet {
         /^[a-f0-9]{64}$/.test(o.quote),
     ) &&
     w.packages.filter((o) => o.featured).length <= 1 &&
-    // Something to pay with: a link, or words that say how.
-    (w.packages.length === 0 || (isPaymentLink(link) && Boolean(link || words.trim())));
+    // Something to pay with: a link, words that say how, or the configured Sham Cash account.
+    (w.packages.length === 0 || (isPaymentLink(link) && Boolean(link || words.trim() || hasAccount)));
   const paymentsOk =
     Array.isArray(w.payments) &&
     w.payments.every(

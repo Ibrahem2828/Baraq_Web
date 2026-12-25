@@ -1,6 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getCharacter } from "@/config/characters";
+// Imported statically: resolving this module inside the first test body made
+// its on-demand transform part of that test's 5s budget. On a loaded machine
+// it overran, and the render that followed mounted after the failed test's
+// cleanup -- so the next test found two hubs in the document.
+import { KhotaHub } from "@/features/characters/KhotaHub";
 
 /**
  * Khota could not be asked for a plan from its own hub, and every hub ignored
@@ -62,7 +67,6 @@ beforeEach(() => {
 
 describe("Khota hub", () => {
   async function renderHub() {
-    const { KhotaHub } = await import("@/features/characters/KhotaHub");
     render(<KhotaHub character={getCharacter("khota")!} />);
   }
 

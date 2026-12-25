@@ -10,8 +10,13 @@
  */
 const STORAGE_KEY = "baraq.pendingVerification";
 
+export type VerificationChannel = "email" | "sms";
+
 export interface PendingVerification {
   email: string;
+  channel: VerificationChannel;
+  /** Last four digits of the destination phone when verifying by SMS. */
+  phoneLastDigits: string | null;
   /** Epoch ms when the current code expires, if known. */
   expiresAt: number | null;
   /** Epoch ms when "resend" becomes available, if known. */
@@ -27,11 +32,24 @@ function storage(): Storage | null {
 }
 
 export function savePendingVerification(
-  input: { email: string; expiresInSeconds?: number; resendAfterSeconds?: number },
+  input: {
+    email: string;
+    channel?: VerificationChannel;
+    phoneLastDigits?: string;
+    expiresInSeconds?: number;
+    resendAfterSeconds?: number;
+  },
   now: number = Date.now(),
 ): void {
+  const channel: VerificationChannel = input.channel === "sms" ? "sms" : "email";
+  const phoneLastDigits =
+    channel === "sms" && input.phoneLastDigits && /^[0-9]{4}$/.test(input.phoneLastDigits)
+      ? input.phoneLastDigits
+      : null;
   const value: PendingVerification = {
     email: input.email,
+    channel,
+    phoneLastDigits,
     expiresAt: input.expiresInSeconds ? now + input.expiresInSeconds * 1000 : null,
     resendAt: input.resendAfterSeconds ? now + input.resendAfterSeconds * 1000 : null,
   };
@@ -48,8 +66,14 @@ export function readPendingVerification(): PendingVerification | null {
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<PendingVerification>;
     if (typeof value.email !== "string" || !value.email.includes("@")) return null;
+    const channel: VerificationChannel = value.channel === "sms" ? "sms" : "email";
     return {
       email: value.email,
+      channel,
+      phoneLastDigits:
+        channel === "sms" && typeof value.phoneLastDigits === "string" && /^[0-9]{4}$/.test(value.phoneLastDigits)
+          ? value.phoneLastDigits
+          : null,
       expiresAt: typeof value.expiresAt === "number" ? value.expiresAt : null,
       resendAt: typeof value.resendAt === "number" ? value.resendAt : null,
     };

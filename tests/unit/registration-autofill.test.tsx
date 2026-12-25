@@ -36,6 +36,7 @@ function setDomValueWithoutInputEvent(input: HTMLInputElement, value: string) {
 describe("registration browser autofill contract", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
   });
 
   it("submits the exact values visibly present in DOM even when autofill emitted no input event", async () => {
@@ -93,5 +94,43 @@ describe("registration browser autofill contract", () => {
     expect(replace).toHaveBeenCalledWith("/verify-email");
     // ...it is handed over in sessionStorage instead.
     expect(readPendingVerification()?.email).toBe("normalized.student@example.com");
+  });
+
+  it("stores the SMS verification channel without putting phone data in the URL", async () => {
+    mutate.mockImplementation((_input, callbacks) => {
+      callbacks.onSuccess({
+        verification_required: true,
+        email: "sms.student@example.com",
+        expires_in: 600,
+        resend_after_seconds: 45,
+        verification_channel: "sms",
+        phone_last_digits: "4567",
+      });
+    });
+    const { container } = render(<RegisterPage />);
+    const values = {
+      full_name: "SMS Student",
+      email: "sms.student@example.com",
+      phone_number: "0991234567",
+      password: "Autofill-Password-123!",
+      password_confirm: "Autofill-Password-123!",
+    };
+    for (const [name, value] of Object.entries(values)) {
+      setDomValueWithoutInputEvent(
+        container.querySelector<HTMLInputElement>(`input[name="${name}"]`)!,
+        value,
+      );
+    }
+    fireEvent.submit(container.querySelector("form")!);
+
+    await waitFor(() => expect(replace).toHaveBeenCalledOnce());
+    expect(replace).toHaveBeenCalledWith("/verify-email");
+    expect(readPendingVerification()).toMatchObject({
+      email: "sms.student@example.com",
+      channel: "sms",
+      phoneLastDigits: "4567",
+      resendAt: expect.any(Number),
+    });
+    expect(window.location.href).not.toContain("4567");
   });
 });

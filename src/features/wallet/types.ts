@@ -51,6 +51,7 @@ export interface Wallet {
   claimed: boolean;
   instructions: string;
   payment: WalletPaymentDetails;
+  sham_cash_account?: string;
   packages: WalletOffer[];
   payments: WalletPayment[];
   more: boolean;
